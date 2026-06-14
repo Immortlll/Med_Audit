@@ -1,0 +1,260 @@
+import { env } from "~/env";
+import { type CsvRow, type ParsedCsv } from "~/lib/csv";
+
+export type ColumnProfile = {
+  name: string;
+  type: "number" | "text";
+  missing: number;
+  unique: number;
+  minimum?: number;
+  maximum?: number;
+  average?: number;
+};
+
+export type Anomaly = {
+  id: string;
+  rowIndex: number;
+  column: string;
+  value: string;
+  suggestedValue: string;
+  reason: string;
+  severity: "high" | "medium" | "low";
+};
+
+export type AnalysisResult = {
+  profiles: ColumnProfile[];
+  anomalies: Anomaly[];
+  summary: string;
+  aiUsed: boolean;
+};
+
+function percentile(values: number[], ratio: number) {
+  const position = (values.length - 1) * ratio;
+  const lower = Math.floor(position);
+  const upper = Math.ceil(position);
+  const weight = position - lower;
+  return values[lower]! * (1 - weight) + values[upper]! * weight;
+}
+
+function formatNumber(value: number) {
+  return Number.isInteger(value) ? String(value) : value.toFixed(2);
+}
+
+function mode(values: string[]) {
+  const counts = new Map<string, number>();
+  for (const value of values) {
+    if (value.trim()) counts.set(value, (counts.get(value) ?? 0) + 1);
+  }
+  return [...counts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? "";
+}
+
+export function runStatisticalAnalysis(data: ParsedCsv): AnalysisResult {
+  const profiles: ColumnProfile[] = [];
+  const anomalies: Anomaly[] = [];
+
+  for (const column of data.headers) {
+    const values = data.rows.map((row) => row[column] ?? "");
+    const present = values.filter((value) => value.trim() !== "");
+    const numeric = present.map(Number);
+    const isNumeric =
+      present.length > 0 && numeric.every((value) => Number.isFinite(value));
+
+    if (isNumeric) {
+      const sorted = [...numeric].sort((a, b) => a - b);
+      const q1 = percentile(sorted, 0.25);
+      const q3 = percentile(sorted, 0.75);
+      const median = percentile(sorted, 0.5);
+      const iqr = q3 - q1;
+      const lower = q1 - 1.5 * iqr;
+      const upper = q3 + 1.5 * iqr;
+
+      profiles.push({
+        name: column,
+        type: "number",
+        missing: values.length - present.length,
+        unique: new Set(present).size,
+        minimum: sorted[0],
+        maximum: sorted.at(-1),
+        average: numeric.reduce((sum, value) => sum + value, 0) / numeric.length,
+      });
+
+      data.rows.forEach((row, rowIndex) => {
+        const raw = row[column] ?? "";
+        if (!raw.trim()) {
+          anomalies.push({
+            id: `${rowIndex}:${column}`,
+            rowIndex,
+            column,
+            value: raw,
+            suggestedValue: formatNumber(median),
+            reason: "数值缺失，建议使用该列中位数",
+            severity: "high",
+          });
+          return;
+        }
+
+        const value = Number(raw);
+        if (iqr > 0 && (value < lower || value > upper)) {
+          anomalies.push({
+            id: `${rowIndex}:${column}`,
+            rowIndex,
+            column,
+            value: raw,
+            suggestedValue: formatNumber(median),
+            reason: `超出 IQR 合理区间 ${formatNumber(lower)} - ${formatNumber(upper)}`,
+            severity: "medium",
+          });
+        }
+      });
+      continue;
+    }
+
+    const suggestedValue = mode(present);
+    const counts = new Map<string, number>();
+    for (const value of present) {
+      counts.set(value, (counts.get(value) ?? 0) + 1);
+    }
+
+    profiles.push({
+      name: column,
+      type: "text",
+      missing: values.length - present.length,
+      unique: new Set(present).size,
+    });
+
+    data.rows.forEach((row, rowIndex) => {
+      const value = row[column] ?? "";
+      if (!value.trim()) {
+        anomalies.push({
+          id: `${rowIndex}:${column}`,
+          rowIndex,
+          column,
+          value,
+          suggestedValue,
+          reason: "文本值缺失，建议使用该列众数",
+          severity: "high",
+        });
+      } else if (
+        present.length >= 20 &&
+        (counts.get(value) ?? 0) === 1 &&
+        new Set(present).size <= Math.max(12, present.length / 2)
+      ) {
+        anomalies.push({
+          id: `${rowIndex}:${column}`,
+          rowIndex,
+          column,
+          value,
+          suggestedValue,
+          reason: "该值在低基数类别列中仅出现一次",
+          severity: "low",
+        });
+      }
+    });
+  }
+
+  return {
+    profiles,
+    anomalies,
+    summary: `已分析 ${data.headers.length} 列、${data.rows.length} 行，发现 ${anomalies.length} 个待确认异常值。`,
+    aiUsed: false,
+  };
+}
+
+type AiReview = {
+  summary?: string;
+  anomalies?: Array<{
+    id: string;
+    reason?: string;
+    suggestedValue?: string;
+    severity?: "high" | "medium" | "low";
+  }>;
+};
+
+function extractJson(content: string) {
+  const fenced = /```(?:json)?\s*([\s\S]*?)```/i.exec(content)?.[1];
+  return JSON.parse(fenced ?? content) as AiReview;
+}
+
+export async function reviewWithDeepSeek(
+  data: ParsedCsv,
+  result: AnalysisResult,
+) {
+  if (!env.DEEPSEEK_API_KEY) return result;
+
+  const response = await fetch("https://api.deepseek.com/chat/completions", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${env.DEEPSEEK_API_KEY}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      model: env.DEEPSEEK_MODEL,
+      messages: [
+        {
+          role: "system",
+          content:
+            "你是数据质量分析专家。只返回 JSON，不要 Markdown。复核统计异常，不得新增不存在的行或列。",
+        },
+        {
+          role: "user",
+          content: JSON.stringify({
+            task: "复核异常原因和建议替换值",
+            columns: result.profiles,
+            anomalies: result.anomalies.slice(0, 200),
+            sampleRows: data.rows.slice(0, 20),
+            responseSchema: {
+              summary: "string",
+              anomalies: [
+                {
+                  id: "string",
+                  reason: "string",
+                  suggestedValue: "string",
+                  severity: "high|medium|low",
+                },
+              ],
+            },
+          }),
+        },
+      ],
+      thinking: { type: "enabled" },
+      reasoning_effort: "high",
+      stream: false,
+      response_format: { type: "json_object" },
+    }),
+    signal: AbortSignal.timeout(60_000),
+  });
+
+  if (!response.ok) {
+    throw new Error(`DeepSeek 请求失败：${response.status}`);
+  }
+
+  const payload = (await response.json()) as {
+    choices?: Array<{ message?: { content?: string } }>;
+  };
+  const content = payload.choices?.[0]?.message?.content;
+  if (!content) return result;
+
+  const review = extractJson(content);
+  const changes = new Map(
+    review.anomalies?.map((anomaly) => [anomaly.id, anomaly]) ?? [],
+  );
+
+  return {
+    ...result,
+    aiUsed: true,
+    summary: review.summary ?? result.summary,
+    anomalies: result.anomalies.map((anomaly) => {
+      const change = changes.get(anomaly.id);
+      return {
+        ...anomaly,
+        reason: change?.reason ?? anomaly.reason,
+        suggestedValue: change?.suggestedValue ?? anomaly.suggestedValue,
+        severity: change?.severity ?? anomaly.severity,
+      };
+    }),
+  };
+}
+
+export function previewRows(rows: CsvRow[], limit = 8) {
+  return rows.slice(0, limit);
+}

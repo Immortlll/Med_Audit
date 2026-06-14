@@ -1,29 +1,91 @@
-# Create T3 App
+我做一个程序 
 
-This is a [T3 Stack](https://create.t3.gg/) project bootstrapped with `create-t3-app`.
+前端写到/Users/mac/Documents/project/node/yibao/src/app/page.tsx
 
-## What's next? How do I make an app with this?
+是一个上传页面，上传csv 点击分析
 
-We try to keep this project as simple as possible, so you can start with just the scaffolding we set up for you, and add additional things later when they become necessary.
+后面有分析过程，后端的是写入数据库的 ， 分析之后，查看有些列是异常值，显示给你用户，用户可以勾选异常值，
+够选之后，建议值的默认，也可以用户自己填写，下面有一个处理按钮，处理之后，展示给用户 用户觉得满意 就有下载的按钮。
 
-If you are not familiar with the different technologies used in this project, please refer to the respective docs. If you still are in the wind, please join our [Discord](https://t3.gg/discord) and ask for help.
 
-- [Next.js](https://nextjs.org)
-- [NextAuth.js](https://next-auth.js.org)
-- [Prisma](https://prisma.io)
-- [Drizzle](https://orm.drizzle.team)
-- [Tailwind CSS](https://tailwindcss.com)
-- [tRPC](https://trpc.io)
+后端接口写到 /Users/mac/Documents/project/node/yibao/src/app/api
 
-## Learn More
+传入csv的表格
 
-To learn more about the [T3 Stack](https://create.t3.gg/), take a look at the following resources:
+以 /Users/mac/Documents/project/node/yibao/public/lung_cancer_examples.csv 作为参考 
 
-- [Documentation](https://create.t3.gg/)
-- [Learn the T3 Stack](https://create.t3.gg/en/faq#what-learning-resources-are-currently-available) — Check out these awesome tutorials
+分析每一列，帮我找出异常值
 
-You can check out the [create-t3-app GitHub repository](https://github.com/t3-oss/create-t3-app) — your feedback and contributions are welcome!
+借助deepseek进行分析
 
-## How do I deploy this?
+curl https://api.deepseek.com/chat/completions \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer ${DEEPSEEK_API_KEY}" \
+  -d '{
+        "model": "deepseek-v4-flash",
+        "messages": [
+          {"role": "system", "content": "You are a helpful assistant."},
+          {"role": "user", "content": "Hello!"}
+        ],
+        "thinking": {"type": "enabled"},
+        "reasoning_effort": "high",
+        "stream": false
+      }'
 
-Follow our deployment guides for [Vercel](https://create.t3.gg/en/deployment/vercel), [Netlify](https://create.t3.gg/en/deployment/netlify) and [Docker](https://create.t3.gg/en/deployment/docker) for more information.
+将分析的过程 写入下面的数据表中
+
+
+
+
+数据库：
+
+CREATE TABLE travel_tasks (                                                 
+    id            UUID          PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_input    TEXT          NOT NULL,                                     
+    status        VARCHAR(20)   NOT NULL DEFAULT 'pending',
+    -- pending | running | completed | failed                                 
+    destination   VARCHAR(255),           
+    created_at    TIMESTAMPTZ   NOT NULL DEFAULT NOW(),                     
+    updated_at    TIMESTAMPTZ   NOT NULL DEFAULT NOW()                        
+  );
+                                                                              
+  -- updated_at 自动更新触发器                
+  CREATE OR REPLACE FUNCTION update_updated_at()                            
+  RETURNS TRIGGER AS $$
+  BEGIN                                                                       
+    NEW.updated_at = NOW();
+    RETURN NEW;                                                               
+  END;            
+  $$ LANGUAGE plpgsql;                                                      
+                                              
+  CREATE TRIGGER trg_travel_tasks_updated_at
+    BEFORE UPDATE ON travel_tasks
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at();                        
+                                              
+                                                                              
+  -- ═══════════════════════════════════════════════════════════════
+  -- 子表                                                                     
+  -- ═══════════════════════════════════════════════════════════════
+  CREATE TABLE travel_task_logs (                                             
+    id          BIGSERIAL     PRIMARY KEY,
+    task_id     UUID          NOT NULL REFERENCES travel_tasks(id) ON DELETE
+  CASCADE,                                
+
+    step        SMALLINT      NOT NULL DEFAULT 0,                             
+    -- 0=init 1=parse 2=places 3=restaurants 4=hotels 5=itinerary 6=budget
+                                                                              
+    log_type    VARCHAR(20)   NOT NULL DEFAULT 'log',
+    -- log | step_start | step_done | result | error                        
+                                                                              
+    message     TEXT,                     
+    payload     JSONB,                                                        
+    -- log_type='result' 时，把完整 TravelPlanResult JSON 存在这里            
+                                                                            
+    created_at  TIMESTAMPTZ   NOT NULL DEFAULT NOW()                          
+  );              
+                                                                              
+  -- 轮询核心索引
+  CREATE INDEX idx_task_logs_latest  ON travel_task_logs (task_id, id DESC);  
+  CREATE INDEX idx_tasks_status      ON travel_tasks     (status, created_at
+  DESC);                                                                    
+
