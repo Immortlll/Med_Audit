@@ -13,7 +13,7 @@ frontend:
         # build 
         - pnpm run build
   artifacts:
-    # Next.js 15 output directory
+    # Next.js
     baseDirectory: .next
     files:
       - '**/*'
