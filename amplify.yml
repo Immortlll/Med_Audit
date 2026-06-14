@@ -3,22 +3,16 @@ frontend:
   phases:
     preBuild:
       commands:
-        # set up pnpm
-        - npm install -g pnpm@10.6.4
-        # install project dependencies
-        - pnpm install --frozen-lockfile
+        - npm ci
     build:
       commands:
-        - env | grep -e DATABASE_URL -e DEEPSEEK_API_KEY  >> .env || true
-        # build 
-        - pnpm run build
+        - env | grep -E '^(DATABASE_URL|DEEPSEEK_API_KEY|DEEPSEEK_MODEL|AUTH_SECRET|AUTH_DISCORD_ID|AUTH_DISCORD_SECRET)=' > .env.production || true
+        - npm run build
   artifacts:
-    # Next.js
     baseDirectory: .next
     files:
       - '**/*'
   cache:
     paths:
-      # cache dependencies and build artifacts to speed up subsequent builds
-      - node_modules/**/*
-      - .next/cache/**/*hi
+      - ~/.npm/**/*
+      - .next/cache/**/*
