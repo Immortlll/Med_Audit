@@ -921,7 +921,11 @@ function CellValue({ value, changed }: { value?: string; changed: boolean }) {
           : undefined
       }
     >
-      {value || <span className="text-[#a2adb2]">空</span>}
+      {value === undefined || value === "" ? (
+        <span className="text-[#a2adb2]">空</span>
+      ) : (
+        value
+      )}
     </span>
   );
 }
