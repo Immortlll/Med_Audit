@@ -1,4 +1,3 @@
-import { env } from "~/env";
 import { db } from "~/server/db";
 
 export type TaskLogInput = {
@@ -9,13 +8,11 @@ export type TaskLogInput = {
 };
 
 export async function createAnalysisTask(userInput: string) {
-  if (!env.DATABASE_ENABLED) return crypto.randomUUID();
-
   const task = await db.travelTask.create({
     data: {
       userInput,
       destination: "csv-anomaly-analysis",
-      status: "running",
+      status: "pending",
       logs: {
         create: {
           step: 0,
@@ -30,8 +27,6 @@ export async function createAnalysisTask(userInput: string) {
 }
 
 export async function addTaskLog(taskId: string, input: TaskLogInput) {
-  if (!env.DATABASE_ENABLED) return;
-
   await db.travelTaskLog.create({
     data: {
       taskId,
@@ -43,12 +38,17 @@ export async function addTaskLog(taskId: string, input: TaskLogInput) {
   });
 }
 
+export async function startAnalysisTask(taskId: string) {
+  await db.travelTask.update({
+    where: { id: taskId },
+    data: { status: "running" },
+  });
+}
+
 export async function finishAnalysisTask(
   taskId: string,
   status: "completed" | "failed",
 ) {
-  if (!env.DATABASE_ENABLED) return;
-
   await db.travelTask.update({
     where: { id: taskId },
     data: { status },

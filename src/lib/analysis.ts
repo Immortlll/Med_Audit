@@ -6,6 +6,10 @@ export type ColumnProfile = {
   type: "number" | "text";
   missing: number;
   unique: number;
+  median?: number;
+  lowerBound?: number;
+  upperBound?: number;
+  topValue?: string;
   minimum?: number;
   maximum?: number;
   average?: number;
@@ -48,27 +52,57 @@ function mode(values: string[]) {
   return [...counts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? "";
 }
 
-export function runStatisticalAnalysis(data: ParsedCsv): AnalysisResult {
-  const profiles: ColumnProfile[] = [];
+export function analyzeColumn(
+  data: ParsedCsv,
+  column: string,
+): { profile: ColumnProfile; anomalies: Anomaly[] } {
+  const values = data.rows.map((row) => row[column] ?? "");
+  const present = values.filter((value) => value.trim() !== "");
+  const numeric = present.map(Number);
+  const isNumeric =
+    present.length > 0 && numeric.every((value) => Number.isFinite(value));
   const anomalies: Anomaly[] = [];
 
-  for (const column of data.headers) {
-    const values = data.rows.map((row) => row[column] ?? "");
-    const present = values.filter((value) => value.trim() !== "");
-    const numeric = present.map(Number);
-    const isNumeric =
-      present.length > 0 && numeric.every((value) => Number.isFinite(value));
+  if (isNumeric) {
+    const sorted = [...numeric].sort((a, b) => a - b);
+    const q1 = percentile(sorted, 0.25);
+    const q3 = percentile(sorted, 0.75);
+    const median = percentile(sorted, 0.5);
+    const iqr = q3 - q1;
+    const lower = q1 - 1.5 * iqr;
+    const upper = q3 + 1.5 * iqr;
 
-    if (isNumeric) {
-      const sorted = [...numeric].sort((a, b) => a - b);
-      const q1 = percentile(sorted, 0.25);
-      const q3 = percentile(sorted, 0.75);
-      const median = percentile(sorted, 0.5);
-      const iqr = q3 - q1;
-      const lower = q1 - 1.5 * iqr;
-      const upper = q3 + 1.5 * iqr;
+    data.rows.forEach((row, rowIndex) => {
+      const raw = row[column] ?? "";
+      if (!raw.trim()) {
+        anomalies.push({
+          id: `${rowIndex}:${column}`,
+          rowIndex,
+          column,
+          value: raw,
+          suggestedValue: formatNumber(median),
+          reason: "数值缺失，建议使用该列中位数",
+          severity: "high",
+        });
+        return;
+      }
 
-      profiles.push({
+      const value = Number(raw);
+      if (iqr > 0 && (value < lower || value > upper)) {
+        anomalies.push({
+          id: `${rowIndex}:${column}`,
+          rowIndex,
+          column,
+          value: raw,
+          suggestedValue: formatNumber(median),
+          reason: `超出 IQR 合理区间 ${formatNumber(lower)} - ${formatNumber(upper)}`,
+          severity: "medium",
+        });
+      }
+    });
+
+    return {
+      profile: {
         name: column,
         type: "number",
         missing: values.length - present.length,
@@ -77,80 +111,69 @@ export function runStatisticalAnalysis(data: ParsedCsv): AnalysisResult {
         maximum: sorted.at(-1),
         average:
           numeric.reduce((sum, value) => sum + value, 0) / numeric.length,
+        median,
+        lowerBound: lower,
+        upperBound: upper,
+      },
+      anomalies,
+    };
+  }
+
+  const suggestedValue = mode(present);
+  const counts = new Map<string, number>();
+  for (const value of present) {
+    counts.set(value, (counts.get(value) ?? 0) + 1);
+  }
+
+  data.rows.forEach((row, rowIndex) => {
+    const value = row[column] ?? "";
+    if (!value.trim()) {
+      anomalies.push({
+        id: `${rowIndex}:${column}`,
+        rowIndex,
+        column,
+        value,
+        suggestedValue,
+        reason: "文本值缺失，建议使用该列众数",
+        severity: "high",
       });
-
-      data.rows.forEach((row, rowIndex) => {
-        const raw = row[column] ?? "";
-        if (!raw.trim()) {
-          anomalies.push({
-            id: `${rowIndex}:${column}`,
-            rowIndex,
-            column,
-            value: raw,
-            suggestedValue: formatNumber(median),
-            reason: "数值缺失，建议使用该列中位数",
-            severity: "high",
-          });
-          return;
-        }
-
-        const value = Number(raw);
-        if (iqr > 0 && (value < lower || value > upper)) {
-          anomalies.push({
-            id: `${rowIndex}:${column}`,
-            rowIndex,
-            column,
-            value: raw,
-            suggestedValue: formatNumber(median),
-            reason: `超出 IQR 合理区间 ${formatNumber(lower)} - ${formatNumber(upper)}`,
-            severity: "medium",
-          });
-        }
+    } else if (
+      present.length >= 20 &&
+      (counts.get(value) ?? 0) === 1 &&
+      new Set(present).size <= Math.max(12, present.length / 2)
+    ) {
+      anomalies.push({
+        id: `${rowIndex}:${column}`,
+        rowIndex,
+        column,
+        value,
+        suggestedValue,
+        reason: "该值在低基数类别列中仅出现一次",
+        severity: "low",
       });
-      continue;
     }
+  });
 
-    const suggestedValue = mode(present);
-    const counts = new Map<string, number>();
-    for (const value of present) {
-      counts.set(value, (counts.get(value) ?? 0) + 1);
-    }
-
-    profiles.push({
+  return {
+    profile: {
       name: column,
       type: "text",
       missing: values.length - present.length,
       unique: new Set(present).size,
-    });
+      topValue: suggestedValue,
+    },
+    anomalies,
+  };
+}
 
-    data.rows.forEach((row, rowIndex) => {
-      const value = row[column] ?? "";
-      if (!value.trim()) {
-        anomalies.push({
-          id: `${rowIndex}:${column}`,
-          rowIndex,
-          column,
-          value,
-          suggestedValue,
-          reason: "文本值缺失，建议使用该列众数",
-          severity: "high",
-        });
-      } else if (
-        present.length >= 20 &&
-        (counts.get(value) ?? 0) === 1 &&
-        new Set(present).size <= Math.max(12, present.length / 2)
-      ) {
-        anomalies.push({
-          id: `${rowIndex}:${column}`,
-          rowIndex,
-          column,
-          value,
-          suggestedValue,
-          reason: "该值在低基数类别列中仅出现一次",
-          severity: "low",
-        });
-      }
-    });
+export function runStatisticalAnalysis(data: ParsedCsv): AnalysisResult {
+  const profiles: ColumnProfile[] = [];
+  const anomalies: Anomaly[] = [];
+
+  for (const column of data.headers) {
+    const result = analyzeColumn(data, column);
+    profiles.push(result.profile);
+    anomalies.push(...result.anomalies);
   }
 
   return {

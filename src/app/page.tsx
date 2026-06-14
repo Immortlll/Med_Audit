@@ -1,12 +1,6 @@
 "use client";
 
-import {
-  type ChangeEvent,
-  type DragEvent,
-  useEffect,
-  useMemo,
-  useState,
-} from "react";
+import { type ChangeEvent, type DragEvent, useMemo, useState } from "react";
 
 type CsvRow = Record<string, string>;
 
@@ -15,6 +9,10 @@ type ColumnProfile = {
   type: "number" | "text";
   missing: number;
   unique: number;
+  median?: number;
+  lowerBound?: number;
+  upperBound?: number;
+  topValue?: string;
   minimum?: number;
   maximum?: number;
   average?: number;
@@ -51,12 +49,25 @@ type ProcessResponse = {
   replacementCount: number;
 };
 
-const analysisSteps = [
-  "读取并校验 CSV",
-  "识别字段类型",
-  "检测异常值",
-  "DeepSeek 智能复核",
-];
+type ColumnProgress = {
+  column: string;
+  columnNumber: number;
+  columnCount: number;
+  progress: number;
+  profile: ColumnProfile;
+  anomalyCount: number;
+};
+
+type AnalysisLog = {
+  id: number;
+  message: string;
+  status: "running" | "done" | "info";
+};
+
+type StreamEvent = {
+  type: string;
+  data: Record<string, unknown>;
+};
 
 function formatBytes(bytes: number) {
   if (bytes < 1024) return `${bytes} B`;
@@ -74,20 +85,20 @@ export default function Home() {
   const [phase, setPhase] = useState<
     "upload" | "analyzing" | "review" | "processing" | "done"
   >("upload");
-  const [activeStep, setActiveStep] = useState(0);
   const [analysis, setAnalysis] = useState<AnalysisResponse | null>(null);
   const [processed, setProcessed] = useState<ProcessResponse | null>(null);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [replacements, setReplacements] = useState<Record<string, string>>({});
+  const [taskId, setTaskId] = useState("");
+  const [totalColumns, setTotalColumns] = useState(0);
+  const [rowCount, setRowCount] = useState(0);
+  const [activeColumn, setActiveColumn] = useState("");
+  const [analysisProgress, setAnalysisProgress] = useState(0);
+  const [completedColumns, setCompletedColumns] = useState<ColumnProgress[]>(
+    [],
+  );
+  const [analysisLogs, setAnalysisLogs] = useState<AnalysisLog[]>([]);
   const [error, setError] = useState("");
-
-  useEffect(() => {
-    if (phase !== "analyzing") return;
-    const timer = window.setInterval(() => {
-      setActiveStep((step) => Math.min(step + 1, analysisSteps.length - 1));
-    }, 900);
-    return () => window.clearInterval(timer);
-  }, [phase]);
 
   const groupedAnomalies = useMemo(() => {
     const groups = new Map<string, Anomaly[]>();
@@ -114,6 +125,7 @@ export default function Home() {
     setError("");
     setAnalysis(null);
     setProcessed(null);
+    setCompletedColumns([]);
     setPhase("upload");
   }
 
@@ -126,7 +138,13 @@ export default function Home() {
   async function analyzeFile() {
     if (!file) return;
     setError("");
-    setActiveStep(0);
+    setTaskId("");
+    setTotalColumns(0);
+    setRowCount(0);
+    setActiveColumn("");
+    setAnalysisProgress(0);
+    setCompletedColumns([]);
+    setAnalysisLogs([]);
     setPhase("analyzing");
 
     try {
@@ -136,22 +154,95 @@ export default function Home() {
         method: "POST",
         body: formData,
       });
-      const result = (await response.json()) as AnalysisResponse & {
-        error?: string;
-      };
-      if (!response.ok) throw new Error(result.error ?? "分析失败");
+      if (!response.ok) {
+        const result = (await response.json()) as { error?: string };
+        throw new Error(result.error ?? "分析失败");
+      }
+      if (!response.body) throw new Error("浏览器无法读取分析进度流");
 
-      setAnalysis(result);
-      setSelected(new Set(result.anomalies.map((anomaly) => anomaly.id)));
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "";
+      const completedResults: AnalysisResponse[] = [];
+      let logId = 0;
+
+      const addLog = (
+        message: string,
+        status: AnalysisLog["status"] = "info",
+      ) => {
+        logId += 1;
+        setAnalysisLogs((logs) => [...logs, { id: logId, message, status }]);
+      };
+
+      const handleEvent = (event: StreamEvent) => {
+        const data = event.data;
+
+        if (event.type === "task_started") {
+          setTaskId(readText(data.taskId));
+          addLog(readText(data.message, "数据库任务已创建"), "done");
+        } else if (event.type === "parsed") {
+          setTotalColumns(Number(data.columnCount ?? 0));
+          setRowCount(Number(data.rowCount ?? 0));
+          addLog(
+            `CSV 解析完成：${String(data.columnCount)} 列，${String(data.rowCount)} 行`,
+            "done",
+          );
+        } else if (event.type === "column_started") {
+          const column = readText(data.column);
+          setActiveColumn(column);
+          setAnalysisProgress(Number(data.progress ?? 0));
+          addLog(
+            `正在分析第 ${String(data.columnNumber)}/${String(data.columnCount)} 列：${column}`,
+            "running",
+          );
+        } else if (event.type === "column_completed") {
+          const progress = data as unknown as ColumnProgress;
+          setCompletedColumns((columns) => [...columns, progress]);
+          setAnalysisProgress(progress.progress);
+          addLog(
+            `${progress.column} 分析完成，发现 ${progress.anomalyCount} 个异常值`,
+            "done",
+          );
+        } else if (event.type === "ai_started") {
+          setActiveColumn("DeepSeek 智能复核");
+          addLog(readText(data.message, "正在进行 DeepSeek 复核"), "running");
+        } else if (event.type === "ai_completed") {
+          addLog(readText(data.message, "智能复核完成"), "done");
+        } else if (event.type === "completed") {
+          completedResults.push(data as unknown as AnalysisResponse);
+        } else if (event.type === "failed") {
+          throw new Error(readText(data.message, "分析失败"));
+        }
+      };
+
+      while (true) {
+        const { done, value } = await reader.read();
+        buffer += decoder.decode(value, { stream: !done });
+        const lines = buffer.split("\n");
+        buffer = lines.pop() ?? "";
+
+        for (const line of lines) {
+          if (line.trim()) handleEvent(JSON.parse(line) as StreamEvent);
+        }
+        if (done) break;
+      }
+      if (buffer.trim()) handleEvent(JSON.parse(buffer) as StreamEvent);
+      const completedResult = completedResults[0];
+      if (!completedResult) throw new Error("分析流已结束，但未返回结果");
+
+      setAnalysis(completedResult);
+      setSelected(
+        new Set(completedResult.anomalies.map((anomaly) => anomaly.id)),
+      );
       setReplacements(
         Object.fromEntries(
-          result.anomalies.map((anomaly) => [
+          completedResult.anomalies.map((anomaly) => [
             anomaly.id,
             anomaly.suggestedValue,
           ]),
         ),
       );
-      setActiveStep(analysisSteps.length);
+      setAnalysisProgress(100);
       setPhase("review");
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "分析失败");
@@ -231,6 +322,13 @@ export default function Home() {
     setProcessed(null);
     setSelected(new Set());
     setReplacements({});
+    setTaskId("");
+    setTotalColumns(0);
+    setRowCount(0);
+    setActiveColumn("");
+    setAnalysisProgress(0);
+    setCompletedColumns([]);
+    setAnalysisLogs([]);
     setError("");
     setPhase("upload");
   }
@@ -340,51 +438,82 @@ export default function Home() {
         )}
 
         {phase === "analyzing" && (
-          <section className="border border-[#d9e2e6] bg-white p-6 sm:p-10">
-            <div className="mx-auto max-w-2xl">
-              <div className="mb-8 flex items-center justify-between">
+          <section className="border border-[#d9e2e6] bg-white">
+            <div className="border-b border-[#e2e8eb] p-5 sm:p-6">
+              <div className="flex items-start justify-between gap-5">
                 <div>
-                  <h2 className="text-2xl font-semibold">正在分析数据</h2>
+                  <h2 className="text-2xl font-semibold">正在逐列分析数据</h2>
                   <p className="mt-2 text-sm text-[#65757f]">{file?.name}</p>
+                  {taskId && (
+                    <p className="mt-1 font-mono text-xs text-[#87949b]">
+                      任务 ID：{taskId}
+                    </p>
+                  )}
                 </div>
-                <div className="h-10 w-10 animate-spin rounded-full border-4 border-[#d8eeeb] border-t-[#14766f]" />
+                <div className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#e4f3f0] text-sm font-semibold text-[#14766f]">
+                  {analysisProgress}%
+                </div>
               </div>
-              <div className="space-y-3">
-                {analysisSteps.map((step, index) => {
-                  const complete = index < activeStep;
-                  const active = index === activeStep;
-                  return (
-                    <div
-                      key={step}
-                      className="flex h-14 items-center gap-4 border-b border-[#e5ebee]"
-                    >
+              <div className="mt-5 h-2 overflow-hidden rounded-full bg-[#e7edef]">
+                <div
+                  className="h-full rounded-full bg-[#14766f] transition-[width] duration-300"
+                  style={{ width: `${analysisProgress}%` }}
+                />
+              </div>
+              <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm">
+                <span className="text-[#65757f]">
+                  数据行：<strong className="text-[#17232b]">{rowCount}</strong>
+                </span>
+                <span className="text-[#65757f]">
+                  已完成：
+                  <strong className="text-[#17232b]">
+                    {completedColumns.length}/{totalColumns}
+                  </strong>
+                </span>
+                <span className="text-[#65757f]">
+                  当前：
+                  <strong className="text-[#14766f]">
+                    {activeColumn || "初始化任务"}
+                  </strong>
+                </span>
+              </div>
+            </div>
+
+            <div className="grid lg:grid-cols-[1fr_320px]">
+              <div className="min-h-80 p-5 sm:p-6">
+                <h3 className="mb-4 font-semibold">字段分析结果</h3>
+                {completedColumns.length === 0 ? (
+                  <div className="flex h-48 items-center justify-center border border-dashed border-[#cbd6db] text-sm text-[#7b8a92]">
+                    正在读取字段信息...
+                  </div>
+                ) : (
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    {completedColumns.map((column) => (
+                      <ColumnAnalysisCard key={column.column} column={column} />
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <aside className="border-t border-[#e2e8eb] bg-[#f8fafb] p-5 sm:p-6 lg:border-t-0 lg:border-l">
+                <h3 className="mb-4 font-semibold">分析日志</h3>
+                <div className="max-h-[520px] space-y-4 overflow-y-auto">
+                  {analysisLogs.map((log) => (
+                    <div key={log.id} className="flex gap-3 text-sm">
                       <span
-                        className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-sm font-semibold ${
-                          complete
-                            ? "bg-[#14766f] text-white"
-                            : active
-                              ? "border-2 border-[#14766f] text-[#14766f]"
-                              : "border border-[#cbd6db] text-[#8b989f]"
+                        className={`mt-1 h-2 w-2 shrink-0 rounded-full ${
+                          log.status === "running"
+                            ? "animate-pulse bg-[#d58b18]"
+                            : log.status === "done"
+                              ? "bg-[#14766f]"
+                              : "bg-[#8a989f]"
                         }`}
-                      >
-                        {complete ? "✓" : index + 1}
-                      </span>
-                      <span
-                        className={
-                          active || complete ? "font-medium" : "text-[#8b989f]"
-                        }
-                      >
-                        {step}
-                      </span>
-                      {active && (
-                        <span className="ml-auto text-sm text-[#14766f]">
-                          处理中
-                        </span>
-                      )}
+                      />
+                      <p className="leading-5 text-[#596a74]">{log.message}</p>
                     </div>
-                  );
-                })}
-              </div>
+                  ))}
+                </div>
+              </aside>
             </div>
           </section>
         )}
@@ -591,6 +720,91 @@ function Metric({ label, value }: { label: string; value: number }) {
       <p className="mt-1 text-xs text-[#65757f] sm:text-sm">{label}</p>
     </div>
   );
+}
+
+function ColumnAnalysisCard({ column }: { column: ColumnProgress }) {
+  const profile = column.profile;
+
+  return (
+    <div className="border border-[#dce4e8] p-4">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="truncate font-semibold">{column.column}</p>
+          <p className="mt-1 text-xs text-[#718089]">
+            第 {column.columnNumber}/{column.columnCount} 列 ·{" "}
+            {profile.type === "number" ? "数值型" : "文本型"}
+          </p>
+        </div>
+        <span
+          className={`shrink-0 px-2 py-1 text-xs font-medium ${
+            column.anomalyCount > 0
+              ? "bg-[#fff1d8] text-[#8a5a08]"
+              : "bg-[#e5f5f1] text-[#0d625c]"
+          }`}
+        >
+          {column.anomalyCount} 个异常
+        </span>
+      </div>
+
+      <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
+        <div>
+          <dt className="text-xs text-[#7b8991]">唯一值</dt>
+          <dd className="mt-1 font-medium">{profile.unique}</dd>
+        </div>
+        <div>
+          <dt className="text-xs text-[#7b8991]">缺失值</dt>
+          <dd className="mt-1 font-medium">{profile.missing}</dd>
+        </div>
+        {profile.type === "number" ? (
+          <>
+            <div>
+              <dt className="text-xs text-[#7b8991]">最小 / 最大</dt>
+              <dd className="mt-1 font-medium">
+                {formatMetric(profile.minimum)} /{" "}
+                {formatMetric(profile.maximum)}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-xs text-[#7b8991]">平均 / 中位数</dt>
+              <dd className="mt-1 font-medium">
+                {formatMetric(profile.average)} / {formatMetric(profile.median)}
+              </dd>
+            </div>
+            <div className="col-span-2">
+              <dt className="text-xs text-[#7b8991]">IQR 合理区间</dt>
+              <dd className="mt-1 font-medium">
+                {formatMetric(profile.lowerBound)} -{" "}
+                {formatMetric(profile.upperBound)}
+              </dd>
+            </div>
+          </>
+        ) : (
+          <div className="col-span-2">
+            <dt className="text-xs text-[#7b8991]">建议填充值（众数）</dt>
+            <dd className="mt-1 truncate font-medium">
+              {displayText(profile.topValue)}
+            </dd>
+          </div>
+        )}
+      </dl>
+    </div>
+  );
+}
+
+function formatMetric(value?: number) {
+  if (value === undefined) return "-";
+  return Number.isInteger(value) ? String(value) : value.toFixed(2);
+}
+
+function readText(value: unknown, fallback = "") {
+  if (typeof value === "string") return value;
+  if (typeof value === "number") return String(value);
+  return fallback;
+}
+
+function displayText(value?: string) {
+  if (!value) return "无";
+  return value;
 }
 
 function DataTable({ headers, rows }: { headers: string[]; rows: CsvRow[] }) {
