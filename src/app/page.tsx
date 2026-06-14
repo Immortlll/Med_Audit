@@ -55,6 +55,12 @@ type ProcessResponse = {
   replacementCount: number;
 };
 
+type AppliedReplacement = {
+  rowIndex: number;
+  column: string;
+  value: string;
+};
+
 type ColumnProgress = {
   column: string;
   columnNumber: number;
@@ -106,6 +112,9 @@ export default function Home() {
   >("upload");
   const [analysis, setAnalysis] = useState<AnalysisResponse | null>(null);
   const [processed, setProcessed] = useState<ProcessResponse | null>(null);
+  const [appliedReplacements, setAppliedReplacements] = useState<
+    AppliedReplacement[]
+  >([]);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [replacements, setReplacements] = useState<Record<string, string>>({});
   const [taskId, setTaskId] = useState("");
@@ -145,6 +154,7 @@ export default function Home() {
     setError("");
     setAnalysis(null);
     setProcessed(null);
+    setAppliedReplacements([]);
     setCompletedColumns([]);
     setPhase("upload");
   }
@@ -331,6 +341,7 @@ export default function Home() {
       if (!response.ok) throw new Error(result.error ?? "处理失败");
 
       setProcessed(result);
+      setAppliedReplacements(replacementsToApply);
       setPhase("done");
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "处理失败");
@@ -356,6 +367,7 @@ export default function Home() {
     setFile(null);
     setAnalysis(null);
     setProcessed(null);
+    setAppliedReplacements([]);
     setSelected(new Set());
     setReplacements({});
     setTaskId("");
@@ -727,7 +739,17 @@ export default function Home() {
                 </button>
               </div>
 
-              <DataTable headers={processed.headers} rows={processed.rows} />
+              <DataTable
+                headers={processed.headers}
+                rows={processed.rows}
+                changedCells={
+                  new Set(
+                    appliedReplacements.map(
+                      ({ rowIndex, column }) => `${rowIndex}:${column}`,
+                    ),
+                  )
+                }
+              />
 
               <div className="flex flex-col gap-4 border-t border-[#e2e8eb] bg-[#f8fafb] p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
                 <p className="text-sm text-[#65757f]">
@@ -848,7 +870,15 @@ function displayText(value?: string) {
   return value;
 }
 
-function DataTable({ headers, rows }: { headers: string[]; rows: CsvRow[] }) {
+function DataTable({
+  headers,
+  rows,
+  changedCells,
+}: {
+  headers: string[];
+  rows: CsvRow[];
+  changedCells: Set<string>;
+}) {
   return (
     <div className="overflow-x-auto">
       <table className="w-full min-w-[760px] text-left text-sm">
@@ -868,7 +898,10 @@ function DataTable({ headers, rows }: { headers: string[]; rows: CsvRow[] }) {
               <td className="px-4 py-3 text-[#87949b]">{index + 2}</td>
               {headers.map((header) => (
                 <td key={header} className="px-4 py-3">
-                  <CellValue value={row[header]} />
+                  <CellValue
+                    value={row[header]}
+                    changed={changedCells.has(`${index}:${header}`)}
+                  />
                 </td>
               ))}
             </tr>
@@ -879,7 +912,16 @@ function DataTable({ headers, rows }: { headers: string[]; rows: CsvRow[] }) {
   );
 }
 
-function CellValue({ value }: { value?: string }) {
-  if (!value) return <span className="text-[#a2adb2]">空</span>;
-  return value;
+function CellValue({ value, changed }: { value?: string; changed: boolean }) {
+  return (
+    <span
+      className={
+        changed
+          ? "inline-flex min-h-7 min-w-7 items-center justify-center rounded-full border-2 border-[#dc2626] px-2 font-semibold text-[#b91c1c]"
+          : undefined
+      }
+    >
+      {value || <span className="text-[#a2adb2]">空</span>}
+    </span>
+  );
 }

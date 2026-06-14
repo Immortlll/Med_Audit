@@ -6,6 +6,8 @@ import { addTaskLog } from "~/server/analysis-task";
 
 export const runtime = "nodejs";
 
+const PREVIEW_ROW_LIMIT = 500;
+
 const requestSchema = z.object({
   taskId: z.string().uuid(),
   csv: z.string().min(1),
@@ -36,14 +38,14 @@ export async function POST(request: Request) {
       message: `已处理 ${input.replacements.length} 个异常值`,
       payload: {
         replacementCount: input.replacements.length,
-        preview: parsed.rows.slice(0, 8),
+        preview: parsed.rows.slice(0, PREVIEW_ROW_LIMIT),
       },
     });
 
     return NextResponse.json({
       csv,
       headers: parsed.headers,
-      rows: parsed.rows.slice(0, 8),
+      rows: parsed.rows.slice(0, PREVIEW_ROW_LIMIT),
       rowCount: parsed.rows.length,
       replacementCount: input.replacements.length,
     });
