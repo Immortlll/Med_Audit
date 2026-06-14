@@ -10,7 +10,7 @@ frontend:
     build:
       commands:
         - env | grep -e DATABASE_URL -e DEEPSEEK_API_KEY  >> .env || true
-        # build Next.js application
+        # build 
         - pnpm run build
   artifacts:
     # Next.js 15 output directory
