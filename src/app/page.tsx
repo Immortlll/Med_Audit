@@ -1,6 +1,12 @@
 "use client";
 
-import { type ChangeEvent, type DragEvent, useMemo, useState } from "react";
+import {
+  type ChangeEvent,
+  type DragEvent,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 
 type CsvRow = Record<string, string>;
 
@@ -64,9 +70,21 @@ type AnalysisLog = {
   status: "running" | "done" | "info";
 };
 
-type StreamEvent = {
-  type: string;
-  data: Record<string, unknown>;
+type TaskLogRecord = {
+  id: string;
+  step: number;
+  logType: "log" | "step_start" | "step_done" | "result" | "error";
+  message: string | null;
+  payload: unknown;
+  createdAt: string;
+};
+
+type TaskResponse = {
+  taskId: string;
+  status: "pending" | "running" | "completed" | "failed";
+  logs: TaskLogRecord[];
+  hasMore: boolean;
+  nextCursor: string;
 };
 
 function formatBytes(bytes: number) {
@@ -80,6 +98,7 @@ function severityText(severity: Anomaly["severity"]) {
 }
 
 export default function Home() {
+  const analysisRunRef = useRef(0);
   const [file, setFile] = useState<File | null>(null);
   const [dragging, setDragging] = useState(false);
   const [phase, setPhase] = useState<
@@ -121,6 +140,7 @@ export default function Home() {
       setError("文件不能超过 5 MB");
       return;
     }
+    analysisRunRef.current += 1;
     setFile(nextFile);
     setError("");
     setAnalysis(null);
@@ -137,6 +157,7 @@ export default function Home() {
 
   async function analyzeFile() {
     if (!file) return;
+    const runId = ++analysisRunRef.current;
     setError("");
     setTaskId("");
     setTotalColumns(0);
@@ -158,77 +179,90 @@ export default function Home() {
         const result = (await response.json()) as { error?: string };
         throw new Error(result.error ?? "分析失败");
       }
-      if (!response.body) throw new Error("浏览器无法读取分析进度流");
-
-      const reader = response.body.getReader();
-      const decoder = new TextDecoder();
-      let buffer = "";
-      const completedResults: AnalysisResponse[] = [];
-      let logId = 0;
-
-      const addLog = (
-        message: string,
-        status: AnalysisLog["status"] = "info",
-      ) => {
-        logId += 1;
-        setAnalysisLogs((logs) => [...logs, { id: logId, message, status }]);
+      const created = (await response.json()) as {
+        taskId?: string;
+        error?: string;
       };
+      if (!created.taskId) throw new Error(created.error ?? "任务创建失败");
 
-      const handleEvent = (event: StreamEvent) => {
-        const data = event.data;
+      setTaskId(created.taskId);
+      let cursor = "0";
+      let completedResult: AnalysisResponse | null = null;
 
-        if (event.type === "task_started") {
-          setTaskId(readText(data.taskId));
-          addLog(readText(data.message, "数据库任务已创建"), "done");
-        } else if (event.type === "parsed") {
-          setTotalColumns(Number(data.columnCount ?? 0));
-          setRowCount(Number(data.rowCount ?? 0));
-          addLog(
-            `CSV 解析完成：${String(data.columnCount)} 列，${String(data.rowCount)} 行`,
-            "done",
-          );
-        } else if (event.type === "column_started") {
-          const column = readText(data.column);
-          setActiveColumn(column);
-          setAnalysisProgress(Number(data.progress ?? 0));
-          addLog(
-            `正在分析第 ${String(data.columnNumber)}/${String(data.columnCount)} 列：${column}`,
-            "running",
-          );
-        } else if (event.type === "column_completed") {
-          const progress = data as unknown as ColumnProgress;
-          setCompletedColumns((columns) => [...columns, progress]);
-          setAnalysisProgress(progress.progress);
-          addLog(
-            `${progress.column} 分析完成，发现 ${progress.anomalyCount} 个异常值`,
-            "done",
-          );
-        } else if (event.type === "ai_started") {
-          setActiveColumn("DeepSeek 智能复核");
-          addLog(readText(data.message, "正在进行 DeepSeek 复核"), "running");
-        } else if (event.type === "ai_completed") {
-          addLog(readText(data.message, "智能复核完成"), "done");
-        } else if (event.type === "completed") {
-          completedResults.push(data as unknown as AnalysisResponse);
-        } else if (event.type === "failed") {
-          throw new Error(readText(data.message, "分析失败"));
+      while (analysisRunRef.current === runId) {
+        const taskResponse = await fetch(
+          `/api/analyze/${created.taskId}?after=${cursor}`,
+          { cache: "no-store" },
+        );
+        const task = (await taskResponse.json()) as TaskResponse & {
+          error?: string;
+        };
+        if (!taskResponse.ok) {
+          throw new Error(task.error ?? "读取任务日志失败");
         }
-      };
+        if (analysisRunRef.current !== runId) return;
 
-      while (true) {
-        const { done, value } = await reader.read();
-        buffer += decoder.decode(value, { stream: !done });
-        const lines = buffer.split("\n");
-        buffer = lines.pop() ?? "";
+        cursor = task.nextCursor;
+        for (const log of task.logs) {
+          const payload = readRecord(log.payload);
+          const message = log.message ?? "任务处理中";
+          const status: AnalysisLog["status"] =
+            log.logType === "step_start"
+              ? "running"
+              : log.logType === "step_done" || log.logType === "result"
+                ? "done"
+                : "info";
 
-        for (const line of lines) {
-          if (line.trim()) handleEvent(JSON.parse(line) as StreamEvent);
+          setAnalysisLogs((logs) => [
+            ...logs,
+            { id: Number(log.id), message, status },
+          ]);
+
+          if (
+            Array.isArray(payload.headers) &&
+            typeof payload.columnCount === "number" &&
+            typeof payload.rowCount === "number"
+          ) {
+            setTotalColumns(payload.columnCount);
+            setRowCount(payload.rowCount);
+          }
+
+          if (
+            log.logType === "step_start" &&
+            typeof payload.column === "string"
+          ) {
+            setActiveColumn(payload.column);
+            setAnalysisProgress(Number(payload.progress ?? 0));
+          } else if (
+            log.logType === "step_done" &&
+            typeof payload.column === "string" &&
+            payload.profile
+          ) {
+            const progress = payload as unknown as ColumnProgress;
+            setCompletedColumns((columns) => [...columns, progress]);
+            setAnalysisProgress(progress.progress);
+          } else if (
+            log.logType === "step_start" &&
+            message.includes("DeepSeek")
+          ) {
+            setActiveColumn("DeepSeek 智能复核");
+          } else if (log.logType === "result" && payload.csv) {
+            completedResult = payload as unknown as AnalysisResponse;
+          } else if (log.logType === "error") {
+            throw new Error(message);
+          }
         }
-        if (done) break;
+
+        if (completedResult) break;
+        if (task.status === "failed") throw new Error("分析任务执行失败");
+        if (task.status === "completed" && !task.hasMore) {
+          throw new Error("分析任务已完成，但没有找到结果日志");
+        }
+        if (!task.hasMore) await sleep(600);
       }
-      if (buffer.trim()) handleEvent(JSON.parse(buffer) as StreamEvent);
-      const completedResult = completedResults[0];
-      if (!completedResult) throw new Error("分析流已结束，但未返回结果");
+
+      if (analysisRunRef.current !== runId) return;
+      if (!completedResult) throw new Error("分析任务未返回结果");
 
       setAnalysis(completedResult);
       setSelected(
@@ -245,6 +279,7 @@ export default function Home() {
       setAnalysisProgress(100);
       setPhase("review");
     } catch (caught) {
+      if (analysisRunRef.current !== runId) return;
       setError(caught instanceof Error ? caught.message : "分析失败");
       setPhase("upload");
     }
@@ -317,6 +352,7 @@ export default function Home() {
   }
 
   function reset() {
+    analysisRunRef.current += 1;
     setFile(null);
     setAnalysis(null);
     setProcessed(null);
@@ -796,10 +832,15 @@ function formatMetric(value?: number) {
   return Number.isInteger(value) ? String(value) : value.toFixed(2);
 }
 
-function readText(value: unknown, fallback = "") {
-  if (typeof value === "string") return value;
-  if (typeof value === "number") return String(value);
-  return fallback;
+function readRecord(value: unknown): Record<string, unknown> {
+  if (value && typeof value === "object" && !Array.isArray(value)) {
+    return value as Record<string, unknown>;
+  }
+  return {};
+}
+
+function sleep(milliseconds: number) {
+  return new Promise((resolve) => setTimeout(resolve, milliseconds));
 }
 
 function displayText(value?: string) {
