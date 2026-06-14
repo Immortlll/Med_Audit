@@ -75,7 +75,8 @@ export function runStatisticalAnalysis(data: ParsedCsv): AnalysisResult {
         unique: new Set(present).size,
         minimum: sorted[0],
         maximum: sorted.at(-1),
-        average: numeric.reduce((sum, value) => sum + value, 0) / numeric.length,
+        average:
+          numeric.reduce((sum, value) => sum + value, 0) / numeric.length,
       });
 
       data.rows.forEach((row, rowIndex) => {

@@ -73,3 +73,30 @@ model VerificationToken {
 
   @@unique([identifier, token])
 }
+
+model TravelTask {
+  id          String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userInput   String          @map("user_input")
+  status      String          @default("pending") @db.VarChar(20)
+  destination String?         @db.VarChar(255)
+  createdAt   DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime        @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  logs        TravelTaskLog[]
+
+  @@index([status, createdAt(sort: Desc)], map: "idx_tasks_status")
+  @@map("travel_tasks")
+}
+
+model TravelTaskLog {
+  id        BigInt     @id @default(autoincrement())
+  taskId    String     @map("task_id") @db.Uuid
+  step      Int        @default(0) @db.SmallInt
+  logType   String     @default("log") @map("log_type") @db.VarChar(20)
+  message   String?
+  payload   Json?
+  createdAt DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  task      TravelTask @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  @@index([taskId, id(sort: Desc)], map: "idx_task_logs_latest")
+  @@map("travel_task_logs")
+}

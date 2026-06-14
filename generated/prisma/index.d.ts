@@ -38,6 +38,16 @@ export type User = $Result.DefaultSelection<Prisma.$UserPayload>
  * 
  */
 export type VerificationToken = $Result.DefaultSelection<Prisma.$VerificationTokenPayload>
+/**
+ * Model TravelTask
+ * 
+ */
+export type TravelTask = $Result.DefaultSelection<Prisma.$TravelTaskPayload>
+/**
+ * Model TravelTaskLog
+ * 
+ */
+export type TravelTaskLog = $Result.DefaultSelection<Prisma.$TravelTaskLogPayload>
 
 /**
  * ##  Prisma Client ʲˢ
@@ -206,6 +216,26 @@ export class PrismaClient<
     * ```
     */
   get verificationToken(): Prisma.VerificationTokenDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.travelTask`: Exposes CRUD operations for the **TravelTask** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more TravelTasks
+    * const travelTasks = await prisma.travelTask.findMany()
+    * ```
+    */
+  get travelTask(): Prisma.TravelTaskDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.travelTaskLog`: Exposes CRUD operations for the **TravelTaskLog** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more TravelTaskLogs
+    * const travelTaskLogs = await prisma.travelTaskLog.findMany()
+    * ```
+    */
+  get travelTaskLog(): Prisma.TravelTaskLogDelegate<ExtArgs, ClientOptions>;
 }
 
 export namespace Prisma {
@@ -651,7 +681,9 @@ export namespace Prisma {
     Account: 'Account',
     Session: 'Session',
     User: 'User',
-    VerificationToken: 'VerificationToken'
+    VerificationToken: 'VerificationToken',
+    TravelTask: 'TravelTask',
+    TravelTaskLog: 'TravelTaskLog'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -670,7 +702,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "post" | "account" | "session" | "user" | "verificationToken"
+      modelProps: "post" | "account" | "session" | "user" | "verificationToken" | "travelTask" | "travelTaskLog"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -1044,6 +1076,154 @@ export namespace Prisma {
           }
         }
       }
+      TravelTask: {
+        payload: Prisma.$TravelTaskPayload<ExtArgs>
+        fields: Prisma.TravelTaskFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.TravelTaskFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TravelTaskPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.TravelTaskFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TravelTaskPayload>
+          }
+          findFirst: {
+            args: Prisma.TravelTaskFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TravelTaskPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.TravelTaskFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TravelTaskPayload>
+          }
+          findMany: {
+            args: Prisma.TravelTaskFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TravelTaskPayload>[]
+          }
+          create: {
+            args: Prisma.TravelTaskCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TravelTaskPayload>
+          }
+          createMany: {
+            args: Prisma.TravelTaskCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.TravelTaskCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TravelTaskPayload>[]
+          }
+          delete: {
+            args: Prisma.TravelTaskDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TravelTaskPayload>
+          }
+          update: {
+            args: Prisma.TravelTaskUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TravelTaskPayload>
+          }
+          deleteMany: {
+            args: Prisma.TravelTaskDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.TravelTaskUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.TravelTaskUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TravelTaskPayload>[]
+          }
+          upsert: {
+            args: Prisma.TravelTaskUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TravelTaskPayload>
+          }
+          aggregate: {
+            args: Prisma.TravelTaskAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateTravelTask>
+          }
+          groupBy: {
+            args: Prisma.TravelTaskGroupByArgs<ExtArgs>
+            result: $Utils.Optional<TravelTaskGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.TravelTaskCountArgs<ExtArgs>
+            result: $Utils.Optional<TravelTaskCountAggregateOutputType> | number
+          }
+        }
+      }
+      TravelTaskLog: {
+        payload: Prisma.$TravelTaskLogPayload<ExtArgs>
+        fields: Prisma.TravelTaskLogFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.TravelTaskLogFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TravelTaskLogPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.TravelTaskLogFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TravelTaskLogPayload>
+          }
+          findFirst: {
+            args: Prisma.TravelTaskLogFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TravelTaskLogPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.TravelTaskLogFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TravelTaskLogPayload>
+          }
+          findMany: {
+            args: Prisma.TravelTaskLogFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TravelTaskLogPayload>[]
+          }
+          create: {
+            args: Prisma.TravelTaskLogCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TravelTaskLogPayload>
+          }
+          createMany: {
+            args: Prisma.TravelTaskLogCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.TravelTaskLogCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TravelTaskLogPayload>[]
+          }
+          delete: {
+            args: Prisma.TravelTaskLogDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TravelTaskLogPayload>
+          }
+          update: {
+            args: Prisma.TravelTaskLogUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TravelTaskLogPayload>
+          }
+          deleteMany: {
+            args: Prisma.TravelTaskLogDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.TravelTaskLogUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.TravelTaskLogUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TravelTaskLogPayload>[]
+          }
+          upsert: {
+            args: Prisma.TravelTaskLogUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TravelTaskLogPayload>
+          }
+          aggregate: {
+            args: Prisma.TravelTaskLogAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateTravelTaskLog>
+          }
+          groupBy: {
+            args: Prisma.TravelTaskLogGroupByArgs<ExtArgs>
+            result: $Utils.Optional<TravelTaskLogGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.TravelTaskLogCountArgs<ExtArgs>
+            result: $Utils.Optional<TravelTaskLogCountAggregateOutputType> | number
+          }
+        }
+      }
     }
   } & {
     other: {
@@ -1145,6 +1325,8 @@ export namespace Prisma {
     session?: SessionOmit
     user?: UserOmit
     verificationToken?: VerificationTokenOmit
+    travelTask?: TravelTaskOmit
+    travelTaskLog?: TravelTaskLogOmit
   }
 
   /* Types for Logging */
@@ -1266,6 +1448,37 @@ export namespace Prisma {
    */
   export type UserCountOutputTypeCountPostsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: PostWhereInput
+  }
+
+
+  /**
+   * Count Type TravelTaskCountOutputType
+   */
+
+  export type TravelTaskCountOutputType = {
+    logs: number
+  }
+
+  export type TravelTaskCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    logs?: boolean | TravelTaskCountOutputTypeCountLogsArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * TravelTaskCountOutputType without action
+   */
+  export type TravelTaskCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TravelTaskCountOutputType
+     */
+    select?: TravelTaskCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * TravelTaskCountOutputType without action
+   */
+  export type TravelTaskCountOutputTypeCountLogsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: TravelTaskLogWhereInput
   }
 
 
@@ -6706,6 +6919,2207 @@ export namespace Prisma {
 
 
   /**
+   * Model TravelTask
+   */
+
+  export type AggregateTravelTask = {
+    _count: TravelTaskCountAggregateOutputType | null
+    _min: TravelTaskMinAggregateOutputType | null
+    _max: TravelTaskMaxAggregateOutputType | null
+  }
+
+  export type TravelTaskMinAggregateOutputType = {
+    id: string | null
+    userInput: string | null
+    status: string | null
+    destination: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type TravelTaskMaxAggregateOutputType = {
+    id: string | null
+    userInput: string | null
+    status: string | null
+    destination: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type TravelTaskCountAggregateOutputType = {
+    id: number
+    userInput: number
+    status: number
+    destination: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type TravelTaskMinAggregateInputType = {
+    id?: true
+    userInput?: true
+    status?: true
+    destination?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type TravelTaskMaxAggregateInputType = {
+    id?: true
+    userInput?: true
+    status?: true
+    destination?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type TravelTaskCountAggregateInputType = {
+    id?: true
+    userInput?: true
+    status?: true
+    destination?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type TravelTaskAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which TravelTask to aggregate.
+     */
+    where?: TravelTaskWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of TravelTasks to fetch.
+     */
+    orderBy?: TravelTaskOrderByWithRelationInput | TravelTaskOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: TravelTaskWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` TravelTasks from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` TravelTasks.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned TravelTasks
+    **/
+    _count?: true | TravelTaskCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: TravelTaskMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: TravelTaskMaxAggregateInputType
+  }
+
+  export type GetTravelTaskAggregateType<T extends TravelTaskAggregateArgs> = {
+        [P in keyof T & keyof AggregateTravelTask]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateTravelTask[P]>
+      : GetScalarType<T[P], AggregateTravelTask[P]>
+  }
+
+
+
+
+  export type TravelTaskGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: TravelTaskWhereInput
+    orderBy?: TravelTaskOrderByWithAggregationInput | TravelTaskOrderByWithAggregationInput[]
+    by: TravelTaskScalarFieldEnum[] | TravelTaskScalarFieldEnum
+    having?: TravelTaskScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: TravelTaskCountAggregateInputType | true
+    _min?: TravelTaskMinAggregateInputType
+    _max?: TravelTaskMaxAggregateInputType
+  }
+
+  export type TravelTaskGroupByOutputType = {
+    id: string
+    userInput: string
+    status: string
+    destination: string | null
+    createdAt: Date
+    updatedAt: Date
+    _count: TravelTaskCountAggregateOutputType | null
+    _min: TravelTaskMinAggregateOutputType | null
+    _max: TravelTaskMaxAggregateOutputType | null
+  }
+
+  type GetTravelTaskGroupByPayload<T extends TravelTaskGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<TravelTaskGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof TravelTaskGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], TravelTaskGroupByOutputType[P]>
+            : GetScalarType<T[P], TravelTaskGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type TravelTaskSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    userInput?: boolean
+    status?: boolean
+    destination?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    logs?: boolean | TravelTask$logsArgs<ExtArgs>
+    _count?: boolean | TravelTaskCountOutputTypeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["travelTask"]>
+
+  export type TravelTaskSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    userInput?: boolean
+    status?: boolean
+    destination?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["travelTask"]>
+
+  export type TravelTaskSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    userInput?: boolean
+    status?: boolean
+    destination?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["travelTask"]>
+
+  export type TravelTaskSelectScalar = {
+    id?: boolean
+    userInput?: boolean
+    status?: boolean
+    destination?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type TravelTaskOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userInput" | "status" | "destination" | "createdAt" | "updatedAt", ExtArgs["result"]["travelTask"]>
+  export type TravelTaskInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    logs?: boolean | TravelTask$logsArgs<ExtArgs>
+    _count?: boolean | TravelTaskCountOutputTypeDefaultArgs<ExtArgs>
+  }
+  export type TravelTaskIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
+  export type TravelTaskIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
+
+  export type $TravelTaskPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "TravelTask"
+    objects: {
+      logs: Prisma.$TravelTaskLogPayload<ExtArgs>[]
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      userInput: string
+      status: string
+      destination: string | null
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["travelTask"]>
+    composites: {}
+  }
+
+  type TravelTaskGetPayload<S extends boolean | null | undefined | TravelTaskDefaultArgs> = $Result.GetResult<Prisma.$TravelTaskPayload, S>
+
+  type TravelTaskCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<TravelTaskFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: TravelTaskCountAggregateInputType | true
+    }
+
+  export interface TravelTaskDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['TravelTask'], meta: { name: 'TravelTask' } }
+    /**
+     * Find zero or one TravelTask that matches the filter.
+     * @param {TravelTaskFindUniqueArgs} args - Arguments to find a TravelTask
+     * @example
+     * // Get one TravelTask
+     * const travelTask = await prisma.travelTask.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends TravelTaskFindUniqueArgs>(args: SelectSubset<T, TravelTaskFindUniqueArgs<ExtArgs>>): Prisma__TravelTaskClient<$Result.GetResult<Prisma.$TravelTaskPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one TravelTask that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {TravelTaskFindUniqueOrThrowArgs} args - Arguments to find a TravelTask
+     * @example
+     * // Get one TravelTask
+     * const travelTask = await prisma.travelTask.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends TravelTaskFindUniqueOrThrowArgs>(args: SelectSubset<T, TravelTaskFindUniqueOrThrowArgs<ExtArgs>>): Prisma__TravelTaskClient<$Result.GetResult<Prisma.$TravelTaskPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first TravelTask that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {TravelTaskFindFirstArgs} args - Arguments to find a TravelTask
+     * @example
+     * // Get one TravelTask
+     * const travelTask = await prisma.travelTask.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends TravelTaskFindFirstArgs>(args?: SelectSubset<T, TravelTaskFindFirstArgs<ExtArgs>>): Prisma__TravelTaskClient<$Result.GetResult<Prisma.$TravelTaskPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first TravelTask that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {TravelTaskFindFirstOrThrowArgs} args - Arguments to find a TravelTask
+     * @example
+     * // Get one TravelTask
+     * const travelTask = await prisma.travelTask.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends TravelTaskFindFirstOrThrowArgs>(args?: SelectSubset<T, TravelTaskFindFirstOrThrowArgs<ExtArgs>>): Prisma__TravelTaskClient<$Result.GetResult<Prisma.$TravelTaskPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more TravelTasks that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {TravelTaskFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all TravelTasks
+     * const travelTasks = await prisma.travelTask.findMany()
+     * 
+     * // Get first 10 TravelTasks
+     * const travelTasks = await prisma.travelTask.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const travelTaskWithIdOnly = await prisma.travelTask.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends TravelTaskFindManyArgs>(args?: SelectSubset<T, TravelTaskFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TravelTaskPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a TravelTask.
+     * @param {TravelTaskCreateArgs} args - Arguments to create a TravelTask.
+     * @example
+     * // Create one TravelTask
+     * const TravelTask = await prisma.travelTask.create({
+     *   data: {
+     *     // ... data to create a TravelTask
+     *   }
+     * })
+     * 
+     */
+    create<T extends TravelTaskCreateArgs>(args: SelectSubset<T, TravelTaskCreateArgs<ExtArgs>>): Prisma__TravelTaskClient<$Result.GetResult<Prisma.$TravelTaskPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many TravelTasks.
+     * @param {TravelTaskCreateManyArgs} args - Arguments to create many TravelTasks.
+     * @example
+     * // Create many TravelTasks
+     * const travelTask = await prisma.travelTask.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends TravelTaskCreateManyArgs>(args?: SelectSubset<T, TravelTaskCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many TravelTasks and returns the data saved in the database.
+     * @param {TravelTaskCreateManyAndReturnArgs} args - Arguments to create many TravelTasks.
+     * @example
+     * // Create many TravelTasks
+     * const travelTask = await prisma.travelTask.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many TravelTasks and only return the `id`
+     * const travelTaskWithIdOnly = await prisma.travelTask.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends TravelTaskCreateManyAndReturnArgs>(args?: SelectSubset<T, TravelTaskCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TravelTaskPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a TravelTask.
+     * @param {TravelTaskDeleteArgs} args - Arguments to delete one TravelTask.
+     * @example
+     * // Delete one TravelTask
+     * const TravelTask = await prisma.travelTask.delete({
+     *   where: {
+     *     // ... filter to delete one TravelTask
+     *   }
+     * })
+     * 
+     */
+    delete<T extends TravelTaskDeleteArgs>(args: SelectSubset<T, TravelTaskDeleteArgs<ExtArgs>>): Prisma__TravelTaskClient<$Result.GetResult<Prisma.$TravelTaskPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one TravelTask.
+     * @param {TravelTaskUpdateArgs} args - Arguments to update one TravelTask.
+     * @example
+     * // Update one TravelTask
+     * const travelTask = await prisma.travelTask.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends TravelTaskUpdateArgs>(args: SelectSubset<T, TravelTaskUpdateArgs<ExtArgs>>): Prisma__TravelTaskClient<$Result.GetResult<Prisma.$TravelTaskPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more TravelTasks.
+     * @param {TravelTaskDeleteManyArgs} args - Arguments to filter TravelTasks to delete.
+     * @example
+     * // Delete a few TravelTasks
+     * const { count } = await prisma.travelTask.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends TravelTaskDeleteManyArgs>(args?: SelectSubset<T, TravelTaskDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more TravelTasks.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {TravelTaskUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many TravelTasks
+     * const travelTask = await prisma.travelTask.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends TravelTaskUpdateManyArgs>(args: SelectSubset<T, TravelTaskUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more TravelTasks and returns the data updated in the database.
+     * @param {TravelTaskUpdateManyAndReturnArgs} args - Arguments to update many TravelTasks.
+     * @example
+     * // Update many TravelTasks
+     * const travelTask = await prisma.travelTask.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more TravelTasks and only return the `id`
+     * const travelTaskWithIdOnly = await prisma.travelTask.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends TravelTaskUpdateManyAndReturnArgs>(args: SelectSubset<T, TravelTaskUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TravelTaskPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one TravelTask.
+     * @param {TravelTaskUpsertArgs} args - Arguments to update or create a TravelTask.
+     * @example
+     * // Update or create a TravelTask
+     * const travelTask = await prisma.travelTask.upsert({
+     *   create: {
+     *     // ... data to create a TravelTask
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the TravelTask we want to update
+     *   }
+     * })
+     */
+    upsert<T extends TravelTaskUpsertArgs>(args: SelectSubset<T, TravelTaskUpsertArgs<ExtArgs>>): Prisma__TravelTaskClient<$Result.GetResult<Prisma.$TravelTaskPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of TravelTasks.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {TravelTaskCountArgs} args - Arguments to filter TravelTasks to count.
+     * @example
+     * // Count the number of TravelTasks
+     * const count = await prisma.travelTask.count({
+     *   where: {
+     *     // ... the filter for the TravelTasks we want to count
+     *   }
+     * })
+    **/
+    count<T extends TravelTaskCountArgs>(
+      args?: Subset<T, TravelTaskCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], TravelTaskCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a TravelTask.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {TravelTaskAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends TravelTaskAggregateArgs>(args: Subset<T, TravelTaskAggregateArgs>): Prisma.PrismaPromise<GetTravelTaskAggregateType<T>>
+
+    /**
+     * Group by TravelTask.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {TravelTaskGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends TravelTaskGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: TravelTaskGroupByArgs['orderBy'] }
+        : { orderBy?: TravelTaskGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, TravelTaskGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetTravelTaskGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the TravelTask model
+   */
+  readonly fields: TravelTaskFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for TravelTask.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__TravelTaskClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    logs<T extends TravelTask$logsArgs<ExtArgs> = {}>(args?: Subset<T, TravelTask$logsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TravelTaskLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the TravelTask model
+   */
+  interface TravelTaskFieldRefs {
+    readonly id: FieldRef<"TravelTask", 'String'>
+    readonly userInput: FieldRef<"TravelTask", 'String'>
+    readonly status: FieldRef<"TravelTask", 'String'>
+    readonly destination: FieldRef<"TravelTask", 'String'>
+    readonly createdAt: FieldRef<"TravelTask", 'DateTime'>
+    readonly updatedAt: FieldRef<"TravelTask", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * TravelTask findUnique
+   */
+  export type TravelTaskFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TravelTask
+     */
+    select?: TravelTaskSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TravelTask
+     */
+    omit?: TravelTaskOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TravelTaskInclude<ExtArgs> | null
+    /**
+     * Filter, which TravelTask to fetch.
+     */
+    where: TravelTaskWhereUniqueInput
+  }
+
+  /**
+   * TravelTask findUniqueOrThrow
+   */
+  export type TravelTaskFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TravelTask
+     */
+    select?: TravelTaskSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TravelTask
+     */
+    omit?: TravelTaskOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TravelTaskInclude<ExtArgs> | null
+    /**
+     * Filter, which TravelTask to fetch.
+     */
+    where: TravelTaskWhereUniqueInput
+  }
+
+  /**
+   * TravelTask findFirst
+   */
+  export type TravelTaskFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TravelTask
+     */
+    select?: TravelTaskSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TravelTask
+     */
+    omit?: TravelTaskOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TravelTaskInclude<ExtArgs> | null
+    /**
+     * Filter, which TravelTask to fetch.
+     */
+    where?: TravelTaskWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of TravelTasks to fetch.
+     */
+    orderBy?: TravelTaskOrderByWithRelationInput | TravelTaskOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for TravelTasks.
+     */
+    cursor?: TravelTaskWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` TravelTasks from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` TravelTasks.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of TravelTasks.
+     */
+    distinct?: TravelTaskScalarFieldEnum | TravelTaskScalarFieldEnum[]
+  }
+
+  /**
+   * TravelTask findFirstOrThrow
+   */
+  export type TravelTaskFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TravelTask
+     */
+    select?: TravelTaskSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TravelTask
+     */
+    omit?: TravelTaskOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TravelTaskInclude<ExtArgs> | null
+    /**
+     * Filter, which TravelTask to fetch.
+     */
+    where?: TravelTaskWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of TravelTasks to fetch.
+     */
+    orderBy?: TravelTaskOrderByWithRelationInput | TravelTaskOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for TravelTasks.
+     */
+    cursor?: TravelTaskWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` TravelTasks from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` TravelTasks.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of TravelTasks.
+     */
+    distinct?: TravelTaskScalarFieldEnum | TravelTaskScalarFieldEnum[]
+  }
+
+  /**
+   * TravelTask findMany
+   */
+  export type TravelTaskFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TravelTask
+     */
+    select?: TravelTaskSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TravelTask
+     */
+    omit?: TravelTaskOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TravelTaskInclude<ExtArgs> | null
+    /**
+     * Filter, which TravelTasks to fetch.
+     */
+    where?: TravelTaskWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of TravelTasks to fetch.
+     */
+    orderBy?: TravelTaskOrderByWithRelationInput | TravelTaskOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing TravelTasks.
+     */
+    cursor?: TravelTaskWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` TravelTasks from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` TravelTasks.
+     */
+    skip?: number
+    distinct?: TravelTaskScalarFieldEnum | TravelTaskScalarFieldEnum[]
+  }
+
+  /**
+   * TravelTask create
+   */
+  export type TravelTaskCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TravelTask
+     */
+    select?: TravelTaskSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TravelTask
+     */
+    omit?: TravelTaskOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TravelTaskInclude<ExtArgs> | null
+    /**
+     * The data needed to create a TravelTask.
+     */
+    data: XOR<TravelTaskCreateInput, TravelTaskUncheckedCreateInput>
+  }
+
+  /**
+   * TravelTask createMany
+   */
+  export type TravelTaskCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many TravelTasks.
+     */
+    data: TravelTaskCreateManyInput | TravelTaskCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * TravelTask createManyAndReturn
+   */
+  export type TravelTaskCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TravelTask
+     */
+    select?: TravelTaskSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the TravelTask
+     */
+    omit?: TravelTaskOmit<ExtArgs> | null
+    /**
+     * The data used to create many TravelTasks.
+     */
+    data: TravelTaskCreateManyInput | TravelTaskCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * TravelTask update
+   */
+  export type TravelTaskUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TravelTask
+     */
+    select?: TravelTaskSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TravelTask
+     */
+    omit?: TravelTaskOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TravelTaskInclude<ExtArgs> | null
+    /**
+     * The data needed to update a TravelTask.
+     */
+    data: XOR<TravelTaskUpdateInput, TravelTaskUncheckedUpdateInput>
+    /**
+     * Choose, which TravelTask to update.
+     */
+    where: TravelTaskWhereUniqueInput
+  }
+
+  /**
+   * TravelTask updateMany
+   */
+  export type TravelTaskUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update TravelTasks.
+     */
+    data: XOR<TravelTaskUpdateManyMutationInput, TravelTaskUncheckedUpdateManyInput>
+    /**
+     * Filter which TravelTasks to update
+     */
+    where?: TravelTaskWhereInput
+    /**
+     * Limit how many TravelTasks to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * TravelTask updateManyAndReturn
+   */
+  export type TravelTaskUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TravelTask
+     */
+    select?: TravelTaskSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the TravelTask
+     */
+    omit?: TravelTaskOmit<ExtArgs> | null
+    /**
+     * The data used to update TravelTasks.
+     */
+    data: XOR<TravelTaskUpdateManyMutationInput, TravelTaskUncheckedUpdateManyInput>
+    /**
+     * Filter which TravelTasks to update
+     */
+    where?: TravelTaskWhereInput
+    /**
+     * Limit how many TravelTasks to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * TravelTask upsert
+   */
+  export type TravelTaskUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TravelTask
+     */
+    select?: TravelTaskSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TravelTask
+     */
+    omit?: TravelTaskOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TravelTaskInclude<ExtArgs> | null
+    /**
+     * The filter to search for the TravelTask to update in case it exists.
+     */
+    where: TravelTaskWhereUniqueInput
+    /**
+     * In case the TravelTask found by the `where` argument doesn't exist, create a new TravelTask with this data.
+     */
+    create: XOR<TravelTaskCreateInput, TravelTaskUncheckedCreateInput>
+    /**
+     * In case the TravelTask was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<TravelTaskUpdateInput, TravelTaskUncheckedUpdateInput>
+  }
+
+  /**
+   * TravelTask delete
+   */
+  export type TravelTaskDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TravelTask
+     */
+    select?: TravelTaskSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TravelTask
+     */
+    omit?: TravelTaskOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TravelTaskInclude<ExtArgs> | null
+    /**
+     * Filter which TravelTask to delete.
+     */
+    where: TravelTaskWhereUniqueInput
+  }
+
+  /**
+   * TravelTask deleteMany
+   */
+  export type TravelTaskDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which TravelTasks to delete
+     */
+    where?: TravelTaskWhereInput
+    /**
+     * Limit how many TravelTasks to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * TravelTask.logs
+   */
+  export type TravelTask$logsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TravelTaskLog
+     */
+    select?: TravelTaskLogSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TravelTaskLog
+     */
+    omit?: TravelTaskLogOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TravelTaskLogInclude<ExtArgs> | null
+    where?: TravelTaskLogWhereInput
+    orderBy?: TravelTaskLogOrderByWithRelationInput | TravelTaskLogOrderByWithRelationInput[]
+    cursor?: TravelTaskLogWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: TravelTaskLogScalarFieldEnum | TravelTaskLogScalarFieldEnum[]
+  }
+
+  /**
+   * TravelTask without action
+   */
+  export type TravelTaskDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TravelTask
+     */
+    select?: TravelTaskSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TravelTask
+     */
+    omit?: TravelTaskOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TravelTaskInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model TravelTaskLog
+   */
+
+  export type AggregateTravelTaskLog = {
+    _count: TravelTaskLogCountAggregateOutputType | null
+    _avg: TravelTaskLogAvgAggregateOutputType | null
+    _sum: TravelTaskLogSumAggregateOutputType | null
+    _min: TravelTaskLogMinAggregateOutputType | null
+    _max: TravelTaskLogMaxAggregateOutputType | null
+  }
+
+  export type TravelTaskLogAvgAggregateOutputType = {
+    id: number | null
+    step: number | null
+  }
+
+  export type TravelTaskLogSumAggregateOutputType = {
+    id: bigint | null
+    step: number | null
+  }
+
+  export type TravelTaskLogMinAggregateOutputType = {
+    id: bigint | null
+    taskId: string | null
+    step: number | null
+    logType: string | null
+    message: string | null
+    createdAt: Date | null
+  }
+
+  export type TravelTaskLogMaxAggregateOutputType = {
+    id: bigint | null
+    taskId: string | null
+    step: number | null
+    logType: string | null
+    message: string | null
+    createdAt: Date | null
+  }
+
+  export type TravelTaskLogCountAggregateOutputType = {
+    id: number
+    taskId: number
+    step: number
+    logType: number
+    message: number
+    payload: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type TravelTaskLogAvgAggregateInputType = {
+    id?: true
+    step?: true
+  }
+
+  export type TravelTaskLogSumAggregateInputType = {
+    id?: true
+    step?: true
+  }
+
+  export type TravelTaskLogMinAggregateInputType = {
+    id?: true
+    taskId?: true
+    step?: true
+    logType?: true
+    message?: true
+    createdAt?: true
+  }
+
+  export type TravelTaskLogMaxAggregateInputType = {
+    id?: true
+    taskId?: true
+    step?: true
+    logType?: true
+    message?: true
+    createdAt?: true
+  }
+
+  export type TravelTaskLogCountAggregateInputType = {
+    id?: true
+    taskId?: true
+    step?: true
+    logType?: true
+    message?: true
+    payload?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type TravelTaskLogAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which TravelTaskLog to aggregate.
+     */
+    where?: TravelTaskLogWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of TravelTaskLogs to fetch.
+     */
+    orderBy?: TravelTaskLogOrderByWithRelationInput | TravelTaskLogOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: TravelTaskLogWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` TravelTaskLogs from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` TravelTaskLogs.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned TravelTaskLogs
+    **/
+    _count?: true | TravelTaskLogCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: TravelTaskLogAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: TravelTaskLogSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: TravelTaskLogMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: TravelTaskLogMaxAggregateInputType
+  }
+
+  export type GetTravelTaskLogAggregateType<T extends TravelTaskLogAggregateArgs> = {
+        [P in keyof T & keyof AggregateTravelTaskLog]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateTravelTaskLog[P]>
+      : GetScalarType<T[P], AggregateTravelTaskLog[P]>
+  }
+
+
+
+
+  export type TravelTaskLogGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: TravelTaskLogWhereInput
+    orderBy?: TravelTaskLogOrderByWithAggregationInput | TravelTaskLogOrderByWithAggregationInput[]
+    by: TravelTaskLogScalarFieldEnum[] | TravelTaskLogScalarFieldEnum
+    having?: TravelTaskLogScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: TravelTaskLogCountAggregateInputType | true
+    _avg?: TravelTaskLogAvgAggregateInputType
+    _sum?: TravelTaskLogSumAggregateInputType
+    _min?: TravelTaskLogMinAggregateInputType
+    _max?: TravelTaskLogMaxAggregateInputType
+  }
+
+  export type TravelTaskLogGroupByOutputType = {
+    id: bigint
+    taskId: string
+    step: number
+    logType: string
+    message: string | null
+    payload: JsonValue | null
+    createdAt: Date
+    _count: TravelTaskLogCountAggregateOutputType | null
+    _avg: TravelTaskLogAvgAggregateOutputType | null
+    _sum: TravelTaskLogSumAggregateOutputType | null
+    _min: TravelTaskLogMinAggregateOutputType | null
+    _max: TravelTaskLogMaxAggregateOutputType | null
+  }
+
+  type GetTravelTaskLogGroupByPayload<T extends TravelTaskLogGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<TravelTaskLogGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof TravelTaskLogGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], TravelTaskLogGroupByOutputType[P]>
+            : GetScalarType<T[P], TravelTaskLogGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type TravelTaskLogSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    taskId?: boolean
+    step?: boolean
+    logType?: boolean
+    message?: boolean
+    payload?: boolean
+    createdAt?: boolean
+    task?: boolean | TravelTaskDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["travelTaskLog"]>
+
+  export type TravelTaskLogSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    taskId?: boolean
+    step?: boolean
+    logType?: boolean
+    message?: boolean
+    payload?: boolean
+    createdAt?: boolean
+    task?: boolean | TravelTaskDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["travelTaskLog"]>
+
+  export type TravelTaskLogSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    taskId?: boolean
+    step?: boolean
+    logType?: boolean
+    message?: boolean
+    payload?: boolean
+    createdAt?: boolean
+    task?: boolean | TravelTaskDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["travelTaskLog"]>
+
+  export type TravelTaskLogSelectScalar = {
+    id?: boolean
+    taskId?: boolean
+    step?: boolean
+    logType?: boolean
+    message?: boolean
+    payload?: boolean
+    createdAt?: boolean
+  }
+
+  export type TravelTaskLogOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "taskId" | "step" | "logType" | "message" | "payload" | "createdAt", ExtArgs["result"]["travelTaskLog"]>
+  export type TravelTaskLogInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    task?: boolean | TravelTaskDefaultArgs<ExtArgs>
+  }
+  export type TravelTaskLogIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    task?: boolean | TravelTaskDefaultArgs<ExtArgs>
+  }
+  export type TravelTaskLogIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    task?: boolean | TravelTaskDefaultArgs<ExtArgs>
+  }
+
+  export type $TravelTaskLogPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "TravelTaskLog"
+    objects: {
+      task: Prisma.$TravelTaskPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: bigint
+      taskId: string
+      step: number
+      logType: string
+      message: string | null
+      payload: Prisma.JsonValue | null
+      createdAt: Date
+    }, ExtArgs["result"]["travelTaskLog"]>
+    composites: {}
+  }
+
+  type TravelTaskLogGetPayload<S extends boolean | null | undefined | TravelTaskLogDefaultArgs> = $Result.GetResult<Prisma.$TravelTaskLogPayload, S>
+
+  type TravelTaskLogCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<TravelTaskLogFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: TravelTaskLogCountAggregateInputType | true
+    }
+
+  export interface TravelTaskLogDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['TravelTaskLog'], meta: { name: 'TravelTaskLog' } }
+    /**
+     * Find zero or one TravelTaskLog that matches the filter.
+     * @param {TravelTaskLogFindUniqueArgs} args - Arguments to find a TravelTaskLog
+     * @example
+     * // Get one TravelTaskLog
+     * const travelTaskLog = await prisma.travelTaskLog.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends TravelTaskLogFindUniqueArgs>(args: SelectSubset<T, TravelTaskLogFindUniqueArgs<ExtArgs>>): Prisma__TravelTaskLogClient<$Result.GetResult<Prisma.$TravelTaskLogPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one TravelTaskLog that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {TravelTaskLogFindUniqueOrThrowArgs} args - Arguments to find a TravelTaskLog
+     * @example
+     * // Get one TravelTaskLog
+     * const travelTaskLog = await prisma.travelTaskLog.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends TravelTaskLogFindUniqueOrThrowArgs>(args: SelectSubset<T, TravelTaskLogFindUniqueOrThrowArgs<ExtArgs>>): Prisma__TravelTaskLogClient<$Result.GetResult<Prisma.$TravelTaskLogPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first TravelTaskLog that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {TravelTaskLogFindFirstArgs} args - Arguments to find a TravelTaskLog
+     * @example
+     * // Get one TravelTaskLog
+     * const travelTaskLog = await prisma.travelTaskLog.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends TravelTaskLogFindFirstArgs>(args?: SelectSubset<T, TravelTaskLogFindFirstArgs<ExtArgs>>): Prisma__TravelTaskLogClient<$Result.GetResult<Prisma.$TravelTaskLogPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first TravelTaskLog that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {TravelTaskLogFindFirstOrThrowArgs} args - Arguments to find a TravelTaskLog
+     * @example
+     * // Get one TravelTaskLog
+     * const travelTaskLog = await prisma.travelTaskLog.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends TravelTaskLogFindFirstOrThrowArgs>(args?: SelectSubset<T, TravelTaskLogFindFirstOrThrowArgs<ExtArgs>>): Prisma__TravelTaskLogClient<$Result.GetResult<Prisma.$TravelTaskLogPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more TravelTaskLogs that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {TravelTaskLogFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all TravelTaskLogs
+     * const travelTaskLogs = await prisma.travelTaskLog.findMany()
+     * 
+     * // Get first 10 TravelTaskLogs
+     * const travelTaskLogs = await prisma.travelTaskLog.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const travelTaskLogWithIdOnly = await prisma.travelTaskLog.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends TravelTaskLogFindManyArgs>(args?: SelectSubset<T, TravelTaskLogFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TravelTaskLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a TravelTaskLog.
+     * @param {TravelTaskLogCreateArgs} args - Arguments to create a TravelTaskLog.
+     * @example
+     * // Create one TravelTaskLog
+     * const TravelTaskLog = await prisma.travelTaskLog.create({
+     *   data: {
+     *     // ... data to create a TravelTaskLog
+     *   }
+     * })
+     * 
+     */
+    create<T extends TravelTaskLogCreateArgs>(args: SelectSubset<T, TravelTaskLogCreateArgs<ExtArgs>>): Prisma__TravelTaskLogClient<$Result.GetResult<Prisma.$TravelTaskLogPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many TravelTaskLogs.
+     * @param {TravelTaskLogCreateManyArgs} args - Arguments to create many TravelTaskLogs.
+     * @example
+     * // Create many TravelTaskLogs
+     * const travelTaskLog = await prisma.travelTaskLog.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends TravelTaskLogCreateManyArgs>(args?: SelectSubset<T, TravelTaskLogCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many TravelTaskLogs and returns the data saved in the database.
+     * @param {TravelTaskLogCreateManyAndReturnArgs} args - Arguments to create many TravelTaskLogs.
+     * @example
+     * // Create many TravelTaskLogs
+     * const travelTaskLog = await prisma.travelTaskLog.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many TravelTaskLogs and only return the `id`
+     * const travelTaskLogWithIdOnly = await prisma.travelTaskLog.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends TravelTaskLogCreateManyAndReturnArgs>(args?: SelectSubset<T, TravelTaskLogCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TravelTaskLogPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a TravelTaskLog.
+     * @param {TravelTaskLogDeleteArgs} args - Arguments to delete one TravelTaskLog.
+     * @example
+     * // Delete one TravelTaskLog
+     * const TravelTaskLog = await prisma.travelTaskLog.delete({
+     *   where: {
+     *     // ... filter to delete one TravelTaskLog
+     *   }
+     * })
+     * 
+     */
+    delete<T extends TravelTaskLogDeleteArgs>(args: SelectSubset<T, TravelTaskLogDeleteArgs<ExtArgs>>): Prisma__TravelTaskLogClient<$Result.GetResult<Prisma.$TravelTaskLogPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one TravelTaskLog.
+     * @param {TravelTaskLogUpdateArgs} args - Arguments to update one TravelTaskLog.
+     * @example
+     * // Update one TravelTaskLog
+     * const travelTaskLog = await prisma.travelTaskLog.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends TravelTaskLogUpdateArgs>(args: SelectSubset<T, TravelTaskLogUpdateArgs<ExtArgs>>): Prisma__TravelTaskLogClient<$Result.GetResult<Prisma.$TravelTaskLogPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more TravelTaskLogs.
+     * @param {TravelTaskLogDeleteManyArgs} args - Arguments to filter TravelTaskLogs to delete.
+     * @example
+     * // Delete a few TravelTaskLogs
+     * const { count } = await prisma.travelTaskLog.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends TravelTaskLogDeleteManyArgs>(args?: SelectSubset<T, TravelTaskLogDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more TravelTaskLogs.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {TravelTaskLogUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many TravelTaskLogs
+     * const travelTaskLog = await prisma.travelTaskLog.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends TravelTaskLogUpdateManyArgs>(args: SelectSubset<T, TravelTaskLogUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more TravelTaskLogs and returns the data updated in the database.
+     * @param {TravelTaskLogUpdateManyAndReturnArgs} args - Arguments to update many TravelTaskLogs.
+     * @example
+     * // Update many TravelTaskLogs
+     * const travelTaskLog = await prisma.travelTaskLog.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more TravelTaskLogs and only return the `id`
+     * const travelTaskLogWithIdOnly = await prisma.travelTaskLog.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends TravelTaskLogUpdateManyAndReturnArgs>(args: SelectSubset<T, TravelTaskLogUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TravelTaskLogPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one TravelTaskLog.
+     * @param {TravelTaskLogUpsertArgs} args - Arguments to update or create a TravelTaskLog.
+     * @example
+     * // Update or create a TravelTaskLog
+     * const travelTaskLog = await prisma.travelTaskLog.upsert({
+     *   create: {
+     *     // ... data to create a TravelTaskLog
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the TravelTaskLog we want to update
+     *   }
+     * })
+     */
+    upsert<T extends TravelTaskLogUpsertArgs>(args: SelectSubset<T, TravelTaskLogUpsertArgs<ExtArgs>>): Prisma__TravelTaskLogClient<$Result.GetResult<Prisma.$TravelTaskLogPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of TravelTaskLogs.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {TravelTaskLogCountArgs} args - Arguments to filter TravelTaskLogs to count.
+     * @example
+     * // Count the number of TravelTaskLogs
+     * const count = await prisma.travelTaskLog.count({
+     *   where: {
+     *     // ... the filter for the TravelTaskLogs we want to count
+     *   }
+     * })
+    **/
+    count<T extends TravelTaskLogCountArgs>(
+      args?: Subset<T, TravelTaskLogCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], TravelTaskLogCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a TravelTaskLog.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {TravelTaskLogAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends TravelTaskLogAggregateArgs>(args: Subset<T, TravelTaskLogAggregateArgs>): Prisma.PrismaPromise<GetTravelTaskLogAggregateType<T>>
+
+    /**
+     * Group by TravelTaskLog.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {TravelTaskLogGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends TravelTaskLogGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: TravelTaskLogGroupByArgs['orderBy'] }
+        : { orderBy?: TravelTaskLogGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, TravelTaskLogGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetTravelTaskLogGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the TravelTaskLog model
+   */
+  readonly fields: TravelTaskLogFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for TravelTaskLog.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__TravelTaskLogClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    task<T extends TravelTaskDefaultArgs<ExtArgs> = {}>(args?: Subset<T, TravelTaskDefaultArgs<ExtArgs>>): Prisma__TravelTaskClient<$Result.GetResult<Prisma.$TravelTaskPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the TravelTaskLog model
+   */
+  interface TravelTaskLogFieldRefs {
+    readonly id: FieldRef<"TravelTaskLog", 'BigInt'>
+    readonly taskId: FieldRef<"TravelTaskLog", 'String'>
+    readonly step: FieldRef<"TravelTaskLog", 'Int'>
+    readonly logType: FieldRef<"TravelTaskLog", 'String'>
+    readonly message: FieldRef<"TravelTaskLog", 'String'>
+    readonly payload: FieldRef<"TravelTaskLog", 'Json'>
+    readonly createdAt: FieldRef<"TravelTaskLog", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * TravelTaskLog findUnique
+   */
+  export type TravelTaskLogFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TravelTaskLog
+     */
+    select?: TravelTaskLogSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TravelTaskLog
+     */
+    omit?: TravelTaskLogOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TravelTaskLogInclude<ExtArgs> | null
+    /**
+     * Filter, which TravelTaskLog to fetch.
+     */
+    where: TravelTaskLogWhereUniqueInput
+  }
+
+  /**
+   * TravelTaskLog findUniqueOrThrow
+   */
+  export type TravelTaskLogFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TravelTaskLog
+     */
+    select?: TravelTaskLogSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TravelTaskLog
+     */
+    omit?: TravelTaskLogOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TravelTaskLogInclude<ExtArgs> | null
+    /**
+     * Filter, which TravelTaskLog to fetch.
+     */
+    where: TravelTaskLogWhereUniqueInput
+  }
+
+  /**
+   * TravelTaskLog findFirst
+   */
+  export type TravelTaskLogFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TravelTaskLog
+     */
+    select?: TravelTaskLogSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TravelTaskLog
+     */
+    omit?: TravelTaskLogOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TravelTaskLogInclude<ExtArgs> | null
+    /**
+     * Filter, which TravelTaskLog to fetch.
+     */
+    where?: TravelTaskLogWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of TravelTaskLogs to fetch.
+     */
+    orderBy?: TravelTaskLogOrderByWithRelationInput | TravelTaskLogOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for TravelTaskLogs.
+     */
+    cursor?: TravelTaskLogWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` TravelTaskLogs from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` TravelTaskLogs.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of TravelTaskLogs.
+     */
+    distinct?: TravelTaskLogScalarFieldEnum | TravelTaskLogScalarFieldEnum[]
+  }
+
+  /**
+   * TravelTaskLog findFirstOrThrow
+   */
+  export type TravelTaskLogFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TravelTaskLog
+     */
+    select?: TravelTaskLogSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TravelTaskLog
+     */
+    omit?: TravelTaskLogOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TravelTaskLogInclude<ExtArgs> | null
+    /**
+     * Filter, which TravelTaskLog to fetch.
+     */
+    where?: TravelTaskLogWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of TravelTaskLogs to fetch.
+     */
+    orderBy?: TravelTaskLogOrderByWithRelationInput | TravelTaskLogOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for TravelTaskLogs.
+     */
+    cursor?: TravelTaskLogWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` TravelTaskLogs from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` TravelTaskLogs.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of TravelTaskLogs.
+     */
+    distinct?: TravelTaskLogScalarFieldEnum | TravelTaskLogScalarFieldEnum[]
+  }
+
+  /**
+   * TravelTaskLog findMany
+   */
+  export type TravelTaskLogFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TravelTaskLog
+     */
+    select?: TravelTaskLogSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TravelTaskLog
+     */
+    omit?: TravelTaskLogOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TravelTaskLogInclude<ExtArgs> | null
+    /**
+     * Filter, which TravelTaskLogs to fetch.
+     */
+    where?: TravelTaskLogWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of TravelTaskLogs to fetch.
+     */
+    orderBy?: TravelTaskLogOrderByWithRelationInput | TravelTaskLogOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing TravelTaskLogs.
+     */
+    cursor?: TravelTaskLogWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` TravelTaskLogs from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` TravelTaskLogs.
+     */
+    skip?: number
+    distinct?: TravelTaskLogScalarFieldEnum | TravelTaskLogScalarFieldEnum[]
+  }
+
+  /**
+   * TravelTaskLog create
+   */
+  export type TravelTaskLogCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TravelTaskLog
+     */
+    select?: TravelTaskLogSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TravelTaskLog
+     */
+    omit?: TravelTaskLogOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TravelTaskLogInclude<ExtArgs> | null
+    /**
+     * The data needed to create a TravelTaskLog.
+     */
+    data: XOR<TravelTaskLogCreateInput, TravelTaskLogUncheckedCreateInput>
+  }
+
+  /**
+   * TravelTaskLog createMany
+   */
+  export type TravelTaskLogCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many TravelTaskLogs.
+     */
+    data: TravelTaskLogCreateManyInput | TravelTaskLogCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * TravelTaskLog createManyAndReturn
+   */
+  export type TravelTaskLogCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TravelTaskLog
+     */
+    select?: TravelTaskLogSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the TravelTaskLog
+     */
+    omit?: TravelTaskLogOmit<ExtArgs> | null
+    /**
+     * The data used to create many TravelTaskLogs.
+     */
+    data: TravelTaskLogCreateManyInput | TravelTaskLogCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TravelTaskLogIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * TravelTaskLog update
+   */
+  export type TravelTaskLogUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TravelTaskLog
+     */
+    select?: TravelTaskLogSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TravelTaskLog
+     */
+    omit?: TravelTaskLogOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TravelTaskLogInclude<ExtArgs> | null
+    /**
+     * The data needed to update a TravelTaskLog.
+     */
+    data: XOR<TravelTaskLogUpdateInput, TravelTaskLogUncheckedUpdateInput>
+    /**
+     * Choose, which TravelTaskLog to update.
+     */
+    where: TravelTaskLogWhereUniqueInput
+  }
+
+  /**
+   * TravelTaskLog updateMany
+   */
+  export type TravelTaskLogUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update TravelTaskLogs.
+     */
+    data: XOR<TravelTaskLogUpdateManyMutationInput, TravelTaskLogUncheckedUpdateManyInput>
+    /**
+     * Filter which TravelTaskLogs to update
+     */
+    where?: TravelTaskLogWhereInput
+    /**
+     * Limit how many TravelTaskLogs to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * TravelTaskLog updateManyAndReturn
+   */
+  export type TravelTaskLogUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TravelTaskLog
+     */
+    select?: TravelTaskLogSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the TravelTaskLog
+     */
+    omit?: TravelTaskLogOmit<ExtArgs> | null
+    /**
+     * The data used to update TravelTaskLogs.
+     */
+    data: XOR<TravelTaskLogUpdateManyMutationInput, TravelTaskLogUncheckedUpdateManyInput>
+    /**
+     * Filter which TravelTaskLogs to update
+     */
+    where?: TravelTaskLogWhereInput
+    /**
+     * Limit how many TravelTaskLogs to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TravelTaskLogIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * TravelTaskLog upsert
+   */
+  export type TravelTaskLogUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TravelTaskLog
+     */
+    select?: TravelTaskLogSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TravelTaskLog
+     */
+    omit?: TravelTaskLogOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TravelTaskLogInclude<ExtArgs> | null
+    /**
+     * The filter to search for the TravelTaskLog to update in case it exists.
+     */
+    where: TravelTaskLogWhereUniqueInput
+    /**
+     * In case the TravelTaskLog found by the `where` argument doesn't exist, create a new TravelTaskLog with this data.
+     */
+    create: XOR<TravelTaskLogCreateInput, TravelTaskLogUncheckedCreateInput>
+    /**
+     * In case the TravelTaskLog was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<TravelTaskLogUpdateInput, TravelTaskLogUncheckedUpdateInput>
+  }
+
+  /**
+   * TravelTaskLog delete
+   */
+  export type TravelTaskLogDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TravelTaskLog
+     */
+    select?: TravelTaskLogSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TravelTaskLog
+     */
+    omit?: TravelTaskLogOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TravelTaskLogInclude<ExtArgs> | null
+    /**
+     * Filter which TravelTaskLog to delete.
+     */
+    where: TravelTaskLogWhereUniqueInput
+  }
+
+  /**
+   * TravelTaskLog deleteMany
+   */
+  export type TravelTaskLogDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which TravelTaskLogs to delete
+     */
+    where?: TravelTaskLogWhereInput
+    /**
+     * Limit how many TravelTaskLogs to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * TravelTaskLog without action
+   */
+  export type TravelTaskLogDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TravelTaskLog
+     */
+    select?: TravelTaskLogSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TravelTaskLog
+     */
+    omit?: TravelTaskLogOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TravelTaskLogInclude<ExtArgs> | null
+  }
+
+
+  /**
    * Enums
    */
 
@@ -6779,12 +9193,45 @@ export namespace Prisma {
   export type VerificationTokenScalarFieldEnum = (typeof VerificationTokenScalarFieldEnum)[keyof typeof VerificationTokenScalarFieldEnum]
 
 
+  export const TravelTaskScalarFieldEnum: {
+    id: 'id',
+    userInput: 'userInput',
+    status: 'status',
+    destination: 'destination',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type TravelTaskScalarFieldEnum = (typeof TravelTaskScalarFieldEnum)[keyof typeof TravelTaskScalarFieldEnum]
+
+
+  export const TravelTaskLogScalarFieldEnum: {
+    id: 'id',
+    taskId: 'taskId',
+    step: 'step',
+    logType: 'logType',
+    message: 'message',
+    payload: 'payload',
+    createdAt: 'createdAt'
+  };
+
+  export type TravelTaskLogScalarFieldEnum = (typeof TravelTaskLogScalarFieldEnum)[keyof typeof TravelTaskLogScalarFieldEnum]
+
+
   export const SortOrder: {
     asc: 'asc',
     desc: 'desc'
   };
 
   export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder]
+
+
+  export const NullableJsonNullValueInput: {
+    DbNull: typeof DbNull,
+    JsonNull: typeof JsonNull
+  };
+
+  export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
 
 
   export const QueryMode: {
@@ -6801,6 +9248,15 @@ export namespace Prisma {
   };
 
   export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
+
+
+  export const JsonNullValueFilter: {
+    DbNull: typeof DbNull,
+    JsonNull: typeof JsonNull,
+    AnyNull: typeof AnyNull
+  };
+
+  export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
 
 
   /**
@@ -6847,6 +9303,34 @@ export namespace Prisma {
    * Reference to a field of type 'DateTime[]'
    */
   export type ListDateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DateTime[]'>
+    
+
+
+  /**
+   * Reference to a field of type 'BigInt'
+   */
+  export type BigIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BigInt'>
+    
+
+
+  /**
+   * Reference to a field of type 'BigInt[]'
+   */
+  export type ListBigIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BigInt[]'>
+    
+
+
+  /**
+   * Reference to a field of type 'Json'
+   */
+  export type JsonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Json'>
+    
+
+
+  /**
+   * Reference to a field of type 'QueryMode'
+   */
+  export type EnumQueryModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'QueryMode'>
     
 
 
@@ -7176,6 +9660,133 @@ export namespace Prisma {
     expires?: DateTimeWithAggregatesFilter<"VerificationToken"> | Date | string
   }
 
+  export type TravelTaskWhereInput = {
+    AND?: TravelTaskWhereInput | TravelTaskWhereInput[]
+    OR?: TravelTaskWhereInput[]
+    NOT?: TravelTaskWhereInput | TravelTaskWhereInput[]
+    id?: UuidFilter<"TravelTask"> | string
+    userInput?: StringFilter<"TravelTask"> | string
+    status?: StringFilter<"TravelTask"> | string
+    destination?: StringNullableFilter<"TravelTask"> | string | null
+    createdAt?: DateTimeFilter<"TravelTask"> | Date | string
+    updatedAt?: DateTimeFilter<"TravelTask"> | Date | string
+    logs?: TravelTaskLogListRelationFilter
+  }
+
+  export type TravelTaskOrderByWithRelationInput = {
+    id?: SortOrder
+    userInput?: SortOrder
+    status?: SortOrder
+    destination?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    logs?: TravelTaskLogOrderByRelationAggregateInput
+  }
+
+  export type TravelTaskWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: TravelTaskWhereInput | TravelTaskWhereInput[]
+    OR?: TravelTaskWhereInput[]
+    NOT?: TravelTaskWhereInput | TravelTaskWhereInput[]
+    userInput?: StringFilter<"TravelTask"> | string
+    status?: StringFilter<"TravelTask"> | string
+    destination?: StringNullableFilter<"TravelTask"> | string | null
+    createdAt?: DateTimeFilter<"TravelTask"> | Date | string
+    updatedAt?: DateTimeFilter<"TravelTask"> | Date | string
+    logs?: TravelTaskLogListRelationFilter
+  }, "id">
+
+  export type TravelTaskOrderByWithAggregationInput = {
+    id?: SortOrder
+    userInput?: SortOrder
+    status?: SortOrder
+    destination?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: TravelTaskCountOrderByAggregateInput
+    _max?: TravelTaskMaxOrderByAggregateInput
+    _min?: TravelTaskMinOrderByAggregateInput
+  }
+
+  export type TravelTaskScalarWhereWithAggregatesInput = {
+    AND?: TravelTaskScalarWhereWithAggregatesInput | TravelTaskScalarWhereWithAggregatesInput[]
+    OR?: TravelTaskScalarWhereWithAggregatesInput[]
+    NOT?: TravelTaskScalarWhereWithAggregatesInput | TravelTaskScalarWhereWithAggregatesInput[]
+    id?: UuidWithAggregatesFilter<"TravelTask"> | string
+    userInput?: StringWithAggregatesFilter<"TravelTask"> | string
+    status?: StringWithAggregatesFilter<"TravelTask"> | string
+    destination?: StringNullableWithAggregatesFilter<"TravelTask"> | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"TravelTask"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"TravelTask"> | Date | string
+  }
+
+  export type TravelTaskLogWhereInput = {
+    AND?: TravelTaskLogWhereInput | TravelTaskLogWhereInput[]
+    OR?: TravelTaskLogWhereInput[]
+    NOT?: TravelTaskLogWhereInput | TravelTaskLogWhereInput[]
+    id?: BigIntFilter<"TravelTaskLog"> | bigint | number
+    taskId?: UuidFilter<"TravelTaskLog"> | string
+    step?: IntFilter<"TravelTaskLog"> | number
+    logType?: StringFilter<"TravelTaskLog"> | string
+    message?: StringNullableFilter<"TravelTaskLog"> | string | null
+    payload?: JsonNullableFilter<"TravelTaskLog">
+    createdAt?: DateTimeFilter<"TravelTaskLog"> | Date | string
+    task?: XOR<TravelTaskScalarRelationFilter, TravelTaskWhereInput>
+  }
+
+  export type TravelTaskLogOrderByWithRelationInput = {
+    id?: SortOrder
+    taskId?: SortOrder
+    step?: SortOrder
+    logType?: SortOrder
+    message?: SortOrderInput | SortOrder
+    payload?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    task?: TravelTaskOrderByWithRelationInput
+  }
+
+  export type TravelTaskLogWhereUniqueInput = Prisma.AtLeast<{
+    id?: bigint | number
+    AND?: TravelTaskLogWhereInput | TravelTaskLogWhereInput[]
+    OR?: TravelTaskLogWhereInput[]
+    NOT?: TravelTaskLogWhereInput | TravelTaskLogWhereInput[]
+    taskId?: UuidFilter<"TravelTaskLog"> | string
+    step?: IntFilter<"TravelTaskLog"> | number
+    logType?: StringFilter<"TravelTaskLog"> | string
+    message?: StringNullableFilter<"TravelTaskLog"> | string | null
+    payload?: JsonNullableFilter<"TravelTaskLog">
+    createdAt?: DateTimeFilter<"TravelTaskLog"> | Date | string
+    task?: XOR<TravelTaskScalarRelationFilter, TravelTaskWhereInput>
+  }, "id">
+
+  export type TravelTaskLogOrderByWithAggregationInput = {
+    id?: SortOrder
+    taskId?: SortOrder
+    step?: SortOrder
+    logType?: SortOrder
+    message?: SortOrderInput | SortOrder
+    payload?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    _count?: TravelTaskLogCountOrderByAggregateInput
+    _avg?: TravelTaskLogAvgOrderByAggregateInput
+    _max?: TravelTaskLogMaxOrderByAggregateInput
+    _min?: TravelTaskLogMinOrderByAggregateInput
+    _sum?: TravelTaskLogSumOrderByAggregateInput
+  }
+
+  export type TravelTaskLogScalarWhereWithAggregatesInput = {
+    AND?: TravelTaskLogScalarWhereWithAggregatesInput | TravelTaskLogScalarWhereWithAggregatesInput[]
+    OR?: TravelTaskLogScalarWhereWithAggregatesInput[]
+    NOT?: TravelTaskLogScalarWhereWithAggregatesInput | TravelTaskLogScalarWhereWithAggregatesInput[]
+    id?: BigIntWithAggregatesFilter<"TravelTaskLog"> | bigint | number
+    taskId?: UuidWithAggregatesFilter<"TravelTaskLog"> | string
+    step?: IntWithAggregatesFilter<"TravelTaskLog"> | number
+    logType?: StringWithAggregatesFilter<"TravelTaskLog"> | string
+    message?: StringNullableWithAggregatesFilter<"TravelTaskLog"> | string | null
+    payload?: JsonNullableWithAggregatesFilter<"TravelTaskLog">
+    createdAt?: DateTimeWithAggregatesFilter<"TravelTaskLog"> | Date | string
+  }
+
   export type PostCreateInput = {
     name: string
     createdAt?: Date | string
@@ -7495,6 +10106,142 @@ export namespace Prisma {
     identifier?: StringFieldUpdateOperationsInput | string
     token?: StringFieldUpdateOperationsInput | string
     expires?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type TravelTaskCreateInput = {
+    id?: string
+    userInput: string
+    status?: string
+    destination?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    logs?: TravelTaskLogCreateNestedManyWithoutTaskInput
+  }
+
+  export type TravelTaskUncheckedCreateInput = {
+    id?: string
+    userInput: string
+    status?: string
+    destination?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    logs?: TravelTaskLogUncheckedCreateNestedManyWithoutTaskInput
+  }
+
+  export type TravelTaskUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userInput?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    destination?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    logs?: TravelTaskLogUpdateManyWithoutTaskNestedInput
+  }
+
+  export type TravelTaskUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userInput?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    destination?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    logs?: TravelTaskLogUncheckedUpdateManyWithoutTaskNestedInput
+  }
+
+  export type TravelTaskCreateManyInput = {
+    id?: string
+    userInput: string
+    status?: string
+    destination?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type TravelTaskUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userInput?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    destination?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type TravelTaskUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userInput?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    destination?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type TravelTaskLogCreateInput = {
+    id?: bigint | number
+    step?: number
+    logType?: string
+    message?: string | null
+    payload?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+    task: TravelTaskCreateNestedOneWithoutLogsInput
+  }
+
+  export type TravelTaskLogUncheckedCreateInput = {
+    id?: bigint | number
+    taskId: string
+    step?: number
+    logType?: string
+    message?: string | null
+    payload?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+  }
+
+  export type TravelTaskLogUpdateInput = {
+    id?: BigIntFieldUpdateOperationsInput | bigint | number
+    step?: IntFieldUpdateOperationsInput | number
+    logType?: StringFieldUpdateOperationsInput | string
+    message?: NullableStringFieldUpdateOperationsInput | string | null
+    payload?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    task?: TravelTaskUpdateOneRequiredWithoutLogsNestedInput
+  }
+
+  export type TravelTaskLogUncheckedUpdateInput = {
+    id?: BigIntFieldUpdateOperationsInput | bigint | number
+    taskId?: StringFieldUpdateOperationsInput | string
+    step?: IntFieldUpdateOperationsInput | number
+    logType?: StringFieldUpdateOperationsInput | string
+    message?: NullableStringFieldUpdateOperationsInput | string | null
+    payload?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type TravelTaskLogCreateManyInput = {
+    id?: bigint | number
+    taskId: string
+    step?: number
+    logType?: string
+    message?: string | null
+    payload?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+  }
+
+  export type TravelTaskLogUpdateManyMutationInput = {
+    id?: BigIntFieldUpdateOperationsInput | bigint | number
+    step?: IntFieldUpdateOperationsInput | number
+    logType?: StringFieldUpdateOperationsInput | string
+    message?: NullableStringFieldUpdateOperationsInput | string | null
+    payload?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type TravelTaskLogUncheckedUpdateManyInput = {
+    id?: BigIntFieldUpdateOperationsInput | bigint | number
+    taskId?: StringFieldUpdateOperationsInput | string
+    step?: IntFieldUpdateOperationsInput | number
+    logType?: StringFieldUpdateOperationsInput | string
+    message?: NullableStringFieldUpdateOperationsInput | string | null
+    payload?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type IntFilter<$PrismaModel = never> = {
@@ -7870,6 +10617,189 @@ export namespace Prisma {
     expires?: SortOrder
   }
 
+  export type UuidFilter<$PrismaModel = never> = {
+    equals?: string | StringFieldRefInput<$PrismaModel>
+    in?: string[] | ListStringFieldRefInput<$PrismaModel>
+    notIn?: string[] | ListStringFieldRefInput<$PrismaModel>
+    lt?: string | StringFieldRefInput<$PrismaModel>
+    lte?: string | StringFieldRefInput<$PrismaModel>
+    gt?: string | StringFieldRefInput<$PrismaModel>
+    gte?: string | StringFieldRefInput<$PrismaModel>
+    mode?: QueryMode
+    not?: NestedUuidFilter<$PrismaModel> | string
+  }
+
+  export type TravelTaskLogListRelationFilter = {
+    every?: TravelTaskLogWhereInput
+    some?: TravelTaskLogWhereInput
+    none?: TravelTaskLogWhereInput
+  }
+
+  export type TravelTaskLogOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type TravelTaskCountOrderByAggregateInput = {
+    id?: SortOrder
+    userInput?: SortOrder
+    status?: SortOrder
+    destination?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type TravelTaskMaxOrderByAggregateInput = {
+    id?: SortOrder
+    userInput?: SortOrder
+    status?: SortOrder
+    destination?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type TravelTaskMinOrderByAggregateInput = {
+    id?: SortOrder
+    userInput?: SortOrder
+    status?: SortOrder
+    destination?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type UuidWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: string | StringFieldRefInput<$PrismaModel>
+    in?: string[] | ListStringFieldRefInput<$PrismaModel>
+    notIn?: string[] | ListStringFieldRefInput<$PrismaModel>
+    lt?: string | StringFieldRefInput<$PrismaModel>
+    lte?: string | StringFieldRefInput<$PrismaModel>
+    gt?: string | StringFieldRefInput<$PrismaModel>
+    gte?: string | StringFieldRefInput<$PrismaModel>
+    mode?: QueryMode
+    not?: NestedUuidWithAggregatesFilter<$PrismaModel> | string
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedStringFilter<$PrismaModel>
+    _max?: NestedStringFilter<$PrismaModel>
+  }
+
+  export type BigIntFilter<$PrismaModel = never> = {
+    equals?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    in?: bigint[] | number[] | ListBigIntFieldRefInput<$PrismaModel>
+    notIn?: bigint[] | number[] | ListBigIntFieldRefInput<$PrismaModel>
+    lt?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    lte?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    gt?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    gte?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    not?: NestedBigIntFilter<$PrismaModel> | bigint | number
+  }
+  export type JsonNullableFilter<$PrismaModel = never> =
+    | PatchUndefined<
+        Either<Required<JsonNullableFilterBase<$PrismaModel>>, Exclude<keyof Required<JsonNullableFilterBase<$PrismaModel>>, 'path'>>,
+        Required<JsonNullableFilterBase<$PrismaModel>>
+      >
+    | OptionalFlat<Omit<Required<JsonNullableFilterBase<$PrismaModel>>, 'path'>>
+
+  export type JsonNullableFilterBase<$PrismaModel = never> = {
+    equals?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+    path?: string[]
+    mode?: QueryMode | EnumQueryModeFieldRefInput<$PrismaModel>
+    string_contains?: string | StringFieldRefInput<$PrismaModel>
+    string_starts_with?: string | StringFieldRefInput<$PrismaModel>
+    string_ends_with?: string | StringFieldRefInput<$PrismaModel>
+    array_starts_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_ends_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_contains?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    lt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    lte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    gt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    gte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+  }
+
+  export type TravelTaskScalarRelationFilter = {
+    is?: TravelTaskWhereInput
+    isNot?: TravelTaskWhereInput
+  }
+
+  export type TravelTaskLogCountOrderByAggregateInput = {
+    id?: SortOrder
+    taskId?: SortOrder
+    step?: SortOrder
+    logType?: SortOrder
+    message?: SortOrder
+    payload?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type TravelTaskLogAvgOrderByAggregateInput = {
+    id?: SortOrder
+    step?: SortOrder
+  }
+
+  export type TravelTaskLogMaxOrderByAggregateInput = {
+    id?: SortOrder
+    taskId?: SortOrder
+    step?: SortOrder
+    logType?: SortOrder
+    message?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type TravelTaskLogMinOrderByAggregateInput = {
+    id?: SortOrder
+    taskId?: SortOrder
+    step?: SortOrder
+    logType?: SortOrder
+    message?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type TravelTaskLogSumOrderByAggregateInput = {
+    id?: SortOrder
+    step?: SortOrder
+  }
+
+  export type BigIntWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    in?: bigint[] | number[] | ListBigIntFieldRefInput<$PrismaModel>
+    notIn?: bigint[] | number[] | ListBigIntFieldRefInput<$PrismaModel>
+    lt?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    lte?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    gt?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    gte?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    not?: NestedBigIntWithAggregatesFilter<$PrismaModel> | bigint | number
+    _count?: NestedIntFilter<$PrismaModel>
+    _avg?: NestedFloatFilter<$PrismaModel>
+    _sum?: NestedBigIntFilter<$PrismaModel>
+    _min?: NestedBigIntFilter<$PrismaModel>
+    _max?: NestedBigIntFilter<$PrismaModel>
+  }
+  export type JsonNullableWithAggregatesFilter<$PrismaModel = never> =
+    | PatchUndefined<
+        Either<Required<JsonNullableWithAggregatesFilterBase<$PrismaModel>>, Exclude<keyof Required<JsonNullableWithAggregatesFilterBase<$PrismaModel>>, 'path'>>,
+        Required<JsonNullableWithAggregatesFilterBase<$PrismaModel>>
+      >
+    | OptionalFlat<Omit<Required<JsonNullableWithAggregatesFilterBase<$PrismaModel>>, 'path'>>
+
+  export type JsonNullableWithAggregatesFilterBase<$PrismaModel = never> = {
+    equals?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+    path?: string[]
+    mode?: QueryMode | EnumQueryModeFieldRefInput<$PrismaModel>
+    string_contains?: string | StringFieldRefInput<$PrismaModel>
+    string_starts_with?: string | StringFieldRefInput<$PrismaModel>
+    string_ends_with?: string | StringFieldRefInput<$PrismaModel>
+    array_starts_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_ends_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_contains?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    lt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    lte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    gt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    gte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedJsonNullableFilter<$PrismaModel>
+    _max?: NestedJsonNullableFilter<$PrismaModel>
+  }
+
   export type UserCreateNestedOneWithoutPostsInput = {
     create?: XOR<UserCreateWithoutPostsInput, UserUncheckedCreateWithoutPostsInput>
     connectOrCreate?: UserCreateOrConnectWithoutPostsInput
@@ -8070,6 +11000,70 @@ export namespace Prisma {
     deleteMany?: PostScalarWhereInput | PostScalarWhereInput[]
   }
 
+  export type TravelTaskLogCreateNestedManyWithoutTaskInput = {
+    create?: XOR<TravelTaskLogCreateWithoutTaskInput, TravelTaskLogUncheckedCreateWithoutTaskInput> | TravelTaskLogCreateWithoutTaskInput[] | TravelTaskLogUncheckedCreateWithoutTaskInput[]
+    connectOrCreate?: TravelTaskLogCreateOrConnectWithoutTaskInput | TravelTaskLogCreateOrConnectWithoutTaskInput[]
+    createMany?: TravelTaskLogCreateManyTaskInputEnvelope
+    connect?: TravelTaskLogWhereUniqueInput | TravelTaskLogWhereUniqueInput[]
+  }
+
+  export type TravelTaskLogUncheckedCreateNestedManyWithoutTaskInput = {
+    create?: XOR<TravelTaskLogCreateWithoutTaskInput, TravelTaskLogUncheckedCreateWithoutTaskInput> | TravelTaskLogCreateWithoutTaskInput[] | TravelTaskLogUncheckedCreateWithoutTaskInput[]
+    connectOrCreate?: TravelTaskLogCreateOrConnectWithoutTaskInput | TravelTaskLogCreateOrConnectWithoutTaskInput[]
+    createMany?: TravelTaskLogCreateManyTaskInputEnvelope
+    connect?: TravelTaskLogWhereUniqueInput | TravelTaskLogWhereUniqueInput[]
+  }
+
+  export type TravelTaskLogUpdateManyWithoutTaskNestedInput = {
+    create?: XOR<TravelTaskLogCreateWithoutTaskInput, TravelTaskLogUncheckedCreateWithoutTaskInput> | TravelTaskLogCreateWithoutTaskInput[] | TravelTaskLogUncheckedCreateWithoutTaskInput[]
+    connectOrCreate?: TravelTaskLogCreateOrConnectWithoutTaskInput | TravelTaskLogCreateOrConnectWithoutTaskInput[]
+    upsert?: TravelTaskLogUpsertWithWhereUniqueWithoutTaskInput | TravelTaskLogUpsertWithWhereUniqueWithoutTaskInput[]
+    createMany?: TravelTaskLogCreateManyTaskInputEnvelope
+    set?: TravelTaskLogWhereUniqueInput | TravelTaskLogWhereUniqueInput[]
+    disconnect?: TravelTaskLogWhereUniqueInput | TravelTaskLogWhereUniqueInput[]
+    delete?: TravelTaskLogWhereUniqueInput | TravelTaskLogWhereUniqueInput[]
+    connect?: TravelTaskLogWhereUniqueInput | TravelTaskLogWhereUniqueInput[]
+    update?: TravelTaskLogUpdateWithWhereUniqueWithoutTaskInput | TravelTaskLogUpdateWithWhereUniqueWithoutTaskInput[]
+    updateMany?: TravelTaskLogUpdateManyWithWhereWithoutTaskInput | TravelTaskLogUpdateManyWithWhereWithoutTaskInput[]
+    deleteMany?: TravelTaskLogScalarWhereInput | TravelTaskLogScalarWhereInput[]
+  }
+
+  export type TravelTaskLogUncheckedUpdateManyWithoutTaskNestedInput = {
+    create?: XOR<TravelTaskLogCreateWithoutTaskInput, TravelTaskLogUncheckedCreateWithoutTaskInput> | TravelTaskLogCreateWithoutTaskInput[] | TravelTaskLogUncheckedCreateWithoutTaskInput[]
+    connectOrCreate?: TravelTaskLogCreateOrConnectWithoutTaskInput | TravelTaskLogCreateOrConnectWithoutTaskInput[]
+    upsert?: TravelTaskLogUpsertWithWhereUniqueWithoutTaskInput | TravelTaskLogUpsertWithWhereUniqueWithoutTaskInput[]
+    createMany?: TravelTaskLogCreateManyTaskInputEnvelope
+    set?: TravelTaskLogWhereUniqueInput | TravelTaskLogWhereUniqueInput[]
+    disconnect?: TravelTaskLogWhereUniqueInput | TravelTaskLogWhereUniqueInput[]
+    delete?: TravelTaskLogWhereUniqueInput | TravelTaskLogWhereUniqueInput[]
+    connect?: TravelTaskLogWhereUniqueInput | TravelTaskLogWhereUniqueInput[]
+    update?: TravelTaskLogUpdateWithWhereUniqueWithoutTaskInput | TravelTaskLogUpdateWithWhereUniqueWithoutTaskInput[]
+    updateMany?: TravelTaskLogUpdateManyWithWhereWithoutTaskInput | TravelTaskLogUpdateManyWithWhereWithoutTaskInput[]
+    deleteMany?: TravelTaskLogScalarWhereInput | TravelTaskLogScalarWhereInput[]
+  }
+
+  export type TravelTaskCreateNestedOneWithoutLogsInput = {
+    create?: XOR<TravelTaskCreateWithoutLogsInput, TravelTaskUncheckedCreateWithoutLogsInput>
+    connectOrCreate?: TravelTaskCreateOrConnectWithoutLogsInput
+    connect?: TravelTaskWhereUniqueInput
+  }
+
+  export type BigIntFieldUpdateOperationsInput = {
+    set?: bigint | number
+    increment?: bigint | number
+    decrement?: bigint | number
+    multiply?: bigint | number
+    divide?: bigint | number
+  }
+
+  export type TravelTaskUpdateOneRequiredWithoutLogsNestedInput = {
+    create?: XOR<TravelTaskCreateWithoutLogsInput, TravelTaskUncheckedCreateWithoutLogsInput>
+    connectOrCreate?: TravelTaskCreateOrConnectWithoutLogsInput
+    upsert?: TravelTaskUpsertWithoutLogsInput
+    connect?: TravelTaskWhereUniqueInput
+    update?: XOR<XOR<TravelTaskUpdateToOneWithWhereWithoutLogsInput, TravelTaskUpdateWithoutLogsInput>, TravelTaskUncheckedUpdateWithoutLogsInput>
+  }
+
   export type NestedIntFilter<$PrismaModel = never> = {
     equals?: number | IntFieldRefInput<$PrismaModel>
     in?: number[] | ListIntFieldRefInput<$PrismaModel>
@@ -8256,6 +11250,81 @@ export namespace Prisma {
     _count?: NestedIntNullableFilter<$PrismaModel>
     _min?: NestedDateTimeNullableFilter<$PrismaModel>
     _max?: NestedDateTimeNullableFilter<$PrismaModel>
+  }
+
+  export type NestedUuidFilter<$PrismaModel = never> = {
+    equals?: string | StringFieldRefInput<$PrismaModel>
+    in?: string[] | ListStringFieldRefInput<$PrismaModel>
+    notIn?: string[] | ListStringFieldRefInput<$PrismaModel>
+    lt?: string | StringFieldRefInput<$PrismaModel>
+    lte?: string | StringFieldRefInput<$PrismaModel>
+    gt?: string | StringFieldRefInput<$PrismaModel>
+    gte?: string | StringFieldRefInput<$PrismaModel>
+    not?: NestedUuidFilter<$PrismaModel> | string
+  }
+
+  export type NestedUuidWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: string | StringFieldRefInput<$PrismaModel>
+    in?: string[] | ListStringFieldRefInput<$PrismaModel>
+    notIn?: string[] | ListStringFieldRefInput<$PrismaModel>
+    lt?: string | StringFieldRefInput<$PrismaModel>
+    lte?: string | StringFieldRefInput<$PrismaModel>
+    gt?: string | StringFieldRefInput<$PrismaModel>
+    gte?: string | StringFieldRefInput<$PrismaModel>
+    not?: NestedUuidWithAggregatesFilter<$PrismaModel> | string
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedStringFilter<$PrismaModel>
+    _max?: NestedStringFilter<$PrismaModel>
+  }
+
+  export type NestedBigIntFilter<$PrismaModel = never> = {
+    equals?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    in?: bigint[] | number[] | ListBigIntFieldRefInput<$PrismaModel>
+    notIn?: bigint[] | number[] | ListBigIntFieldRefInput<$PrismaModel>
+    lt?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    lte?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    gt?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    gte?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    not?: NestedBigIntFilter<$PrismaModel> | bigint | number
+  }
+
+  export type NestedBigIntWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    in?: bigint[] | number[] | ListBigIntFieldRefInput<$PrismaModel>
+    notIn?: bigint[] | number[] | ListBigIntFieldRefInput<$PrismaModel>
+    lt?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    lte?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    gt?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    gte?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    not?: NestedBigIntWithAggregatesFilter<$PrismaModel> | bigint | number
+    _count?: NestedIntFilter<$PrismaModel>
+    _avg?: NestedFloatFilter<$PrismaModel>
+    _sum?: NestedBigIntFilter<$PrismaModel>
+    _min?: NestedBigIntFilter<$PrismaModel>
+    _max?: NestedBigIntFilter<$PrismaModel>
+  }
+  export type NestedJsonNullableFilter<$PrismaModel = never> =
+    | PatchUndefined<
+        Either<Required<NestedJsonNullableFilterBase<$PrismaModel>>, Exclude<keyof Required<NestedJsonNullableFilterBase<$PrismaModel>>, 'path'>>,
+        Required<NestedJsonNullableFilterBase<$PrismaModel>>
+      >
+    | OptionalFlat<Omit<Required<NestedJsonNullableFilterBase<$PrismaModel>>, 'path'>>
+
+  export type NestedJsonNullableFilterBase<$PrismaModel = never> = {
+    equals?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+    path?: string[]
+    mode?: QueryMode | EnumQueryModeFieldRefInput<$PrismaModel>
+    string_contains?: string | StringFieldRefInput<$PrismaModel>
+    string_starts_with?: string | StringFieldRefInput<$PrismaModel>
+    string_ends_with?: string | StringFieldRefInput<$PrismaModel>
+    array_starts_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_ends_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_contains?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    lt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    lte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    gt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    gte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
   }
 
   export type UserCreateWithoutPostsInput = {
@@ -8599,6 +11668,115 @@ export namespace Prisma {
     createdById?: StringFilter<"Post"> | string
   }
 
+  export type TravelTaskLogCreateWithoutTaskInput = {
+    id?: bigint | number
+    step?: number
+    logType?: string
+    message?: string | null
+    payload?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+  }
+
+  export type TravelTaskLogUncheckedCreateWithoutTaskInput = {
+    id?: bigint | number
+    step?: number
+    logType?: string
+    message?: string | null
+    payload?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+  }
+
+  export type TravelTaskLogCreateOrConnectWithoutTaskInput = {
+    where: TravelTaskLogWhereUniqueInput
+    create: XOR<TravelTaskLogCreateWithoutTaskInput, TravelTaskLogUncheckedCreateWithoutTaskInput>
+  }
+
+  export type TravelTaskLogCreateManyTaskInputEnvelope = {
+    data: TravelTaskLogCreateManyTaskInput | TravelTaskLogCreateManyTaskInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type TravelTaskLogUpsertWithWhereUniqueWithoutTaskInput = {
+    where: TravelTaskLogWhereUniqueInput
+    update: XOR<TravelTaskLogUpdateWithoutTaskInput, TravelTaskLogUncheckedUpdateWithoutTaskInput>
+    create: XOR<TravelTaskLogCreateWithoutTaskInput, TravelTaskLogUncheckedCreateWithoutTaskInput>
+  }
+
+  export type TravelTaskLogUpdateWithWhereUniqueWithoutTaskInput = {
+    where: TravelTaskLogWhereUniqueInput
+    data: XOR<TravelTaskLogUpdateWithoutTaskInput, TravelTaskLogUncheckedUpdateWithoutTaskInput>
+  }
+
+  export type TravelTaskLogUpdateManyWithWhereWithoutTaskInput = {
+    where: TravelTaskLogScalarWhereInput
+    data: XOR<TravelTaskLogUpdateManyMutationInput, TravelTaskLogUncheckedUpdateManyWithoutTaskInput>
+  }
+
+  export type TravelTaskLogScalarWhereInput = {
+    AND?: TravelTaskLogScalarWhereInput | TravelTaskLogScalarWhereInput[]
+    OR?: TravelTaskLogScalarWhereInput[]
+    NOT?: TravelTaskLogScalarWhereInput | TravelTaskLogScalarWhereInput[]
+    id?: BigIntFilter<"TravelTaskLog"> | bigint | number
+    taskId?: UuidFilter<"TravelTaskLog"> | string
+    step?: IntFilter<"TravelTaskLog"> | number
+    logType?: StringFilter<"TravelTaskLog"> | string
+    message?: StringNullableFilter<"TravelTaskLog"> | string | null
+    payload?: JsonNullableFilter<"TravelTaskLog">
+    createdAt?: DateTimeFilter<"TravelTaskLog"> | Date | string
+  }
+
+  export type TravelTaskCreateWithoutLogsInput = {
+    id?: string
+    userInput: string
+    status?: string
+    destination?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type TravelTaskUncheckedCreateWithoutLogsInput = {
+    id?: string
+    userInput: string
+    status?: string
+    destination?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type TravelTaskCreateOrConnectWithoutLogsInput = {
+    where: TravelTaskWhereUniqueInput
+    create: XOR<TravelTaskCreateWithoutLogsInput, TravelTaskUncheckedCreateWithoutLogsInput>
+  }
+
+  export type TravelTaskUpsertWithoutLogsInput = {
+    update: XOR<TravelTaskUpdateWithoutLogsInput, TravelTaskUncheckedUpdateWithoutLogsInput>
+    create: XOR<TravelTaskCreateWithoutLogsInput, TravelTaskUncheckedCreateWithoutLogsInput>
+    where?: TravelTaskWhereInput
+  }
+
+  export type TravelTaskUpdateToOneWithWhereWithoutLogsInput = {
+    where?: TravelTaskWhereInput
+    data: XOR<TravelTaskUpdateWithoutLogsInput, TravelTaskUncheckedUpdateWithoutLogsInput>
+  }
+
+  export type TravelTaskUpdateWithoutLogsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userInput?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    destination?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type TravelTaskUncheckedUpdateWithoutLogsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userInput?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    destination?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type AccountCreateManyUserInput = {
     id?: string
     type: string
@@ -8708,6 +11886,42 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type TravelTaskLogCreateManyTaskInput = {
+    id?: bigint | number
+    step?: number
+    logType?: string
+    message?: string | null
+    payload?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+  }
+
+  export type TravelTaskLogUpdateWithoutTaskInput = {
+    id?: BigIntFieldUpdateOperationsInput | bigint | number
+    step?: IntFieldUpdateOperationsInput | number
+    logType?: StringFieldUpdateOperationsInput | string
+    message?: NullableStringFieldUpdateOperationsInput | string | null
+    payload?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type TravelTaskLogUncheckedUpdateWithoutTaskInput = {
+    id?: BigIntFieldUpdateOperationsInput | bigint | number
+    step?: IntFieldUpdateOperationsInput | number
+    logType?: StringFieldUpdateOperationsInput | string
+    message?: NullableStringFieldUpdateOperationsInput | string | null
+    payload?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type TravelTaskLogUncheckedUpdateManyWithoutTaskInput = {
+    id?: BigIntFieldUpdateOperationsInput | bigint | number
+    step?: IntFieldUpdateOperationsInput | number
+    logType?: StringFieldUpdateOperationsInput | string
+    message?: NullableStringFieldUpdateOperationsInput | string | null
+    payload?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
 

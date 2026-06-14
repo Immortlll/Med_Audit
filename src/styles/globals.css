@@ -6,3 +6,14 @@
     sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol",
     "Noto Color Emoji";
 }
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+}
+
+button,
+label,
+input {
+  border-radius: 6px;
+}

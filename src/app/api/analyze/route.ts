@@ -1,9 +1,6 @@
 import { NextResponse } from "next/server";
 
-import {
-  reviewWithDeepSeek,
-  runStatisticalAnalysis,
-} from "~/lib/analysis";
+import { reviewWithDeepSeek, runStatisticalAnalysis } from "~/lib/analysis";
 import { parseCsv } from "~/lib/csv";
 import {
   addTaskLog,
@@ -26,10 +23,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "请选择 CSV 文件" }, { status: 400 });
     }
     if (!file.name.toLowerCase().endsWith(".csv")) {
-      return NextResponse.json(
-        { error: "仅支持 .csv 文件" },
-        { status: 400 },
-      );
+      return NextResponse.json({ error: "仅支持 .csv 文件" }, { status: 400 });
     }
     if (file.size > MAX_FILE_SIZE) {
       return NextResponse.json(
