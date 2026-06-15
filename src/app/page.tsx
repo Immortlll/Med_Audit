@@ -8,6 +8,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { createPortal } from "react-dom";
 
 type CsvRow = Record<string, string>;
 
@@ -614,6 +615,12 @@ export default function Home() {
               </div>
             </section>
 
+            <ColumnResultsDisclosure
+              columns={completedColumns}
+              anomalies={analysis.anomalies}
+              aiUsed={analysis.aiUsed}
+            />
+
             <section className="border border-[#d9e2e6] bg-white">
               <div className="flex flex-col gap-4 border-b border-[#e2e8eb] p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
                 <div>
@@ -747,6 +754,12 @@ export default function Home() {
               </p>
             </section>
 
+            <ColumnResultsDisclosure
+              columns={completedColumns}
+              anomalies={analysis.anomalies}
+              aiUsed={analysis.aiUsed}
+            />
+
             <section className="border border-[#d9e2e6] bg-white">
               <div className="flex flex-col gap-4 border-b border-[#e2e8eb] p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
                 <div>
@@ -771,26 +784,6 @@ export default function Home() {
                 changes={processed.changes}
               />
 
-              <div className="border-t border-[#e2e8eb] p-5 sm:p-6">
-                <h3 className="font-semibold">完整分析过程</h3>
-                <div className="mt-4 max-h-72 space-y-3 overflow-y-auto border border-[#e2e8eb] bg-[#f8fafb] p-4">
-                  {analysisLogs.map((log) => (
-                    <div key={log.id} className="flex gap-3 text-sm">
-                      <span
-                        className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${
-                          log.status === "running"
-                            ? "bg-[#d58b18]"
-                            : log.status === "done"
-                              ? "bg-[#14766f]"
-                              : "bg-[#8a989f]"
-                        }`}
-                      />
-                      <p className="leading-5 text-[#596a74]">{log.message}</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
               <div className="flex flex-col gap-4 border-t border-[#e2e8eb] bg-[#f8fafb] p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
                 <p className="text-sm text-[#65757f]">
                   下载文件将保留原始列顺序和全部数据行。
@@ -808,6 +801,58 @@ export default function Home() {
         )}
       </div>
     </main>
+  );
+}
+
+function ColumnResultsDisclosure({
+  columns,
+  anomalies,
+  aiUsed,
+}: {
+  columns: ColumnProgress[];
+  anomalies: Anomaly[];
+  aiUsed: boolean;
+}) {
+  const reviewedCounts = new Map<string, number>();
+  for (const anomaly of anomalies) {
+    reviewedCounts.set(
+      anomaly.column,
+      (reviewedCounts.get(anomaly.column) ?? 0) + 1,
+    );
+  }
+
+  return (
+    <details className="group mb-7 border border-[#d9e2e6] bg-white">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 p-5 sm:p-6">
+        <div>
+          <h2 className="text-xl font-semibold">字段分析结果</h2>
+          <p className="mt-1 text-sm text-[#65757f]">
+            共 {columns.length} 个字段，异常数为
+            {aiUsed ? " DeepSeek 复核后" : "统计分析后"}
+            的结果。
+          </p>
+        </div>
+        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#eef3f4] text-xl text-[#14766f] transition-transform group-open:rotate-180">
+          ⌄
+        </span>
+      </summary>
+      <div className="border-t border-[#e2e8eb] p-5 sm:p-6">
+        {columns.length === 0 ? (
+          <p className="text-sm text-[#65757f]">暂无字段分析结果。</p>
+        ) : (
+          <div className="grid gap-3 sm:grid-cols-2">
+            {columns.map((column) => (
+              <ColumnAnalysisCard
+                key={column.column}
+                column={column}
+                reviewedAnomalyCount={reviewedCounts.get(column.column) ?? 0}
+                reviewed={aiUsed}
+              />
+            ))}
+          </div>
+        )}
+      </div>
+    </details>
   );
 }
 
@@ -946,7 +991,7 @@ function RuleManager() {
         style={
           position
             ? { left: position.x, top: position.y }
-            : { right: 20, bottom: 20 }
+            : { right: 48, bottom: 48 }
         }
         aria-label="打开规则库设置，可拖动"
       >
@@ -1155,8 +1200,17 @@ function Metric({ label, value }: { label: string; value: number }) {
   );
 }
 
-function ColumnAnalysisCard({ column }: { column: ColumnProgress }) {
+function ColumnAnalysisCard({
+  column,
+  reviewedAnomalyCount,
+  reviewed = false,
+}: {
+  column: ColumnProgress;
+  reviewedAnomalyCount?: number;
+  reviewed?: boolean;
+}) {
   const profile = column.profile;
+  const anomalyCount = reviewedAnomalyCount ?? column.anomalyCount;
 
   return (
     <div className="border border-[#dce4e8] p-4">
@@ -1170,12 +1224,13 @@ function ColumnAnalysisCard({ column }: { column: ColumnProgress }) {
         </div>
         <span
           className={`shrink-0 px-2 py-1 text-xs font-medium ${
-            column.anomalyCount > 0
+            anomalyCount > 0
               ? "bg-[#fff1d8] text-[#8a5a08]"
               : "bg-[#e5f5f1] text-[#0d625c]"
           }`}
         >
-          {column.anomalyCount} 个异常
+          {reviewed ? "复核后 " : ""}
+          {anomalyCount} 个异常
         </span>
       </div>
 
@@ -1327,33 +1382,71 @@ function CellValue({
       <span className="inline-flex min-h-7 min-w-7 items-center justify-center rounded-full border-2 border-[#dc2626] px-2 font-semibold text-[#b91c1c]">
         {value === "" ? "空" : (value ?? "空")}
       </span>
-      <span className="group relative">
-        <button
-          type="button"
-          aria-label="查看修改原因"
-          className="grid h-5 w-5 place-items-center rounded-full border border-[#9aa8af] text-xs font-bold text-[#65757f]"
-        >
-          ?
-        </button>
-        <span className="pointer-events-none absolute right-0 bottom-7 z-20 hidden w-72 border border-[#d9e2e6] bg-white p-3 text-left text-xs leading-5 whitespace-normal text-[#465861] shadow-xl group-focus-within:block group-hover:block">
-          <strong className="block text-[#17232b]">修改原因</strong>
-          {change.reason}
-          {change.rule && (
-            <>
-              <strong className="mt-2 block text-[#17232b]">
-                规则 {change.ruleKey ? `(${change.ruleKey})` : ""}
-              </strong>
-              {change.rule}
-            </>
-          )}
-          {change.ruleExplain && (
-            <>
-              <strong className="mt-2 block text-[#17232b]">规则说明</strong>
-              {change.ruleExplain}
-            </>
-          )}
-        </span>
-      </span>
+      <ChangeHelp change={change} />
     </span>
+  );
+}
+
+function ChangeHelp({ change }: { change: ProcessChange }) {
+  const [position, setPosition] = useState<{
+    left: number;
+    top: number;
+  } | null>(null);
+
+  function showHelp(element: HTMLButtonElement) {
+    const rect = element.getBoundingClientRect();
+    const width = Math.min(288, window.innerWidth - 24);
+    const left = Math.max(
+      12,
+      Math.min(window.innerWidth - width - 12, rect.right - width),
+    );
+    const estimatedHeight = 220;
+    const top =
+      rect.top > estimatedHeight + 12
+        ? rect.top - estimatedHeight - 8
+        : rect.bottom + 8;
+    setPosition({ left, top });
+  }
+
+  return (
+    <>
+      <button
+        type="button"
+        aria-label="查看修改原因"
+        className="grid h-5 w-5 place-items-center rounded-full border border-[#9aa8af] text-xs font-bold text-[#65757f]"
+        onMouseEnter={(event) => showHelp(event.currentTarget)}
+        onMouseLeave={() => setPosition(null)}
+        onFocus={(event) => showHelp(event.currentTarget)}
+        onBlur={() => setPosition(null)}
+      >
+        ?
+      </button>
+      {position &&
+        createPortal(
+          <div
+            role="tooltip"
+            className="pointer-events-none fixed z-[100] w-72 max-w-[calc(100vw-24px)] border border-[#d9e2e6] bg-white p-3 text-left text-xs leading-5 whitespace-normal text-[#465861] shadow-xl"
+            style={position}
+          >
+            <strong className="block text-[#17232b]">修改原因</strong>
+            {change.reason}
+            {change.rule && (
+              <>
+                <strong className="mt-2 block text-[#17232b]">
+                  规则 {change.ruleKey ? `(${change.ruleKey})` : ""}
+                </strong>
+                {change.rule}
+              </>
+            )}
+            {change.ruleExplain && (
+              <>
+                <strong className="mt-2 block text-[#17232b]">规则说明</strong>
+                {change.ruleExplain}
+              </>
+            )}
+          </div>,
+          document.body,
+        )}
+    </>
   );
 }

@@ -197,6 +197,7 @@ type AiReview = {
   summary?: string;
   anomalies?: Array<{
     id: string;
+    decision?: "pass" | "anomaly";
     reason?: string;
     suggestedValue?: string;
     severity?: "high" | "medium" | "low";
@@ -232,12 +233,12 @@ export async function reviewWithDeepSeek(
         {
           role: "system",
           content:
-            "你是数据质量分析专家。只返回 JSON，不要 Markdown。根据字段规则复核统计异常，不得新增不存在的行、列或异常 ID。",
+            "你是数据质量分析专家。只返回 JSON，不要 Markdown。字段规则的优先级高于 IQR 等统计异常。必须对每个输入异常返回一条相同 ID 的裁决。若原值符合规则，decision 必须返回 pass；只有违反规则时才返回 anomaly。不得新增不存在的行、列或异常 ID。",
         },
         {
           role: "user",
           content: JSON.stringify({
-            task: "依据规则复核对应字段的异常原因和建议替换值",
+            task: "依据规则裁决统计异常。符合规则的值审核通过并移除，违反规则的值保留为异常并给出修改建议",
             rules,
             columns: result.profiles.filter((profile) =>
               ruleKeys.has(profile.name),
@@ -249,6 +250,7 @@ export async function reviewWithDeepSeek(
               anomalies: [
                 {
                   id: "string",
+                  decision: "pass|anomaly",
                   reason: "string",
                   suggestedValue: "string",
                   severity: "high|medium|low",
@@ -285,15 +287,18 @@ export async function reviewWithDeepSeek(
     ...result,
     aiUsed: true,
     summary: review.summary ?? result.summary,
-    anomalies: result.anomalies.map((anomaly) => {
-      if (!ruleKeys.has(anomaly.column)) return anomaly;
+    anomalies: result.anomalies.flatMap((anomaly) => {
+      if (!ruleKeys.has(anomaly.column)) return [anomaly];
       const change = changes.get(anomaly.id);
-      return {
-        ...anomaly,
-        reason: change?.reason ?? anomaly.reason,
-        suggestedValue: change?.suggestedValue ?? anomaly.suggestedValue,
-        severity: change?.severity ?? anomaly.severity,
-      };
+      if (change?.decision === "pass") return [];
+      return [
+        {
+          ...anomaly,
+          reason: change?.reason ?? anomaly.reason,
+          suggestedValue: change?.suggestedValue ?? anomaly.suggestedValue,
+          severity: change?.severity ?? anomaly.severity,
+        },
+      ];
     }),
   };
 }
