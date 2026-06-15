@@ -23,6 +23,15 @@ export type Anomaly = {
   suggestedValue: string;
   reason: string;
   severity: "high" | "medium" | "low";
+  ruleKey?: string;
+  rule?: string;
+  ruleExplain?: string;
+};
+
+export type AnalysisRule = {
+  key: string;
+  rule: string;
+  explain: string;
 };
 
 export type AnalysisResult = {
@@ -202,8 +211,14 @@ function extractJson(content: string) {
 export async function reviewWithDeepSeek(
   data: ParsedCsv,
   result: AnalysisResult,
+  rules: AnalysisRule[],
 ) {
-  if (!env.DEEPSEEK_API_KEY) return result;
+  if (!env.DEEPSEEK_API_KEY || rules.length === 0) return result;
+
+  const ruleKeys = new Set(rules.map((rule) => rule.key));
+  const ruleAnomalies = result.anomalies.filter((anomaly) =>
+    ruleKeys.has(anomaly.column),
+  );
 
   const response = await fetch("https://api.deepseek.com/chat/completions", {
     method: "POST",
@@ -217,14 +232,17 @@ export async function reviewWithDeepSeek(
         {
           role: "system",
           content:
-            "你是数据质量分析专家。只返回 JSON，不要 Markdown。复核统计异常，不得新增不存在的行或列。",
+            "你是数据质量分析专家。只返回 JSON，不要 Markdown。根据字段规则复核统计异常，不得新增不存在的行、列或异常 ID。",
         },
         {
           role: "user",
           content: JSON.stringify({
-            task: "复核异常原因和建议替换值",
-            columns: result.profiles,
-            anomalies: result.anomalies.slice(0, 200),
+            task: "依据规则复核对应字段的异常原因和建议替换值",
+            rules,
+            columns: result.profiles.filter((profile) =>
+              ruleKeys.has(profile.name),
+            ),
+            anomalies: ruleAnomalies.slice(0, 200),
             sampleRows: data.rows.slice(0, 20),
             responseSchema: {
               summary: "string",
@@ -268,6 +286,7 @@ export async function reviewWithDeepSeek(
     aiUsed: true,
     summary: review.summary ?? result.summary,
     anomalies: result.anomalies.map((anomaly) => {
+      if (!ruleKeys.has(anomaly.column)) return anomaly;
       const change = changes.get(anomaly.id);
       return {
         ...anomaly,

@@ -2,6 +2,7 @@ import { after, NextResponse } from "next/server";
 
 import {
   analyzeColumn,
+  type AnalysisRule,
   type AnalysisResult,
   reviewWithDeepSeek,
 } from "~/lib/analysis";
@@ -12,6 +13,7 @@ import {
   finishAnalysisTask,
   startAnalysisTask,
 } from "~/server/analysis-task";
+import { db } from "~/server/db";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -46,6 +48,7 @@ async function runAnalysisTask(
       summary: "",
       aiUsed: false,
     };
+    const matchedRules: AnalysisRule[] = [];
 
     for (const [index, column] of parsed.headers.entries()) {
       const step = index + 2;
@@ -64,20 +67,35 @@ async function runAnalysisTask(
         payload: startPayload,
       });
 
+      const matchedRule = await db.ruleLibrary.findUnique({
+        where: { key: column },
+        select: { key: true, rule: true, explain: true },
+      });
+      if (matchedRule) matchedRules.push(matchedRule);
+
       const columnResult = analyzeColumn(parsed, column);
+      if (matchedRule) {
+        columnResult.anomalies = columnResult.anomalies.map((anomaly) => ({
+          ...anomaly,
+          ruleKey: matchedRule.key,
+          rule: matchedRule.rule,
+          ruleExplain: matchedRule.explain,
+        }));
+      }
       analysis.profiles.push(columnResult.profile);
       analysis.anomalies.push(...columnResult.anomalies);
 
       await addTaskLog(taskId, {
         step,
         logType: "step_done",
-        message: `${column} 分析完成：${columnResult.profile.type === "number" ? "数值型" : "文本型"}，${columnResult.profile.missing} 个缺失值，${columnResult.anomalies.length} 个异常值`,
+        message: `${column} 分析完成：${columnResult.profile.type === "number" ? "数值型" : "文本型"}，${columnResult.profile.missing} 个缺失值，${columnResult.anomalies.length} 个异常值，${matchedRule ? "已命中规则" : "无匹配规则"}`,
         payload: {
           ...startPayload,
           progress: Math.round(((index + 1) / parsed.headers.length) * 100),
           profile: columnResult.profile,
           anomalies: columnResult.anomalies,
           anomalyCount: columnResult.anomalies.length,
+          matchedRule,
         },
       });
     }
@@ -87,25 +105,32 @@ async function runAnalysisTask(
     await addTaskLog(taskId, {
       step: aiStep,
       logType: "step_start",
-      message: "逐列统计完成，正在请求 DeepSeek 复核",
+      message:
+        matchedRules.length > 0
+          ? `逐列统计完成，${matchedRules.length} 个字段命中规则，正在请求 DeepSeek 复核`
+          : "逐列统计完成，没有字段命中规则，跳过 DeepSeek 规则复核",
       payload: {
         profileCount: analysis.profiles.length,
         anomalyCount: analysis.anomalies.length,
+        matchedRules,
       },
     });
 
     try {
-      const reviewed = await reviewWithDeepSeek(parsed, analysis);
+      const reviewed = await reviewWithDeepSeek(parsed, analysis, matchedRules);
       Object.assign(analysis, reviewed);
       await addTaskLog(taskId, {
         step: aiStep,
         logType: "step_done",
         message: analysis.aiUsed
           ? "DeepSeek 复核完成"
-          : "未配置 DeepSeek，保留逐列统计分析结果",
+          : matchedRules.length === 0
+            ? "没有匹配规则，保留逐列统计分析结果"
+            : "未配置 DeepSeek，保留逐列统计分析结果",
         payload: {
           aiUsed: analysis.aiUsed,
           anomalyCount: analysis.anomalies.length,
+          matchedRules,
         },
       });
     } catch (error) {

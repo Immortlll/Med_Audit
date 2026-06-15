@@ -6,12 +6,12 @@ frontend:
         - npm ci
     build:
       commands:
-        - env | grep -E '^(DATABASE_URL|DEEPSEEK_API_KEY|DEEPSEEK_MODEL|AUTH_SECRET|AUTH_DISCORD_ID|AUTH_DISCORD_SECRET)=' > .env.production || true
+        - env | grep -E '^(DATABASE_URL|DEEPSEEK_API_KEY|DEEPSEEK_MODEL)=' > .env.production || true
         - npm run build
   artifacts:
     baseDirectory: .next
     files:
-      - '**/*'
+      - "**/*"
   cache:
     paths:
       - ~/.npm/**/*

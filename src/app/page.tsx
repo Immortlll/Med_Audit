@@ -3,6 +3,7 @@
 import {
   type ChangeEvent,
   type DragEvent,
+  type PointerEvent as ReactPointerEvent,
   useMemo,
   useRef,
   useState,
@@ -32,6 +33,9 @@ type Anomaly = {
   suggestedValue: string;
   reason: string;
   severity: "high" | "medium" | "low";
+  ruleKey?: string;
+  rule?: string;
+  ruleExplain?: string;
 };
 
 type AnalysisResponse = {
@@ -53,12 +57,18 @@ type ProcessResponse = {
   rows: CsvRow[];
   rowCount: number;
   replacementCount: number;
+  changes: ProcessChange[];
 };
 
-type AppliedReplacement = {
+type ProcessChange = {
   rowIndex: number;
   column: string;
-  value: string;
+  originalValue: string;
+  currentValue: string;
+  reason: string;
+  ruleKey?: string;
+  rule?: string;
+  ruleExplain?: string;
 };
 
 type ColumnProgress = {
@@ -68,6 +78,15 @@ type ColumnProgress = {
   progress: number;
   profile: ColumnProfile;
   anomalyCount: number;
+  matchedRule?: RuleRecord | null;
+};
+
+type RuleRecord = {
+  id: string;
+  key: string;
+  rule: string;
+  explain: string;
+  createdAt: string;
 };
 
 type AnalysisLog = {
@@ -112,9 +131,6 @@ export default function Home() {
   >("upload");
   const [analysis, setAnalysis] = useState<AnalysisResponse | null>(null);
   const [processed, setProcessed] = useState<ProcessResponse | null>(null);
-  const [appliedReplacements, setAppliedReplacements] = useState<
-    AppliedReplacement[]
-  >([]);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [replacements, setReplacements] = useState<Record<string, string>>({});
   const [taskId, setTaskId] = useState("");
@@ -154,7 +170,6 @@ export default function Home() {
     setError("");
     setAnalysis(null);
     setProcessed(null);
-    setAppliedReplacements([]);
     setCompletedColumns([]);
     setPhase("upload");
   }
@@ -325,6 +340,10 @@ export default function Home() {
           rowIndex: anomaly.rowIndex,
           column: anomaly.column,
           value: replacements[anomaly.id] ?? anomaly.suggestedValue,
+          reason: anomaly.reason,
+          ...(anomaly.ruleKey ? { ruleKey: anomaly.ruleKey } : {}),
+          ...(anomaly.rule ? { rule: anomaly.rule } : {}),
+          ...(anomaly.ruleExplain ? { ruleExplain: anomaly.ruleExplain } : {}),
         }));
       const response = await fetch("/api/process", {
         method: "POST",
@@ -341,7 +360,14 @@ export default function Home() {
       if (!response.ok) throw new Error(result.error ?? "处理失败");
 
       setProcessed(result);
-      setAppliedReplacements(replacementsToApply);
+      setAnalysisLogs((logs) => [
+        ...logs,
+        {
+          id: Date.now(),
+          message: `已处理 ${result.replacementCount} 个异常值，完整修改依据已保存`,
+          status: "done",
+        },
+      ]);
       setPhase("done");
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "处理失败");
@@ -367,7 +393,6 @@ export default function Home() {
     setFile(null);
     setAnalysis(null);
     setProcessed(null);
-    setAppliedReplacements([]);
     setSelected(new Set());
     setReplacements({});
     setTaskId("");
@@ -383,10 +408,11 @@ export default function Home() {
 
   return (
     <main className="min-h-screen bg-[#f4f7f9] text-[#17232b]">
+      <RuleManager />
       <header className="border-b border-[#dce4e8] bg-white">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4 sm:px-8">
           <div>
-            <p className="text-lg font-semibold">CSV 数据清洗台</p>
+            <p className="text-lg font-semibold">医保数据清洗台</p>
             <p className="text-sm text-[#65757f]">异常检测与智能修复</p>
           </div>
           {phase !== "upload" && (
@@ -742,14 +768,28 @@ export default function Home() {
               <DataTable
                 headers={processed.headers}
                 rows={processed.rows}
-                changedCells={
-                  new Set(
-                    appliedReplacements.map(
-                      ({ rowIndex, column }) => `${rowIndex}:${column}`,
-                    ),
-                  )
-                }
+                changes={processed.changes}
               />
+
+              <div className="border-t border-[#e2e8eb] p-5 sm:p-6">
+                <h3 className="font-semibold">完整分析过程</h3>
+                <div className="mt-4 max-h-72 space-y-3 overflow-y-auto border border-[#e2e8eb] bg-[#f8fafb] p-4">
+                  {analysisLogs.map((log) => (
+                    <div key={log.id} className="flex gap-3 text-sm">
+                      <span
+                        className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${
+                          log.status === "running"
+                            ? "bg-[#d58b18]"
+                            : log.status === "done"
+                              ? "bg-[#14766f]"
+                              : "bg-[#8a989f]"
+                        }`}
+                      />
+                      <p className="leading-5 text-[#596a74]">{log.message}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
 
               <div className="flex flex-col gap-4 border-t border-[#e2e8eb] bg-[#f8fafb] p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
                 <p className="text-sm text-[#65757f]">
@@ -768,6 +808,341 @@ export default function Home() {
         )}
       </div>
     </main>
+  );
+}
+
+function RuleManager() {
+  const [open, setOpen] = useState(false);
+  const [rules, setRules] = useState<RuleRecord[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [form, setForm] = useState({ key: "", rule: "", explain: "" });
+  const [error, setError] = useState("");
+  const [position, setPosition] = useState<{ x: number; y: number } | null>(
+    null,
+  );
+  const dragRef = useRef<{
+    pointerId: number;
+    startX: number;
+    startY: number;
+    left: number;
+    top: number;
+    moved: boolean;
+  } | null>(null);
+
+  async function loadRules() {
+    setLoading(true);
+    setError("");
+    try {
+      const response = await fetch("/api/rules", { cache: "no-store" });
+      const result = (await response.json()) as RuleRecord[] & {
+        error?: string;
+      };
+      if (!response.ok) throw new Error(result.error ?? "读取规则失败");
+      setRules(result);
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "读取规则失败");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function showPanel() {
+    setOpen(true);
+    await loadRules();
+  }
+
+  function resetForm() {
+    setEditingId(null);
+    setForm({ key: "", rule: "", explain: "" });
+    setError("");
+  }
+
+  async function saveRule() {
+    setSaving(true);
+    setError("");
+    try {
+      const response = await fetch(
+        editingId ? `/api/rules/${editingId}` : "/api/rules",
+        {
+          method: editingId ? "PUT" : "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(form),
+        },
+      );
+      const result = (await response.json()) as RuleRecord & {
+        error?: string;
+      };
+      if (!response.ok) throw new Error(result.error ?? "保存规则失败");
+      resetForm();
+      await loadRules();
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "保存规则失败");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function deleteRule(rule: RuleRecord) {
+    if (!window.confirm(`确认删除规则“${rule.key}”？`)) return;
+    setError("");
+    try {
+      const response = await fetch(`/api/rules/${rule.id}`, {
+        method: "DELETE",
+      });
+      if (!response.ok) {
+        const result = (await response.json()) as { error?: string };
+        throw new Error(result.error ?? "删除规则失败");
+      }
+      if (editingId === rule.id) resetForm();
+      await loadRules();
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "删除规则失败");
+    }
+  }
+
+  function startDrag(event: ReactPointerEvent<HTMLButtonElement>) {
+    const rect = event.currentTarget.getBoundingClientRect();
+    event.currentTarget.setPointerCapture(event.pointerId);
+    dragRef.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      left: rect.left,
+      top: rect.top,
+      moved: false,
+    };
+  }
+
+  function moveDrag(event: ReactPointerEvent<HTMLButtonElement>) {
+    const drag = dragRef.current;
+    if (drag?.pointerId !== event.pointerId) return;
+    const deltaX = event.clientX - drag.startX;
+    const deltaY = event.clientY - drag.startY;
+    if (Math.abs(deltaX) + Math.abs(deltaY) > 4) drag.moved = true;
+    setPosition({
+      x: Math.max(8, Math.min(window.innerWidth - 64, drag.left + deltaX)),
+      y: Math.max(8, Math.min(window.innerHeight - 48, drag.top + deltaY)),
+    });
+  }
+
+  function endDrag(event: ReactPointerEvent<HTMLButtonElement>) {
+    const drag = dragRef.current;
+    if (drag?.pointerId !== event.pointerId) return;
+    event.currentTarget.releasePointerCapture(event.pointerId);
+    dragRef.current = null;
+    if (!drag.moved) void showPanel();
+  }
+
+  return (
+    <>
+      <button
+        type="button"
+        onPointerDown={startDrag}
+        onPointerMove={moveDrag}
+        onPointerUp={endDrag}
+        className="fixed z-40 grid h-16 w-16 touch-none place-items-center rounded-full bg-[#17232b] text-white shadow-xl transition select-none hover:scale-105 hover:bg-[#24353f]"
+        style={
+          position
+            ? { left: position.x, top: position.y }
+            : { right: 20, bottom: 20 }
+        }
+        aria-label="打开规则库设置，可拖动"
+      >
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          className="h-9 w-9"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="M9.6 3.4 10 2h4l.4 1.4a8.8 8.8 0 0 1 1.7.7l1.3-.7 2.8 2.8-.7 1.3c.3.5.5 1.1.7 1.7l1.4.4v4l-1.4.4a8.8 8.8 0 0 1-.7 1.7l.7 1.3-2.8 2.8-1.3-.7a8.8 8.8 0 0 1-1.7.7L14 22h-4l-.4-1.4a8.8 8.8 0 0 1-1.7-.7l-1.3.7-2.8-2.8.7-1.3a8.8 8.8 0 0 1-.7-1.7L2.4 14v-4l1.4-.4c.2-.6.4-1.2.7-1.7l-.7-1.3 2.8-2.8 1.3.7c.5-.3 1.1-.5 1.7-.7Z"
+          />
+          <circle cx="12" cy="12" r="3.25" />
+        </svg>
+      </button>
+
+      {open && (
+        <div className="fixed inset-0 z-50 bg-black/25 p-3 sm:p-6">
+          <section className="ml-auto flex h-full w-full max-w-2xl flex-col overflow-hidden bg-white shadow-2xl">
+            <header className="flex items-start justify-between border-b border-[#dce4e8] p-5">
+              <div>
+                <h2 className="text-xl font-semibold">规则库设置</h2>
+                <p className="mt-1 text-sm text-[#65757f]">
+                  key 必须与 CSV 表头完全一致，命中后参与 DeepSeek 复核。
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                className="px-2 text-2xl leading-none text-[#65757f]"
+                aria-label="关闭规则库"
+              >
+                ×
+              </button>
+            </header>
+
+            <div className="grid min-h-0 flex-1 md:grid-cols-[280px_1fr]">
+              <form
+                className="border-b border-[#dce4e8] bg-[#f8fafb] p-5 md:border-r md:border-b-0"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  void saveRule();
+                }}
+              >
+                <h3 className="font-semibold">
+                  {editingId ? "编辑规则" : "新增规则"}
+                </h3>
+                <label className="mt-4 block text-sm font-medium">
+                  key
+                  <input
+                    value={form.key}
+                    onChange={(event) =>
+                      setForm((current) => ({
+                        ...current,
+                        key: event.target.value,
+                      }))
+                    }
+                    placeholder="例如：医保编码"
+                    className="mt-1.5 h-10 w-full border border-[#cbd6db] bg-white px-3 outline-none focus:border-[#14766f]"
+                  />
+                </label>
+                <label className="mt-4 block text-sm font-medium">
+                  rule
+                  <textarea
+                    value={form.rule}
+                    onChange={(event) =>
+                      setForm((current) => ({
+                        ...current,
+                        rule: event.target.value,
+                      }))
+                    }
+                    placeholder="描述字段校验或修改规则"
+                    rows={5}
+                    className="mt-1.5 w-full resize-y rounded-md border border-[#cbd6db] bg-white px-3 py-2 outline-none focus:border-[#14766f]"
+                  />
+                </label>
+                <label className="mt-4 block text-sm font-medium">
+                  explain
+                  <textarea
+                    value={form.explain}
+                    onChange={(event) =>
+                      setForm((current) => ({
+                        ...current,
+                        explain: event.target.value,
+                      }))
+                    }
+                    placeholder="解释规则用途和修改依据"
+                    rows={4}
+                    className="mt-1.5 w-full resize-y rounded-md border border-[#cbd6db] bg-white px-3 py-2 outline-none focus:border-[#14766f]"
+                  />
+                </label>
+
+                {error && (
+                  <p className="mt-4 bg-[#fff3f2] p-3 text-sm text-[#8d2929]">
+                    {error}
+                  </p>
+                )}
+
+                <div className="mt-5 flex gap-2">
+                  <button
+                    type="submit"
+                    disabled={saving}
+                    className="h-10 flex-1 bg-[#14766f] px-4 font-semibold text-white disabled:bg-[#7fa6a2]"
+                  >
+                    {saving ? "保存中..." : editingId ? "保存修改" : "加入规则"}
+                  </button>
+                  {editingId && (
+                    <button
+                      type="button"
+                      onClick={resetForm}
+                      className="h-10 border border-[#cbd6db] px-3"
+                    >
+                      取消
+                    </button>
+                  )}
+                </div>
+              </form>
+
+              <div className="min-h-0 overflow-y-auto p-5">
+                <div className="flex items-center justify-between">
+                  <h3 className="font-semibold">已有规则 ({rules.length})</h3>
+                  <button
+                    type="button"
+                    onClick={() => void loadRules()}
+                    className="text-sm font-medium text-[#14766f]"
+                  >
+                    刷新
+                  </button>
+                </div>
+
+                {loading ? (
+                  <p className="mt-8 text-center text-sm text-[#65757f]">
+                    正在读取规则...
+                  </p>
+                ) : rules.length === 0 ? (
+                  <p className="mt-8 border border-dashed border-[#cbd6db] p-6 text-center text-sm text-[#65757f]">
+                    暂无规则
+                  </p>
+                ) : (
+                  <div className="mt-4 space-y-3">
+                    {rules.map((rule) => (
+                      <article
+                        key={rule.id}
+                        className="border border-[#dce4e8] p-4"
+                      >
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="min-w-0">
+                            <h4 className="font-semibold break-all">
+                              {rule.key}
+                            </h4>
+                            <p className="mt-2 text-sm whitespace-pre-wrap text-[#465861]">
+                              {rule.rule}
+                            </p>
+                            <p className="mt-2 bg-[#f4f7f8] p-2 text-xs leading-5 whitespace-pre-wrap text-[#65757f]">
+                              {rule.explain}
+                            </p>
+                          </div>
+                          <div className="flex shrink-0 gap-2 text-sm">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setEditingId(rule.id);
+                                setForm({
+                                  key: rule.key,
+                                  rule: rule.rule,
+                                  explain: rule.explain,
+                                });
+                                setError("");
+                              }}
+                              className="font-medium text-[#14766f]"
+                            >
+                              编辑
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => void deleteRule(rule)}
+                              className="font-medium text-[#b43b3b]"
+                            >
+                              删除
+                            </button>
+                          </div>
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          </section>
+        </div>
+      )}
+    </>
   );
 }
 
@@ -803,6 +1178,16 @@ function ColumnAnalysisCard({ column }: { column: ColumnProgress }) {
           {column.anomalyCount} 个异常
         </span>
       </div>
+
+      <p
+        className={`mt-3 text-xs ${
+          column.matchedRule ? "text-[#0d625c]" : "text-[#87949b]"
+        }`}
+      >
+        {column.matchedRule
+          ? `命中规则：${column.matchedRule.key}`
+          : "规则库：无匹配规则"}
+      </p>
 
       <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
         <div>
@@ -873,12 +1258,16 @@ function displayText(value?: string) {
 function DataTable({
   headers,
   rows,
-  changedCells,
+  changes,
 }: {
   headers: string[];
   rows: CsvRow[];
-  changedCells: Set<string>;
+  changes: ProcessChange[];
 }) {
+  const changeMap = new Map(
+    changes.map((change) => [`${change.rowIndex}:${change.column}`, change]),
+  );
+
   return (
     <div className="overflow-x-auto">
       <table className="w-full min-w-[760px] text-left text-sm">
@@ -900,7 +1289,7 @@ function DataTable({
                 <td key={header} className="px-4 py-3">
                   <CellValue
                     value={row[header]}
-                    changed={changedCells.has(`${index}:${header}`)}
+                    change={changeMap.get(`${index}:${header}`)}
                   />
                 </td>
               ))}
@@ -912,20 +1301,59 @@ function DataTable({
   );
 }
 
-function CellValue({ value, changed }: { value?: string; changed: boolean }) {
+function CellValue({
+  value,
+  change,
+}: {
+  value?: string;
+  change?: ProcessChange;
+}) {
+  if (!change) {
+    return value === undefined || value === "" ? (
+      <span className="text-[#a2adb2]">空</span>
+    ) : (
+      value
+    );
+  }
+
   return (
-    <span
-      className={
-        changed
-          ? "inline-flex min-h-7 min-w-7 items-center justify-center rounded-full border-2 border-[#dc2626] px-2 font-semibold text-[#b91c1c]"
-          : undefined
-      }
-    >
-      {value === undefined || value === "" ? (
-        <span className="text-[#a2adb2]">空</span>
-      ) : (
-        value
-      )}
+    <span className="inline-flex items-center gap-2 whitespace-nowrap">
+      <span className="text-xs text-[#87949b] line-through">
+        {change.originalValue || "空"}
+      </span>
+      <span aria-hidden="true" className="text-[#a2adb2]">
+        →
+      </span>
+      <span className="inline-flex min-h-7 min-w-7 items-center justify-center rounded-full border-2 border-[#dc2626] px-2 font-semibold text-[#b91c1c]">
+        {value === "" ? "空" : (value ?? "空")}
+      </span>
+      <span className="group relative">
+        <button
+          type="button"
+          aria-label="查看修改原因"
+          className="grid h-5 w-5 place-items-center rounded-full border border-[#9aa8af] text-xs font-bold text-[#65757f]"
+        >
+          ?
+        </button>
+        <span className="pointer-events-none absolute right-0 bottom-7 z-20 hidden w-72 border border-[#d9e2e6] bg-white p-3 text-left text-xs leading-5 whitespace-normal text-[#465861] shadow-xl group-focus-within:block group-hover:block">
+          <strong className="block text-[#17232b]">修改原因</strong>
+          {change.reason}
+          {change.rule && (
+            <>
+              <strong className="mt-2 block text-[#17232b]">
+                规则 {change.ruleKey ? `(${change.ruleKey})` : ""}
+              </strong>
+              {change.rule}
+            </>
+          )}
+          {change.ruleExplain && (
+            <>
+              <strong className="mt-2 block text-[#17232b]">规则说明</strong>
+              {change.ruleExplain}
+            </>
+          )}
+        </span>
+      </span>
     </span>
   );
 }
