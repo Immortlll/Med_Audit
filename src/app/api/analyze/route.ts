@@ -2,9 +2,10 @@ import { after, NextResponse } from "next/server";
 
 import {
   analyzeColumn,
+  reviewColumnWithCompiledRule,
+  reviewColumnWithDeepSeek,
   type AnalysisRule,
   type AnalysisResult,
-  reviewWithDeepSeek,
 } from "~/lib/analysis";
 import { parseCsv } from "~/lib/csv";
 import {
@@ -49,6 +50,8 @@ async function runAnalysisTask(
       aiUsed: false,
     };
     const matchedRules: AnalysisRule[] = [];
+    let compiledRuleColumnCount = 0;
+    let aiReviewedColumnCount = 0;
 
     for (const [index, column] of parsed.headers.entries()) {
       const step = index + 2;
@@ -81,6 +84,44 @@ async function runAnalysisTask(
           rule: matchedRule.rule,
           ruleExplain: matchedRule.explain,
         }));
+
+        const compiledReview = reviewColumnWithCompiledRule(
+          parsed,
+          columnResult.anomalies,
+          matchedRule,
+        );
+
+        if (compiledReview) {
+          columnResult.anomalies = compiledReview.anomalies;
+          compiledRuleColumnCount += 1;
+          await addTaskLog(taskId, {
+            step,
+            logType: "log",
+            message: `${column} 规则已转化为本地条件：${compiledReview.compiledRule}`,
+          });
+        } else {
+          try {
+            const reviewed = await reviewColumnWithDeepSeek(
+              parsed,
+              columnResult.profile,
+              columnResult.anomalies,
+              matchedRule,
+            );
+            columnResult.anomalies = reviewed.anomalies;
+            if (reviewed.aiUsed) {
+              analysis.aiUsed = true;
+              aiReviewedColumnCount += 1;
+            }
+          } catch (error) {
+            const message =
+              error instanceof Error ? error.message : "DeepSeek 请求失败";
+            await addTaskLog(taskId, {
+              step,
+              logType: "log",
+              message: `${column} 规则模型检查失败，保留统计分析结果：${message}`,
+            });
+          }
+        }
       }
       analysis.profiles.push(columnResult.profile);
       analysis.anomalies.push(...columnResult.anomalies);
@@ -88,7 +129,7 @@ async function runAnalysisTask(
       await addTaskLog(taskId, {
         step,
         logType: "step_done",
-        message: `${column} 分析完成：${columnResult.profile.type === "number" ? "数值型" : "文本型"}，${columnResult.profile.missing} 个缺失值，${columnResult.anomalies.length} 个异常值，${matchedRule ? "已命中规则" : "无匹配规则"}`,
+        message: `${column} 分析完成：${columnResult.profile.type === "number" ? "数值型" : "文本型"}，${columnResult.profile.missing} 个缺失值，${columnResult.anomalies.length} 个异常值，${matchedRule ? "已按字段规则检查" : "无匹配规则"}`,
         payload: {
           ...startPayload,
           progress: Math.round(((index + 1) / parsed.headers.length) * 100),
@@ -104,42 +145,39 @@ async function runAnalysisTask(
     const aiStep = parsed.headers.length + 2;
     await addTaskLog(taskId, {
       step: aiStep,
-      logType: "step_start",
+      logType: "step_done",
       message:
-        matchedRules.length > 0
-          ? `逐列统计完成，${matchedRules.length} 个字段命中规则，正在请求 DeepSeek 复核`
-          : "逐列统计完成，没有字段命中规则，跳过 DeepSeek 规则复核",
+        aiReviewedColumnCount > 0
+          ? `逐列分析完成，${compiledRuleColumnCount} 个字段已本地规则筛选，${aiReviewedColumnCount} 个字段已由 DeepSeek 按规则检查`
+          : compiledRuleColumnCount > 0
+            ? `逐列分析完成，${compiledRuleColumnCount} 个字段已本地规则筛选`
+            : matchedRules.length > 0
+              ? "逐列分析完成，命中规则字段未完成 DeepSeek 检查，保留统计分析结果"
+              : "逐列分析完成，没有字段命中规则，保留统计分析结果",
       payload: {
+        aiUsed: analysis.aiUsed,
+        compiledRuleColumnCount,
         profileCount: analysis.profiles.length,
         anomalyCount: analysis.anomalies.length,
         matchedRules,
       },
     });
 
-    try {
-      const reviewed = await reviewWithDeepSeek(parsed, analysis, matchedRules);
-      Object.assign(analysis, reviewed);
-      await addTaskLog(taskId, {
-        step: aiStep,
-        logType: "step_done",
-        message: analysis.aiUsed
-          ? "DeepSeek 复核完成"
-          : matchedRules.length === 0
-            ? "没有匹配规则，保留逐列统计分析结果"
-            : "未配置 DeepSeek，保留逐列统计分析结果",
-        payload: {
-          aiUsed: analysis.aiUsed,
-          anomalyCount: analysis.anomalies.length,
-          matchedRules,
-        },
-      });
-    } catch (error) {
-      const message =
-        error instanceof Error ? error.message : "DeepSeek 请求失败";
+    if (matchedRules.length === 0) {
       await addTaskLog(taskId, {
         step: aiStep,
         logType: "log",
-        message: `DeepSeek 暂不可用，保留逐列统计结果：${message}`,
+        message: "没有字段命中规则，跳过 DeepSeek 规则检查",
+      });
+    } else if (
+      compiledRuleColumnCount + aiReviewedColumnCount <
+      matchedRules.length
+    ) {
+      await addTaskLog(taskId, {
+        step: aiStep,
+        logType: "log",
+        message:
+          "部分规则无法转化为本地条件，且 DeepSeek 未配置或检查失败，相关字段保留统计分析结果",
       });
     }
 

@@ -41,6 +41,14 @@ export type AnalysisResult = {
   aiUsed: boolean;
 };
 
+type NumericComparator = ">" | ">=" | "<" | "<=";
+
+type CompiledNumericRule = {
+  description: string;
+  test: (value: number) => boolean;
+  suggest: (value: number) => string;
+};
+
 function percentile(values: number[], ratio: number) {
   const position = (values.length - 1) * ratio;
   const lower = Math.floor(position);
@@ -59,6 +67,222 @@ function mode(values: string[]) {
     if (value.trim()) counts.set(value, (counts.get(value) ?? 0) + 1);
   }
   return [...counts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? "";
+}
+
+function normalizeRuleText(rule: string) {
+  return rule
+    .replaceAll("，", ",")
+    .replaceAll("。", ".")
+    .replaceAll("－", "-")
+    .replaceAll("—", "-")
+    .replaceAll("–", "-")
+    .replaceAll("～", "~")
+    .replaceAll("≤", "<=")
+    .replaceAll("≥", ">=")
+    .replaceAll("＝", "=")
+    .replaceAll(",", "");
+}
+
+function compareNumeric(
+  value: number,
+  comparator: NumericComparator,
+  threshold: number,
+) {
+  if (comparator === ">") return value > threshold;
+  if (comparator === ">=") return value >= threshold;
+  if (comparator === "<") return value < threshold;
+  return value <= threshold;
+}
+
+function invertComparator(comparator: NumericComparator): NumericComparator {
+  if (comparator === ">") return "<=";
+  if (comparator === ">=") return "<";
+  if (comparator === "<") return ">=";
+  return ">";
+}
+
+function formatComparator(comparator: NumericComparator) {
+  return `value ${comparator}`;
+}
+
+function clampToComparator(
+  value: number,
+  comparator: NumericComparator,
+  threshold: number,
+) {
+  if (compareNumeric(value, comparator, threshold)) return formatNumber(value);
+  if (comparator === ">" || comparator === "<") {
+    const offset = Number.isInteger(threshold) ? 1 : 0.01;
+    return formatNumber(
+      comparator === ">" ? threshold + offset : threshold - offset,
+    );
+  }
+  return formatNumber(threshold);
+}
+
+function comparatorPattern() {
+  return "(大于等于|不小于|不少于|>=|小于等于|不大于|不超过|<=|大于|超过|高于|>|小于|低于|少于|<)";
+}
+
+function parseComparator(input: string): NumericComparator | null {
+  if ([">=", "大于等于", "不小于", "不少于"].includes(input)) return ">=";
+  if (["<=", "小于等于", "不大于", "不超过"].includes(input)) return "<=";
+  if ([">", "大于", "超过", "高于"].includes(input)) return ">";
+  if (["<", "小于", "低于", "少于"].includes(input)) return "<";
+  return null;
+}
+
+export function compileNumericRule(rule: string): CompiledNumericRule | null {
+  const normalized = normalizeRuleText(rule);
+  const number = "(-?\\d+(?:\\.\\d+)?)";
+  const normalRange = new RegExp(
+    `(?:正常|合格|合理|有效|范围|取值)[^\\d-]{0,20}${number}\\s*(?:-|~|至|到)\\s*${number}`,
+    "i",
+  ).exec(normalized);
+  const looseRange =
+    normalRange ??
+    (!/(异常|不合规|非法|无效|错误)/.test(normalized)
+      ? new RegExp(`${number}\\s*(?:-|~|至|到)\\s*${number}`, "i").exec(
+          normalized,
+        )
+      : null);
+
+  if (looseRange) {
+    const first = Number(looseRange[1]);
+    const second = Number(looseRange[2]);
+    if (Number.isFinite(first) && Number.isFinite(second) && first !== second) {
+      const minimum = Math.min(first, second);
+      const maximum = Math.max(first, second);
+      return {
+        description: `${formatComparator(">=")} ${formatNumber(minimum)} && ${formatComparator("<=")} ${formatNumber(maximum)}`,
+        test: (value) => value >= minimum && value <= maximum,
+        suggest: (value) =>
+          formatNumber(Math.max(minimum, Math.min(maximum, value))),
+      };
+    }
+  }
+
+  const comparisons = [
+    ...normalized.matchAll(
+      new RegExp(`${comparatorPattern()}\\s*${number}`, "gi"),
+    ),
+  ]
+    .map((match) => ({
+      comparator: parseComparator(match[1]!),
+      threshold: Number(match[2]),
+      index: match.index,
+    }))
+    .filter(
+      (
+        match,
+      ): match is {
+        comparator: NumericComparator;
+        threshold: number;
+        index: number;
+      } => Boolean(match.comparator) && Number.isFinite(match.threshold),
+    );
+
+  if (comparisons.length >= 2) {
+    const prefix = normalized.slice(0, comparisons[0]!.index);
+    const isAbnormal =
+      /(异常|不合规|非法|无效|错误)/.test(prefix) ||
+      (/(异常|不合规|非法|无效|错误)/.test(normalized) &&
+        !/(正常|合格|合理|有效)/.test(prefix));
+    const conditions = comparisons.slice(0, 2).map((condition) => ({
+      ...condition,
+      comparator: isAbnormal
+        ? invertComparator(condition.comparator)
+        : condition.comparator,
+    }));
+    return {
+      description: conditions
+        .map(
+          (condition) =>
+            `${formatComparator(condition.comparator)} ${formatNumber(condition.threshold)}`,
+        )
+        .join(" && "),
+      test: (value) =>
+        conditions.every((condition) =>
+          compareNumeric(value, condition.comparator, condition.threshold),
+        ),
+      suggest: (value) => {
+        const failed = conditions.find(
+          (condition) =>
+            !compareNumeric(value, condition.comparator, condition.threshold),
+        );
+        return failed
+          ? clampToComparator(value, failed.comparator, failed.threshold)
+          : formatNumber(value);
+      },
+    };
+  }
+
+  const comparison = new RegExp(
+    `${comparatorPattern()}\\s*${number}`,
+    "i",
+  ).exec(normalized);
+  const comparator = comparison ? parseComparator(comparison[1]!) : null;
+  const threshold = comparison ? Number(comparison[2]) : Number.NaN;
+  if (!comparison || !comparator || !Number.isFinite(threshold)) return null;
+
+  const prefix = normalized.slice(0, comparison.index);
+  const isAbnormal =
+    /(异常|不合规|非法|无效|错误)/.test(prefix) ||
+    (/(异常|不合规|非法|无效|错误)/.test(normalized) &&
+      !/(正常|合格|合理|有效)/.test(prefix));
+  const normalComparator = isAbnormal
+    ? invertComparator(comparator)
+    : comparator;
+
+  return {
+    description: `${formatComparator(normalComparator)} ${formatNumber(threshold)}`,
+    test: (value) => compareNumeric(value, normalComparator, threshold),
+    suggest: (value) => clampToComparator(value, normalComparator, threshold),
+  };
+}
+
+export function reviewColumnWithCompiledRule(
+  data: ParsedCsv,
+  anomalies: Anomaly[],
+  rule: AnalysisRule,
+): { anomalies: Anomaly[]; compiledRule?: string } | null {
+  const compiled = compileNumericRule(rule.rule);
+  if (!compiled) return null;
+
+  const reviewedAnomalies: Anomaly[] = [];
+  const statisticalAnomalies = new Map(
+    anomalies.map((anomaly) => [anomaly.id, anomaly]),
+  );
+
+  data.rows.forEach((row, rowIndex) => {
+    const raw = row[rule.key] ?? "";
+    if (!raw.trim()) {
+      const anomaly = statisticalAnomalies.get(`${rowIndex}:${rule.key}`);
+      if (anomaly) reviewedAnomalies.push(anomaly);
+      return;
+    }
+
+    const value = Number(raw);
+    if (!Number.isFinite(value) || !compiled.test(value)) {
+      reviewedAnomalies.push({
+        id: `${rowIndex}:${rule.key}`,
+        rowIndex,
+        column: rule.key,
+        value: raw,
+        suggestedValue: Number.isFinite(value) ? compiled.suggest(value) : "",
+        reason: `违反字段规则：${compiled.description}`,
+        severity: "high",
+        ruleKey: rule.key,
+        rule: rule.rule,
+        ruleExplain: rule.explain,
+      });
+    }
+  });
+
+  return {
+    anomalies: mergeAnomaliesById(reviewedAnomalies),
+    compiledRule: compiled.description,
+  };
 }
 
 export function analyzeColumn(
@@ -196,110 +420,148 @@ export function runStatisticalAnalysis(data: ParsedCsv): AnalysisResult {
 type AiReview = {
   summary?: string;
   anomalies?: Array<{
-    id: string;
-    decision?: "pass" | "anomaly";
+    id?: string;
+    rowIndex?: number;
+    value?: string;
     reason?: string;
     suggestedValue?: string;
     severity?: "high" | "medium" | "low";
   }>;
 };
 
+const DEEPSEEK_COLUMN_CHUNK_SIZE = 200;
+
 function extractJson(content: string) {
   const fenced = /```(?:json)?\s*([\s\S]*?)```/i.exec(content)?.[1];
   return JSON.parse(fenced ?? content) as AiReview;
 }
 
-export async function reviewWithDeepSeek(
-  data: ParsedCsv,
-  result: AnalysisResult,
-  rules: AnalysisRule[],
-) {
-  if (!env.DEEPSEEK_API_KEY || rules.length === 0) return result;
+function normalizeSeverity(value: unknown): Anomaly["severity"] {
+  return value === "high" || value === "medium" || value === "low"
+    ? value
+    : "high";
+}
 
-  const ruleKeys = new Set(rules.map((rule) => rule.key));
-  const ruleAnomalies = result.anomalies.filter((anomaly) =>
-    ruleKeys.has(anomaly.column),
+function mergeAnomaliesById(anomalies: Anomaly[]) {
+  return [
+    ...new Map(anomalies.map((anomaly) => [anomaly.id, anomaly])).values(),
+  ].sort((a, b) =>
+    a.rowIndex === b.rowIndex
+      ? a.column.localeCompare(b.column)
+      : a.rowIndex - b.rowIndex,
   );
+}
 
-  const response = await fetch("https://api.deepseek.com/chat/completions", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${env.DEEPSEEK_API_KEY}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      model: env.DEEPSEEK_MODEL,
-      messages: [
-        {
-          role: "system",
-          content:
-            "你是数据质量分析专家。只返回 JSON，不要 Markdown。字段规则的优先级高于 IQR 等统计异常。必须对每个输入异常返回一条相同 ID 的裁决。若原值符合规则，decision 必须返回 pass；只有违反规则时才返回 anomaly。不得新增不存在的行、列或异常 ID。",
-        },
-        {
-          role: "user",
-          content: JSON.stringify({
-            task: "依据规则裁决统计异常。符合规则的值审核通过并移除，违反规则的值保留为异常并给出修改建议",
-            rules,
-            columns: result.profiles.filter((profile) =>
-              ruleKeys.has(profile.name),
-            ),
-            anomalies: ruleAnomalies.slice(0, 200),
-            sampleRows: data.rows.slice(0, 20),
-            responseSchema: {
-              summary: "string",
-              anomalies: [
-                {
-                  id: "string",
-                  decision: "pass|anomaly",
-                  reason: "string",
-                  suggestedValue: "string",
-                  severity: "high|medium|low",
-                },
-              ],
-            },
-          }),
-        },
-      ],
-      thinking: { type: "enabled" },
-      reasoning_effort: "high",
-      stream: false,
-      response_format: { type: "json_object" },
-    }),
-    signal: AbortSignal.timeout(60_000),
-  });
+export async function reviewColumnWithDeepSeek(
+  data: ParsedCsv,
+  profile: ColumnProfile,
+  anomalies: Anomaly[],
+  rule: AnalysisRule,
+): Promise<{ anomalies: Anomaly[]; aiUsed: boolean }> {
+  if (!env.DEEPSEEK_API_KEY) return { anomalies, aiUsed: false };
 
-  if (!response.ok) {
-    throw new Error(`DeepSeek 请求失败：${response.status}`);
+  const reviewedAnomalies: Anomaly[] = [];
+  const values = data.rows.map((row, rowIndex) => ({
+    rowIndex,
+    value: row[rule.key] ?? "",
+  }));
+
+  for (
+    let start = 0;
+    start < values.length;
+    start += DEEPSEEK_COLUMN_CHUNK_SIZE
+  ) {
+    const chunk = values.slice(start, start + DEEPSEEK_COLUMN_CHUNK_SIZE);
+    const chunkIndexes = new Set(chunk.map((row) => row.rowIndex));
+    const chunkAnomalies = anomalies.filter((anomaly) =>
+      chunkIndexes.has(anomaly.rowIndex),
+    );
+
+    const response = await fetch("https://api.deepseek.com/chat/completions", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${env.DEEPSEEK_API_KEY}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        model: env.DEEPSEEK_MODEL,
+        messages: [
+          {
+            role: "system",
+            content:
+              "你是数据质量分析专家。只返回 JSON，不要 Markdown。必须严格依据字段 rule 和 explain 判断每个输入值是否合规。允许把自然语言规则转换成数学条件、枚举条件或文本校验条件后判断，但不要在回复中输出推理过程。只能返回输入 rows 中不合规的行，不得新增不存在的 rowIndex 或字段。",
+          },
+          {
+            role: "user",
+            content: JSON.stringify({
+              task: "逐行检查单个字段，返回所有违反规则的值。若值合规，不要返回该行。",
+              field: rule.key,
+              rule: rule.rule,
+              explain: rule.explain,
+              profile,
+              rows: chunk,
+              statisticalAnomalies: chunkAnomalies,
+              responseSchema: {
+                summary: "string",
+                anomalies: [
+                  {
+                    rowIndex: "number",
+                    value: "string",
+                    reason: "string",
+                    suggestedValue: "string",
+                    severity: "high|medium|low",
+                  },
+                ],
+              },
+            }),
+          },
+        ],
+        thinking: { type: "enabled" },
+        reasoning_effort: "high",
+        stream: false,
+        response_format: { type: "json_object" },
+      }),
+      signal: AbortSignal.timeout(60_000),
+    });
+
+    if (!response.ok) {
+      throw new Error(`DeepSeek 请求失败：${response.status}`);
+    }
+
+    const payload = (await response.json()) as {
+      choices?: Array<{ message?: { content?: string } }>;
+    };
+    const content = payload.choices?.[0]?.message?.content;
+    if (!content) continue;
+
+    const review = extractJson(content);
+    const allowedRows = new Map(chunk.map((row) => [row.rowIndex, row.value]));
+    for (const anomaly of review.anomalies ?? []) {
+      const rowIndex =
+        typeof anomaly.rowIndex === "number"
+          ? anomaly.rowIndex
+          : Number(anomaly.id?.split(":")[0]);
+      if (!Number.isInteger(rowIndex) || !allowedRows.has(rowIndex)) continue;
+
+      const value = allowedRows.get(rowIndex) ?? "";
+      reviewedAnomalies.push({
+        id: `${rowIndex}:${rule.key}`,
+        rowIndex,
+        column: rule.key,
+        value,
+        suggestedValue: anomaly.suggestedValue ?? "",
+        reason: anomaly.reason ?? "违反字段规则",
+        severity: normalizeSeverity(anomaly.severity),
+        ruleKey: rule.key,
+        rule: rule.rule,
+        ruleExplain: rule.explain,
+      });
+    }
   }
 
-  const payload = (await response.json()) as {
-    choices?: Array<{ message?: { content?: string } }>;
-  };
-  const content = payload.choices?.[0]?.message?.content;
-  if (!content) return result;
-
-  const review = extractJson(content);
-  const changes = new Map(
-    review.anomalies?.map((anomaly) => [anomaly.id, anomaly]) ?? [],
-  );
-
   return {
-    ...result,
+    anomalies: mergeAnomaliesById(reviewedAnomalies),
     aiUsed: true,
-    summary: review.summary ?? result.summary,
-    anomalies: result.anomalies.flatMap((anomaly) => {
-      if (!ruleKeys.has(anomaly.column)) return [anomaly];
-      const change = changes.get(anomaly.id);
-      if (change?.decision === "pass") return [];
-      return [
-        {
-          ...anomaly,
-          reason: change?.reason ?? anomaly.reason,
-          suggestedValue: change?.suggestedValue ?? anomaly.suggestedValue,
-          severity: change?.severity ?? anomaly.severity,
-        },
-      ];
-    }),
   };
 }
 
