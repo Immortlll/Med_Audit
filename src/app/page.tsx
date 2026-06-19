@@ -1058,7 +1058,7 @@ function RuleManager() {
                   />
                 </label>
                 <label className="mt-4 block text-sm font-medium">
-                  rule
+                  rule(填写合规条件)
                   <textarea
                     value={form.rule}
                     onChange={(event) =>

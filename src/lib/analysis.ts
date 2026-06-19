@@ -41,7 +41,7 @@ export type AnalysisResult = {
   aiUsed: boolean;
 };
 
-type NumericComparator = ">" | ">=" | "<" | "<=";
+type NumericComparator = ">" | ">=" | "<" | "<=" | "=" | "!=";
 
 type CompiledNumericRule = {
   description: string;
@@ -80,7 +80,7 @@ function normalizeRuleText(rule: string) {
     .replaceAll("≤", "<=")
     .replaceAll("≥", ">=")
     .replaceAll("＝", "=")
-    .replaceAll(",", "");
+    .replaceAll("！=", "!=");
 }
 
 function compareNumeric(
@@ -91,14 +91,18 @@ function compareNumeric(
   if (comparator === ">") return value > threshold;
   if (comparator === ">=") return value >= threshold;
   if (comparator === "<") return value < threshold;
-  return value <= threshold;
+  if (comparator === "<=") return value <= threshold;
+  if (comparator === "=") return value === threshold;
+  return value !== threshold;
 }
 
 function invertComparator(comparator: NumericComparator): NumericComparator {
   if (comparator === ">") return "<=";
   if (comparator === ">=") return "<";
   if (comparator === "<") return ">=";
-  return ">";
+  if (comparator === "<=") return ">";
+  if (comparator === "=") return "!=";
+  return "=";
 }
 
 function formatComparator(comparator: NumericComparator) {
@@ -111,6 +115,11 @@ function clampToComparator(
   threshold: number,
 ) {
   if (compareNumeric(value, comparator, threshold)) return formatNumber(value);
+  if (comparator === "!=") {
+    const offset = Number.isInteger(threshold) ? 1 : 0.01;
+    return formatNumber(threshold + offset);
+  }
+  if (comparator === "=") return formatNumber(threshold);
   if (comparator === ">" || comparator === "<") {
     const offset = Number.isInteger(threshold) ? 1 : 0.01;
     return formatNumber(
@@ -121,15 +130,76 @@ function clampToComparator(
 }
 
 function comparatorPattern() {
-  return "(大于等于|不小于|不少于|>=|小于等于|不大于|不超过|<=|大于|超过|高于|>|小于|低于|少于|<)";
+  return "(大于等于|不小于|不少于|>=|小于等于|不大于|不超过|<=|不等于|不能等于|不得等于|!=|<>|等于|==|=|大于|超过|高于|>|小于|低于|少于|<)";
 }
 
 function parseComparator(input: string): NumericComparator | null {
   if ([">=", "大于等于", "不小于", "不少于"].includes(input)) return ">=";
   if (["<=", "小于等于", "不大于", "不超过"].includes(input)) return "<=";
+  if (["!=", "<>", "不等于", "不能等于", "不得等于"].includes(input))
+    return "!=";
+  if (["=", "==", "等于"].includes(input)) return "=";
   if ([">", "大于", "超过", "高于"].includes(input)) return ">";
   if (["<", "小于", "低于", "少于"].includes(input)) return "<";
   return null;
+}
+
+function isNegativeComparatorPhrase(input: string) {
+  return [
+    "不等于",
+    "不能等于",
+    "不得等于",
+    "!=",
+    "<>",
+    "不小于",
+    "不少于",
+    "不大于",
+    "不超过",
+  ].includes(input);
+}
+
+function conditionPrefix(normalized: string, index: number) {
+  const localStart = Math.max(
+    normalized.lastIndexOf(",", index),
+    normalized.lastIndexOf(".", index),
+    normalized.lastIndexOf(";", index),
+    normalized.lastIndexOf("；", index),
+    normalized.lastIndexOf("&&", index),
+    normalized.lastIndexOf("||", index),
+  );
+  return normalized.slice(localStart + 1, index);
+}
+
+function hasProhibitedPrefix(prefix: string) {
+  return /(不能|不得|不允许|禁止|不可|异常|不合规|非法|无效|错误)/.test(
+    prefix,
+  );
+}
+
+function shouldInvertCondition(
+  normalized: string,
+  index: number,
+  phrase: string,
+  assumeProhibitedList = false,
+) {
+  if (isNegativeComparatorPhrase(phrase)) return false;
+
+  const prefix = conditionPrefix(normalized, index);
+  if (/(不能|不得|不允许|禁止|不可|异常|不合规|非法|无效|错误)/.test(prefix)) {
+    return true;
+  }
+  if (assumeProhibitedList && !/(正常|合格|合理|有效)/.test(prefix)) {
+    return true;
+  }
+
+  const firstComparison = new RegExp(comparatorPattern(), "i").exec(normalized);
+  const globalPrefix = firstComparison
+    ? normalized.slice(0, firstComparison.index)
+    : "";
+  return (
+    hasProhibitedPrefix(globalPrefix) &&
+    !/(正常|合格|合理|有效)/.test(globalPrefix)
+  );
 }
 
 export function compileNumericRule(rule: string): CompiledNumericRule | null {
@@ -169,6 +239,7 @@ export function compileNumericRule(rule: string): CompiledNumericRule | null {
   ]
     .map((match) => ({
       comparator: parseComparator(match[1]!),
+      phrase: match[1]!,
       threshold: Number(match[2]),
       index: match.index,
     }))
@@ -177,20 +248,27 @@ export function compileNumericRule(rule: string): CompiledNumericRule | null {
         match,
       ): match is {
         comparator: NumericComparator;
+        phrase: string;
         threshold: number;
         index: number;
       } => Boolean(match.comparator) && Number.isFinite(match.threshold),
     );
 
   if (comparisons.length >= 2) {
-    const prefix = normalized.slice(0, comparisons[0]!.index);
-    const isAbnormal =
-      /(异常|不合规|非法|无效|错误)/.test(prefix) ||
-      (/(异常|不合规|非法|无效|错误)/.test(normalized) &&
-        !/(正常|合格|合理|有效)/.test(prefix));
-    const conditions = comparisons.slice(0, 2).map((condition) => ({
+    const firstPrefix = normalized.slice(0, comparisons[0]!.index);
+    const assumeProhibitedList =
+      !/(正常|合格|合理|有效)/.test(firstPrefix) &&
+      comparisons.some((condition) =>
+        hasProhibitedPrefix(conditionPrefix(normalized, condition.index)),
+      );
+    const conditions = comparisons.map((condition) => ({
       ...condition,
-      comparator: isAbnormal
+      comparator: shouldInvertCondition(
+        normalized,
+        condition.index,
+        condition.phrase,
+        assumeProhibitedList,
+      )
         ? invertComparator(condition.comparator)
         : condition.comparator,
     }));
@@ -225,12 +303,11 @@ export function compileNumericRule(rule: string): CompiledNumericRule | null {
   const threshold = comparison ? Number(comparison[2]) : Number.NaN;
   if (!comparison || !comparator || !Number.isFinite(threshold)) return null;
 
-  const prefix = normalized.slice(0, comparison.index);
-  const isAbnormal =
-    /(异常|不合规|非法|无效|错误)/.test(prefix) ||
-    (/(异常|不合规|非法|无效|错误)/.test(normalized) &&
-      !/(正常|合格|合理|有效)/.test(prefix));
-  const normalComparator = isAbnormal
+  const normalComparator = shouldInvertCondition(
+    normalized,
+    comparison.index,
+    comparison[1]!,
+  )
     ? invertComparator(comparator)
     : comparator;
 
@@ -489,7 +566,7 @@ export async function reviewColumnWithDeepSeek(
           {
             role: "system",
             content:
-              "你是数据质量分析专家。只返回 JSON，不要 Markdown。必须严格依据字段 rule 和 explain 判断每个输入值是否合规。允许把自然语言规则转换成数学条件、枚举条件或文本校验条件后判断，但不要在回复中输出推理过程。只能返回输入 rows 中不合规的行，不得新增不存在的 rowIndex 或字段。",
+              "你是数据质量分析专家。只返回 JSON，不要 Markdown。必须严格依据字段 rule 和 explain 判断每个输入值是否合规。允许把自然语言规则转换成数学条件、枚举条件或文本校验条件后判断，但不要在回复中输出推理过程。多条件规则必须逐项判断：若规则描述的是合规条件，所有合规条件都应满足；若规则描述的是禁止/不能/不允许/异常条件，命中任一禁止条件即不合规。例如“不能小于0、不能大于100、不能等于10”等价于不合规条件 value < 0 || value > 100 || value == 10，合规条件 value >= 0 && value <= 100 && value != 10。只能返回输入 rows 中不合规的行，不得新增不存在的 rowIndex 或字段。",
           },
           {
             role: "user",
