@@ -711,7 +711,7 @@ function isAgentCandidate(anomaly: Anomaly) {
   return (
     anomaly.suggestedAction === "block" ||
     anomaly.suggestedAction === "review" ||
-    anomaly.requiresReview ||
+    Boolean(anomaly.requiresReview) ||
     anomaly.severity === "error" ||
     anomaly.severity === "warning" ||
     anomaly.severity === "high" ||

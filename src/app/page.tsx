@@ -214,7 +214,7 @@ function canUserConfirmReplacement(anomaly: Anomaly) {
 }
 
 function suggestedInputValue(anomaly: Anomaly) {
-  return anomaly.suggestedValue || anomaly.normalizedValue || "";
+  return anomaly.suggestedValue ?? anomaly.normalizedValue ?? "";
 }
 
 function currentManualValue(
@@ -976,7 +976,7 @@ export default function Home() {
                                   {(anomaly.originalValue ?? anomaly.value) || "空值"}
                                 </td>
                                 <td className="max-w-[180px] py-3 pr-5 text-[#65757f]">
-                                  {anomaly.normalizedValue || "-"}
+                                  {anomaly.normalizedValue ?? "-"}
                                 </td>
                                 <td className="max-w-xs py-3 pr-5 text-[#65757f]">
                                   <span
@@ -1763,9 +1763,9 @@ function ChangeHelp({ change }: { change: ProcessChange }) {
                 {change.ruleExplain}
               </>
             )}
-            {(change.suggestedAction ||
-              change.normalizedValue ||
-              change.evidence ||
+            {(change.suggestedAction !== undefined ||
+              change.normalizedValue !== undefined ||
+              change.evidence !== undefined ||
               change.requiresReview !== undefined) && (
               <>
                 <strong className="mt-2 block text-[#17232b]">质控留痕</strong>

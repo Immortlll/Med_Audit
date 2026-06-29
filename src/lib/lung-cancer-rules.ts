@@ -456,7 +456,7 @@ function checkPatientId(
         reason: "PATIENT_ID appears to contain PII such as phone, email, or national ID; replace with anonymous ID before use.",
       }),
     );
-  } else if (/^-/.test(raw.trim())) {
+  } else if (raw.trim().startsWith("-")) {
     findings.push(
       makeFinding({
         rowIndex,
