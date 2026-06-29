@@ -7,6 +7,7 @@ import { addTaskLog } from "~/server/analysis-task";
 export const runtime = "nodejs";
 
 const PREVIEW_ROW_LIMIT = 500;
+const optionalText = z.string().nullish();
 
 const requestSchema = z.object({
   taskId: z.string().uuid(),
@@ -15,14 +16,61 @@ const requestSchema = z.object({
     z.object({
       rowIndex: z.number().int().nonnegative(),
       column: z.string().min(1),
-      value: z.string(),
+      value: optionalText,
+      suggestedValue: optionalText,
+      manualValue: optionalText,
       reason: z.string().min(1),
-      ruleKey: z.string().optional(),
-      rule: z.string().optional(),
-      ruleExplain: z.string().optional(),
+      ruleKey: optionalText,
+      rule: optionalText,
+      ruleExplain: optionalText,
+      ruleType: optionalText,
+      suggestedAction: optionalText,
+      evidence: optionalText,
+      severity: optionalText,
+      requiresReview: z.boolean().optional(),
+      originalValue: optionalText,
+      normalizedValue: optionalText,
+      ruleSource: optionalText,
+      agentReviewReason: optionalText,
     }),
   ),
 });
+
+const FIELD_ALIASES: Record<string, string> = {
+  LUNG_CANCER: "LUNG_CANCER_RESULT",
+  LUNG_CANCER_RESULT: "LUNG_CANCER_RESULT",
+  RESULT: "LUNG_CANCER_RESULT",
+  CHRONIC_DISEASE: "COPD_OR_CHRONIC_DISEASE",
+  COPD_OR_CHRONIC_DISEASE: "COPD_OR_CHRONIC_DISEASE",
+  ALCOHOL_CONSUMING: "ALCOHOL_CONSUMPTION",
+  ALCOHOL_CONSUMPTION: "ALCOHOL_CONSUMPTION",
+  SHORTNESS_OF_BREATH: "SHORTNESS_OF_BREATH",
+  SWALLOWING_DIFFICULTY: "SWALLOWING_DIFFICULTY",
+  CHEST_PAIN: "CHEST_PAIN",
+};
+
+function normalizeHeader(header: string) {
+  return header
+    .trim()
+    .replace(/([a-z])([A-Z])/g, "$1_$2")
+    .replace(/[^A-Za-z0-9]+/g, "_")
+    .replace(/^_+|_+$/g, "")
+    .toUpperCase();
+}
+
+function canonicalHeader(header: string) {
+  const normalized = normalizeHeader(header);
+  return FIELD_ALIASES[normalized] ?? normalized;
+}
+
+function resolveCsvColumn(headers: string[], requestedColumn: string) {
+  if (headers.includes(requestedColumn)) return requestedColumn;
+  const requestedCanonical = canonicalHeader(requestedColumn);
+  return (
+    headers.find((header) => canonicalHeader(header) === requestedCanonical) ??
+    null
+  );
+}
 
 export async function POST(request: Request) {
   try {
@@ -37,23 +85,64 @@ export async function POST(request: Request) {
       ruleKey?: string;
       rule?: string;
       ruleExplain?: string;
+      ruleType?: string;
+      suggestedAction?: string;
+      evidence?: string;
+      severity?: string;
+      requiresReview?: boolean;
+      originalValueForRule?: string;
+      normalizedValue?: string;
+      ruleSource?: string;
+      suggestedValue?: string;
+      manualValue?: string;
+      finalValue?: string;
+      confirmedForReplacement: boolean;
+      agentReviewReason?: string;
     }> = [];
 
     for (const replacement of input.replacements) {
       const row = parsed.rows[replacement.rowIndex];
-      if (!row || !parsed.headers.includes(replacement.column)) continue;
-      const originalValue = row[replacement.column] ?? "";
-      row[replacement.column] = replacement.value;
+      const csvColumn = resolveCsvColumn(parsed.headers, replacement.column);
+      if (!row || !csvColumn) continue;
+      const originalValue = row[csvColumn] ?? "";
+      const manualValue = replacement.manualValue ?? "";
+      const suggestedValue = replacement.suggestedValue ?? replacement.value ?? "";
+      const finalValue = manualValue.trim() ? manualValue : suggestedValue;
+      if (!finalValue.trim()) continue;
+      row[csvColumn] = finalValue;
       changes.push({
         rowIndex: replacement.rowIndex,
-        column: replacement.column,
+        column: csvColumn,
         originalValue,
-        currentValue: replacement.value,
+        currentValue: finalValue,
         reason: replacement.reason,
+        suggestedValue,
+        manualValue,
+        finalValue,
+        confirmedForReplacement: true,
         ...(replacement.ruleKey ? { ruleKey: replacement.ruleKey } : {}),
         ...(replacement.rule ? { rule: replacement.rule } : {}),
         ...(replacement.ruleExplain
           ? { ruleExplain: replacement.ruleExplain }
+          : {}),
+        ...(replacement.ruleType ? { ruleType: replacement.ruleType } : {}),
+        ...(replacement.suggestedAction
+          ? { suggestedAction: replacement.suggestedAction }
+          : {}),
+        ...(replacement.evidence ? { evidence: replacement.evidence } : {}),
+        ...(replacement.severity ? { severity: replacement.severity } : {}),
+        ...(replacement.requiresReview !== undefined
+          ? { requiresReview: replacement.requiresReview }
+          : {}),
+        ...(replacement.originalValue
+          ? { originalValueForRule: replacement.originalValue }
+          : {}),
+        ...(replacement.normalizedValue
+          ? { normalizedValue: replacement.normalizedValue }
+          : {}),
+        ...(replacement.ruleSource ? { ruleSource: replacement.ruleSource } : {}),
+        ...(replacement.agentReviewReason
+          ? { agentReviewReason: replacement.agentReviewReason }
           : {}),
       });
     }

@@ -22,10 +22,27 @@ export type Anomaly = {
   value: string;
   suggestedValue: string;
   reason: string;
-  severity: "high" | "medium" | "low";
+  severity: "high" | "medium" | "low" | "error" | "warning" | "info";
   ruleKey?: string;
   rule?: string;
   ruleExplain?: string;
+  ruleType?: "statistical" | "custom_rule" | "ai_review" | "lung_cancer_rule";
+  suggestedAction?:
+    | "pass"
+    | "standardize"
+    | "review"
+    | "block"
+    | "mask"
+    | "exclude_from_lung_cancer_judgement";
+  evidence?: string;
+  requiresReview?: boolean;
+  originalValue?: string;
+  normalizedValue?: string;
+  ruleSource?: string;
+  agentAction?: "explain" | "review" | "standardize_confirm" | "block_confirm";
+  agentReason?: string;
+  agentConfidence?: "low" | "medium" | "high";
+  agentShouldAutoModify?: boolean;
 };
 
 export type AnalysisRule = {
@@ -39,6 +56,12 @@ export type AnalysisResult = {
   anomalies: Anomaly[];
   summary: string;
   aiUsed: boolean;
+  issueMetrics?: {
+    totalIssues: number;
+    lungCancerRuleIssues: number;
+    infoCount: number;
+    selectedCount: number;
+  };
 };
 
 type NumericComparator = ">" | ">=" | "<" | "<=" | "=" | "!=";
@@ -639,6 +662,283 @@ export async function reviewColumnWithDeepSeek(
   return {
     anomalies: mergeAnomaliesById(reviewedAnomalies),
     aiUsed: true,
+  };
+}
+
+type AgentReviewItem = {
+  rowIndex: number;
+  field: string;
+  agentAction?: Anomaly["agentAction"];
+  agentReason?: string;
+  confidence?: Anomaly["agentConfidence"];
+  shouldAutoModify?: boolean;
+};
+
+const AGENT_CONTEXT_FIELDS = new Set([
+  "AGE",
+  "GENDER",
+  "LUNG_CANCER_RESULT",
+  "LUNG_CANCER",
+  "SMOKING",
+  "PACK_YEARS",
+]);
+
+const AGENT_KEY_FIELDS = new Set([
+  "AGE",
+  "GENDER",
+  "LUNG_CANCER_RESULT",
+  "LUNG_CANCER",
+  "SMOKING",
+  "PACK_YEARS",
+]);
+
+function buildAgentEndpoint(baseUrl: string) {
+  const normalized = baseUrl.trim().replace(/\/+$/, "");
+  return normalized.toLowerCase().endsWith("/v1")
+    ? `${normalized}/chat/completions`
+    : `${normalized}/v1/chat/completions`;
+}
+
+function isAgentCandidate(anomaly: Anomaly) {
+  if (anomaly.severity === "info") return false;
+  if (
+    anomaly.suggestedAction === "standardize" ||
+    anomaly.suggestedAction === "pass" ||
+    anomaly.suggestedAction === "exclude_from_lung_cancer_judgement"
+  ) {
+    return false;
+  }
+  return (
+    anomaly.suggestedAction === "block" ||
+    anomaly.suggestedAction === "review" ||
+    anomaly.requiresReview ||
+    anomaly.severity === "error" ||
+    anomaly.severity === "warning" ||
+    anomaly.severity === "high" ||
+    anomaly.severity === "medium"
+  );
+}
+
+function agentPriorityScore(anomaly: Anomaly) {
+  let score = 0;
+  if (anomaly.suggestedAction === "block" || anomaly.severity === "error") {
+    score += 100;
+  }
+  if (anomaly.suggestedAction === "review" || anomaly.severity === "warning") {
+    score += 60;
+  }
+  if (AGENT_KEY_FIELDS.has(anomaly.column)) score += 20;
+  if (/conflict|illegal|missing|缺失|非法|冲突|outside|unknown/i.test(anomaly.reason)) {
+    score += 10;
+  }
+  if (anomaly.ruleType === "lung_cancer_rule") score += 5;
+  return score;
+}
+
+function redactForAgent(value: string) {
+  const text = String(value ?? "");
+  if (!text) return "";
+  if (/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i.test(text)) return "[REDACTED]";
+  if (/(?:\+?86[- ]?)?1[3-9]\d{9}/.test(text)) return "[REDACTED]";
+  if (/\b\d{15}(\d{2}[0-9Xx])?\b/.test(text)) return "[REDACTED]";
+  return text.length > 80 ? `${text.slice(0, 80)}...` : text;
+}
+
+function buildAgentContext(data: ParsedCsv, rowIndex: number) {
+  const row = data.rows[rowIndex] ?? {};
+  return Object.fromEntries(
+    Object.entries(row)
+      .filter(([field]) => AGENT_CONTEXT_FIELDS.has(field.trim().toUpperCase()))
+      .map(([field, value]) => [field, redactForAgent(value)]),
+  );
+}
+
+function extractAgentJson(content: string): AgentReviewItem[] {
+  const fenced = /```(?:json)?\s*([\s\S]*?)```/i.exec(content)?.[1];
+  const parsed = JSON.parse(fenced ?? content) as unknown;
+  if (Array.isArray(parsed)) return parsed as AgentReviewItem[];
+  if (
+    parsed &&
+    typeof parsed === "object" &&
+    Array.isArray((parsed as { reviews?: unknown }).reviews)
+  ) {
+    return (parsed as { reviews: AgentReviewItem[] }).reviews;
+  }
+  return [];
+}
+
+function normalizeAgentAction(
+  value: unknown,
+  fallback: Anomaly["suggestedAction"],
+): NonNullable<Anomaly["agentAction"]> {
+  if (
+    value === "explain" ||
+    value === "review" ||
+    value === "standardize_confirm" ||
+    value === "block_confirm"
+  ) {
+    return value;
+  }
+  if (fallback === "block" || fallback === "mask") return "block_confirm";
+  if (fallback === "standardize") return "standardize_confirm";
+  return "review";
+}
+
+function normalizeAgentConfidence(value: unknown): NonNullable<Anomaly["agentConfidence"]> {
+  return value === "low" || value === "high" ? value : "medium";
+}
+
+type AgentRequestItem = {
+  rowIndex: number;
+  field: string;
+  originalValue: string;
+  normalizedValue: string;
+  suggestedAction: Anomaly["suggestedAction"];
+  severity: Anomaly["severity"];
+  reason: string;
+  requiresReview: boolean;
+  context: Record<string, string>;
+};
+
+function buildAgentItems(data: ParsedCsv, candidates: Anomaly[]): AgentRequestItem[] {
+  return candidates.map((anomaly) => ({
+    rowIndex: anomaly.rowIndex,
+    field: anomaly.column,
+    originalValue: redactForAgent(anomaly.originalValue ?? anomaly.value),
+    normalizedValue: redactForAgent(anomaly.normalizedValue ?? ""),
+    suggestedAction: anomaly.suggestedAction,
+    severity: anomaly.severity,
+    reason: anomaly.reason,
+    requiresReview: Boolean(anomaly.requiresReview),
+    context: buildAgentContext(data, anomaly.rowIndex),
+  }));
+}
+
+async function requestAgentReviews(
+  items: AgentRequestItem[],
+  timeoutMs: number,
+): Promise<AgentReviewItem[]> {
+  const response = await fetch(buildAgentEndpoint(env.AGENT_BASE_URL), {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${env.AGENT_API_KEY}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      model: env.AGENT_MODEL,
+      messages: [
+        {
+          role: "system",
+          content:
+            "你是医保肺癌数据质控复核 Agent。你的任务是基于已触发的规则结果，对数据异常进行解释和人工复核建议。你不能诊断肺癌，不能替代医生、编码员或医保审核人员，不能自动修改关键医学字段。对于医学不确定的情况，必须建议人工复核或补录。你只能输出 JSON 数组，不要输出 Markdown，不要输出多余解释。",
+        },
+        {
+          role: "user",
+          content: JSON.stringify({
+            task:
+              "只复核这些 block/error 和 review/warning 数据质控问题。只附加解释，不覆盖规则结果，不处理标准化 info，不建议自动修改医学关键字段。每条 agentReason 控制在 60 个汉字以内。",
+            items,
+            responseSchema: [
+              {
+                rowIndex: "number",
+                field: "string",
+                agentAction: "explain|review|standardize_confirm|block_confirm",
+                agentReason: "string",
+                confidence: "low|medium|high",
+                shouldAutoModify: false,
+              },
+            ],
+          }),
+        },
+      ],
+      temperature: 0.2,
+    }),
+    signal: AbortSignal.timeout(timeoutMs),
+  });
+
+  if (!response.ok) {
+    throw new Error(`Agent request failed: ${response.status}`);
+  }
+
+  const payload = (await response.json()) as {
+    choices?: Array<{ message?: { content?: string } }>;
+  };
+  const content = payload.choices?.[0]?.message?.content;
+  if (!content) return [];
+  return extractAgentJson(content);
+}
+
+export async function reviewAnomaliesWithAgent(
+  data: ParsedCsv,
+  anomalies: Anomaly[],
+): Promise<{ anomalies: Anomaly[]; aiUsed: boolean; message: string }> {
+  if (!env.ENABLE_AGENT_REVIEW) {
+    return { anomalies, aiUsed: false, message: "Agent review disabled" };
+  }
+  if (!env.AGENT_API_KEY) {
+    return { anomalies, aiUsed: false, message: "Agent API key not configured" };
+  }
+
+  const candidates = anomalies
+    .filter(isAgentCandidate)
+    .sort((a, b) => agentPriorityScore(b) - agentPriorityScore(a))
+    .slice(0, env.AGENT_MAX_ITEMS);
+  if (candidates.length === 0) {
+    return { anomalies, aiUsed: false, message: "No block/review candidates for Agent" };
+  }
+
+  let reviews: AgentReviewItem[] = [];
+  let requestedCount = candidates.length;
+  let retryUsed = false;
+  try {
+    reviews = await requestAgentReviews(
+      buildAgentItems(data, candidates),
+      env.AGENT_TIMEOUT_MS,
+    );
+  } catch (firstError) {
+    const fallbackCandidates = candidates.slice(0, Math.min(5, candidates.length));
+    requestedCount = fallbackCandidates.length;
+    retryUsed = true;
+    try {
+      reviews = await requestAgentReviews(
+        buildAgentItems(data, fallbackCandidates),
+        Math.max(env.AGENT_TIMEOUT_MS, 30_000),
+      );
+    } catch {
+      const message =
+        firstError instanceof Error
+          ? firstError.message
+          : "Agent review failed; downgraded to rule QC";
+      return { anomalies, aiUsed: false, message };
+    }
+  }
+  if (reviews.length === 0) {
+    return {
+      anomalies,
+      aiUsed: false,
+      message: "Agent returned no usable JSON reviews; downgraded to rule QC",
+    };
+  }
+  const reviewMap = new Map(
+    reviews.map((item) => [`${item.rowIndex}:${item.field}`, item]),
+  );
+
+  return {
+    anomalies: anomalies.map((anomaly) => {
+      const review = reviewMap.get(`${anomaly.rowIndex}:${anomaly.column}`);
+      if (!review) return anomaly;
+      return {
+        ...anomaly,
+        agentAction: normalizeAgentAction(review.agentAction, anomaly.suggestedAction),
+        agentReason: review.agentReason ?? "",
+        agentConfidence: normalizeAgentConfidence(review.confidence),
+        agentShouldAutoModify: false,
+      };
+    }),
+    aiUsed: reviews.length > 0,
+    message: retryUsed
+      ? `Agent reviewed ${reviews.length} of ${requestedCount} selected findings after retry`
+      : `Agent reviewed ${reviews.length} of ${requestedCount} selected findings`,
   };
 }
 

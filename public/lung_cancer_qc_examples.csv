@@ -1,0 +1,6 @@
+ patient_id ,Age,Result,SMOKING,pack_years,FATIGUE ,ALLERGY ,ALCOHOL CONSUMING,Alkhol,YELLOW_FINGERS,COUGHING,SHORTNESS OF BREATH,CHEST PAIN,WHEEZING,RADON_EXPOSURE,ASBESTOS_EXPOSURE,SECONDHAND_SMOKE_EXPOSURE,copd_diagnosis,family_history,Name,Surname
+,25,YES,No,5,maybe,1,Heavy,Heavy,Yes,,,,,,,,,,Alice,Wang
+13800138000,-1,2,banana,-3,No,No,7,7,No,No,No,No,No,Low,No,No,No,No,Bob,Li
+P003,65,0,Yes,120,Yes,No,None,Heavy,Yes,Yes,Yes,Yes,Yes,High,Yes,Yes,Yes,Yes,,
+P004,17,No,No,1,No,No,Moderate,Moderate,No,No,No,No,No,Low,No,No,No,No,,
+P005,45,Yes,No,0,No,No,None,Alkhol,No,,,,,,,,,,,

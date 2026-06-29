@@ -909,7 +909,7 @@ export namespace Prisma {
      * ```
      * // Shorthand for `emit: 'stdout'`
      * log: ['query', 'info', 'warn', 'error']
-     *
+     * 
      * // Emit as events only
      * log: [
      *   { emit: 'event', level: 'query' },
@@ -917,7 +917,7 @@ export namespace Prisma {
      *   { emit: 'event', level: 'warn' }
      *   { emit: 'event', level: 'error' }
      * ]
-     *
+     * 
      * / Emit as events and log to stdout
      * og: [
      *  { emit: 'stdout', level: 'query' },
@@ -1703,7 +1703,7 @@ export namespace Prisma {
     readonly explain: FieldRef<"RuleLibrary", 'String'>
     readonly createdAt: FieldRef<"RuleLibrary", 'DateTime'>
   }
-
+    
 
   // Custom InputTypes
   /**
@@ -2722,7 +2722,7 @@ export namespace Prisma {
     readonly createdAt: FieldRef<"TravelTask", 'DateTime'>
     readonly updatedAt: FieldRef<"TravelTask", 'DateTime'>
   }
-
+    
 
   // Custom InputTypes
   /**
@@ -4411,14 +4411,14 @@ export namespace Prisma {
    * Reference to a field of type 'Int'
    */
   export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int'>
-
+    
 
 
   /**
    * Reference to a field of type 'Int[]'
    */
   export type ListIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int[]'>
-
+    
 
 
   /**

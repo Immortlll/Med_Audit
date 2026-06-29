@@ -14,6 +14,22 @@ export const env = createEnv({
       .transform((value) => value === "true"),
     DEEPSEEK_API_KEY: z.string().optional(),
     DEEPSEEK_MODEL: z.string().default("deepseek-v4-flash"),
+    ENABLE_AGENT_REVIEW: z
+      .enum(["true", "false"])
+      .default("false")
+      .transform((value) => value === "true"),
+    AGENT_API_KEY: z.string().optional(),
+    AGENT_BASE_URL: z
+      .string()
+      .default("https://api.openai-next.com")
+      .transform((value) => {
+        const markdownUrl = /\((https?:\/\/[^)]+)\)/i.exec(value)?.[1];
+        return (markdownUrl ?? value).trim().replace(/\/+$/, "");
+      })
+      .pipe(z.string().url()),
+    AGENT_MODEL: z.string().default("gpt-5-mini"),
+    AGENT_TIMEOUT_MS: z.coerce.number().int().positive().default(12000),
+    AGENT_MAX_ITEMS: z.coerce.number().int().positive().max(50).default(20),
     NODE_ENV: z
       .enum(["development", "test", "production"])
       .default("development"),
@@ -37,6 +53,12 @@ export const env = createEnv({
     DATABASE_ENABLED: process.env.DATABASE_ENABLED,
     DEEPSEEK_API_KEY: process.env.DEEPSEEK_API_KEY,
     DEEPSEEK_MODEL: process.env.DEEPSEEK_MODEL,
+    ENABLE_AGENT_REVIEW: process.env.ENABLE_AGENT_REVIEW,
+    AGENT_API_KEY: process.env.AGENT_API_KEY,
+    AGENT_BASE_URL: process.env.AGENT_BASE_URL,
+    AGENT_MODEL: process.env.AGENT_MODEL,
+    AGENT_TIMEOUT_MS: process.env.AGENT_TIMEOUT_MS,
+    AGENT_MAX_ITEMS: process.env.AGENT_MAX_ITEMS,
     NODE_ENV: process.env.NODE_ENV,
   },
   /**

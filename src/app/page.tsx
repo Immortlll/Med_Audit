@@ -33,10 +33,27 @@ type Anomaly = {
   value: string;
   suggestedValue: string;
   reason: string;
-  severity: "high" | "medium" | "low";
+  severity: "high" | "medium" | "low" | "error" | "warning" | "info";
   ruleKey?: string;
   rule?: string;
   ruleExplain?: string;
+  ruleType?: "statistical" | "custom_rule" | "ai_review" | "lung_cancer_rule";
+  suggestedAction?:
+    | "pass"
+    | "standardize"
+    | "review"
+    | "block"
+    | "mask"
+    | "exclude_from_lung_cancer_judgement";
+  evidence?: string;
+  requiresReview?: boolean;
+  originalValue?: string;
+  normalizedValue?: string;
+  ruleSource?: string;
+  agentAction?: "explain" | "review" | "standardize_confirm" | "block_confirm";
+  agentReason?: string;
+  agentConfidence?: "low" | "medium" | "high";
+  agentShouldAutoModify?: boolean;
 };
 
 type AnalysisResponse = {
@@ -50,6 +67,12 @@ type AnalysisResponse = {
   anomalies: Anomaly[];
   summary: string;
   aiUsed: boolean;
+  issueMetrics?: {
+    totalIssues: number;
+    lungCancerRuleIssues: number;
+    infoCount: number;
+    selectedCount: number;
+  };
 };
 
 type ProcessResponse = {
@@ -66,10 +89,23 @@ type ProcessChange = {
   column: string;
   originalValue: string;
   currentValue: string;
+  suggestedValue?: string;
+  manualValue?: string;
+  finalValue?: string;
+  confirmedForReplacement?: boolean;
   reason: string;
   ruleKey?: string;
   rule?: string;
   ruleExplain?: string;
+  ruleType?: string;
+  suggestedAction?: string;
+  evidence?: string;
+  severity?: string;
+  requiresReview?: boolean;
+  originalValueForRule?: string;
+  normalizedValue?: string;
+  ruleSource?: string;
+  agentReviewReason?: string;
 };
 
 type ColumnProgress = {
@@ -120,8 +156,91 @@ function formatBytes(bytes: number) {
 }
 
 function severityText(severity: Anomaly["severity"]) {
-  return { high: "高", medium: "中", low: "低" }[severity];
+  return {
+    high: "高",
+    medium: "中",
+    low: "低",
+    error: "错误",
+    warning: "警告",
+    info: "提示",
+  }[severity];
 }
+
+function severityClass(severity: Anomaly["severity"]) {
+  if (severity === "high" || severity === "error") {
+    return "bg-[#fde8e7] text-[#9f3030]";
+  }
+  if (severity === "medium" || severity === "warning") {
+    return "bg-[#fff1d8] text-[#8a5a08]";
+  }
+  return "bg-[#eef2f4] text-[#596a74]";
+}
+
+function ruleTypeText(ruleType?: Anomaly["ruleType"]) {
+  if (ruleType === "lung_cancer_rule") return "肺癌规则";
+  if (ruleType === "custom_rule") return "字段规则";
+  if (ruleType === "ai_review") return "AI复核";
+  return "统计异常";
+}
+
+function actionText(action?: Anomaly["suggestedAction"]) {
+  if (action === "standardize") return "自动标准化";
+  if (action === "review") return "人工复核";
+  if (action === "block") return "拦截";
+  if (action === "mask") return "脱敏";
+  if (action === "exclude_from_lung_cancer_judgement") return "排除医学判断";
+  if (action === "pass") return "通过";
+  return "建议修正";
+}
+
+function isActionableReplacement(anomaly: Anomaly) {
+  if (anomaly.requiresReview || anomaly.severity === "info") {
+    return false;
+  }
+  if (anomaly.agentShouldAutoModify === false) {
+    return false;
+  }
+  if (anomaly.suggestedAction) {
+    return anomaly.suggestedAction === "standardize" && Boolean(anomaly.suggestedValue);
+  }
+  return Boolean(anomaly.suggestedValue);
+}
+
+function canUserConfirmReplacement(anomaly: Anomaly) {
+  return (
+    anomaly.suggestedAction !== "pass" &&
+    anomaly.suggestedAction !== "exclude_from_lung_cancer_judgement"
+  );
+}
+
+function suggestedInputValue(anomaly: Anomaly) {
+  return anomaly.suggestedValue || anomaly.normalizedValue || "";
+}
+
+function currentManualValue(
+  anomaly: Anomaly,
+  replacements: Record<string, string>,
+) {
+  return replacements[anomaly.id] ?? suggestedInputValue(anomaly);
+}
+
+function isIssueAnomaly(anomaly: Anomaly) {
+  if (anomaly.severity === "info") return false;
+  if (
+    anomaly.suggestedAction === "standardize" ||
+    anomaly.suggestedAction === "pass" ||
+    anomaly.suggestedAction === "exclude_from_lung_cancer_judgement"
+  ) {
+    return false;
+  }
+  return true;
+}
+
+function isStandardizationInfo(anomaly: Anomaly) {
+  return anomaly.severity === "info" || anomaly.suggestedAction === "standardize";
+}
+
+type IssueFilter = "issues" | "block" | "review" | "statistical" | "standardize" | "agent" | "all";
 
 export default function Home() {
   const analysisRunRef = useRef(0);
@@ -144,17 +263,32 @@ export default function Home() {
   );
   const [analysisLogs, setAnalysisLogs] = useState<AnalysisLog[]>([]);
   const [error, setError] = useState("");
+  const [issueFilter, setIssueFilter] = useState<IssueFilter>("issues");
 
   const groupedAnomalies = useMemo(() => {
     const groups = new Map<string, Anomaly[]>();
-    for (const anomaly of analysis?.anomalies ?? []) {
+    const visible = (analysis?.anomalies ?? []).filter((anomaly) => {
+      if (issueFilter === "all") return true;
+      if (issueFilter === "issues") return isIssueAnomaly(anomaly);
+      if (issueFilter === "block") {
+        return anomaly.suggestedAction === "block" || anomaly.severity === "error";
+      }
+      if (issueFilter === "review") {
+        return anomaly.suggestedAction === "review" || anomaly.requiresReview;
+      }
+      if (issueFilter === "statistical") return anomaly.ruleType === "statistical";
+      if (issueFilter === "standardize") return isStandardizationInfo(anomaly);
+      if (issueFilter === "agent") return Boolean(anomaly.agentReason);
+      return true;
+    });
+    for (const anomaly of visible) {
       groups.set(anomaly.column, [
         ...(groups.get(anomaly.column) ?? []),
         anomaly,
       ]);
     }
     return [...groups.entries()];
-  }, [analysis]);
+  }, [analysis, issueFilter]);
 
   function chooseFile(nextFile: File | undefined) {
     if (!nextFile) return;
@@ -192,6 +326,7 @@ export default function Home() {
     setAnalysisProgress(0);
     setCompletedColumns([]);
     setAnalysisLogs([]);
+    setIssueFilter("issues");
     setPhase("analyzing");
 
     try {
@@ -292,13 +427,17 @@ export default function Home() {
 
       setAnalysis(completedResult);
       setSelected(
-        new Set(completedResult.anomalies.map((anomaly) => anomaly.id)),
+        new Set(
+          completedResult.anomalies
+            .filter(isActionableReplacement)
+            .map((anomaly) => anomaly.id),
+        ),
       );
       setReplacements(
         Object.fromEntries(
           completedResult.anomalies.map((anomaly) => [
             anomaly.id,
-            anomaly.suggestedValue,
+            suggestedInputValue(anomaly),
           ]),
         ),
       );
@@ -322,10 +461,11 @@ export default function Home() {
 
   function toggleAll() {
     if (!analysis) return;
+    const actionable = analysis.anomalies.filter(canUserConfirmReplacement);
     setSelected((current) =>
-      current.size === analysis.anomalies.length
+      current.size === actionable.length
         ? new Set()
-        : new Set(analysis.anomalies.map((anomaly) => anomaly.id)),
+        : new Set(actionable.map((anomaly) => anomaly.id)),
     );
   }
 
@@ -336,15 +476,39 @@ export default function Home() {
 
     try {
       const replacementsToApply = analysis.anomalies
-        .filter((anomaly) => selected.has(anomaly.id))
+        .filter(
+          (anomaly) => selected.has(anomaly.id) && canUserConfirmReplacement(anomaly),
+        )
         .map((anomaly) => ({
           rowIndex: anomaly.rowIndex,
           column: anomaly.column,
-          value: replacements[anomaly.id] ?? anomaly.suggestedValue,
+          value: currentManualValue(anomaly, replacements),
+          suggestedValue: suggestedInputValue(anomaly),
+          manualValue:
+            currentManualValue(anomaly, replacements) === suggestedInputValue(anomaly)
+              ? ""
+              : currentManualValue(anomaly, replacements),
           reason: anomaly.reason,
           ...(anomaly.ruleKey ? { ruleKey: anomaly.ruleKey } : {}),
           ...(anomaly.rule ? { rule: anomaly.rule } : {}),
           ...(anomaly.ruleExplain ? { ruleExplain: anomaly.ruleExplain } : {}),
+          ...(anomaly.ruleType ? { ruleType: anomaly.ruleType } : {}),
+          ...(anomaly.suggestedAction
+            ? { suggestedAction: anomaly.suggestedAction }
+            : {}),
+          ...(anomaly.evidence ? { evidence: anomaly.evidence } : {}),
+          ...(anomaly.severity ? { severity: anomaly.severity } : {}),
+          ...(anomaly.requiresReview !== undefined
+            ? { requiresReview: anomaly.requiresReview }
+            : {}),
+          ...(anomaly.originalValue
+            ? { originalValue: anomaly.originalValue }
+            : {}),
+          ...(anomaly.normalizedValue
+            ? { normalizedValue: anomaly.normalizedValue }
+            : {}),
+          ...(anomaly.ruleSource ? { ruleSource: anomaly.ruleSource } : {}),
+          ...(anomaly.agentReason ? { agentReviewReason: anomaly.agentReason } : {}),
         }));
       const response = await fetch("/api/process", {
         method: "POST",
@@ -385,6 +549,68 @@ export default function Home() {
     const link = document.createElement("a");
     link.href = url;
     link.download = analysis.fileName.replace(/\.csv$/i, "_cleaned.csv");
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function downloadQualityCsv() {
+    if (!analysis) return;
+    const headers = [
+      "rowIndex",
+      "column",
+      "ruleType",
+      "suggestedAction",
+      "severity",
+      "requiresReview",
+      "originalValue",
+      "normalizedValue",
+      "suggestedValue",
+      "manualValue",
+      "finalValue",
+      "reason",
+      "evidence",
+      "agentReviewReason",
+      "ruleSource",
+      "confirmedForReplacement",
+    ];
+    const lines = [
+      headers.join(","),
+      ...analysis.anomalies.map((anomaly) =>
+        [
+          String(anomaly.rowIndex + 2),
+          anomaly.column,
+          ruleTypeText(anomaly.ruleType),
+          actionText(anomaly.suggestedAction),
+          severityText(anomaly.severity),
+          anomaly.requiresReview ? "yes" : "no",
+          anomaly.originalValue ?? anomaly.value,
+          anomaly.normalizedValue ?? "",
+          suggestedInputValue(anomaly),
+          currentManualValue(anomaly, replacements) === suggestedInputValue(anomaly)
+            ? ""
+            : currentManualValue(anomaly, replacements),
+          selected.has(anomaly.id) && canUserConfirmReplacement(anomaly)
+            ? currentManualValue(anomaly, replacements)
+            : "",
+          anomaly.reason,
+          anomaly.evidence ?? "",
+          anomaly.agentReason ?? "",
+          anomaly.ruleSource ?? "",
+          selected.has(anomaly.id) && canUserConfirmReplacement(anomaly)
+            ? "yes"
+            : "no",
+        ]
+          .map(escapeCsvCell)
+          .join(","),
+      ),
+    ];
+    const blob = new Blob(["\uFEFF", `${lines.join("\r\n")}\r\n`], {
+      type: "text/csv;charset=utf-8",
+    });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = analysis.fileName.replace(/\.csv$/i, "_quality_control.csv");
     link.click();
     URL.revokeObjectURL(url);
   }
@@ -610,7 +836,10 @@ export default function Home() {
               <div className="grid grid-cols-2 divide-x divide-[#e2e8eb] sm:grid-cols-4">
                 <Metric label="数据行" value={analysis.rowCount} />
                 <Metric label="字段列" value={analysis.headers.length} />
-                <Metric label="异常值" value={analysis.anomalies.length} />
+                <Metric
+                  label="需关注问题"
+                  value={analysis.issueMetrics?.totalIssues ?? analysis.anomalies.filter(isIssueAnomaly).length}
+                />
                 <Metric label="已选择" value={selected.size} />
               </div>
             </section>
@@ -626,7 +855,8 @@ export default function Home() {
                 <div>
                   <h2 className="text-xl font-semibold">确认异常值</h2>
                   <p className="mt-1 text-sm text-[#65757f]">
-                    勾选需要修复的数据，并按需修改建议值。
+                    默认展示需关注问题；标准化提示不计入异常总数，也不会默认勾选。
+                    Agent 复核结果仅用于数据质控辅助，不作为医学诊断。
                   </p>
                 </div>
                 {analysis.anomalies.length > 0 && (
@@ -635,11 +865,39 @@ export default function Home() {
                     onClick={toggleAll}
                     className="self-start text-sm font-medium text-[#14766f]"
                   >
-                    {selected.size === analysis.anomalies.length
+                    {selected.size ===
+                    analysis.anomalies.filter(canUserConfirmReplacement).length
                       ? "取消全选"
                       : "选择全部"}
                   </button>
                 )}
+              </div>
+              <div className="flex flex-wrap gap-2 border-b border-[#e2e8eb] bg-[#f8fafb] p-4">
+                {[
+                  ["issues", "需关注"],
+                  ["block", "阻断错误"],
+                  ["review", "需复核"],
+                  ["statistical", "统计异常"],
+                  ["standardize", "标准化提示"],
+                  ["agent", "Agent 复核"],
+                  ["all", "全部"],
+                ].map(([value, label]) => (
+                  <button
+                    key={value}
+                    type="button"
+                    onClick={() => setIssueFilter(value as IssueFilter)}
+                    className={`h-9 px-3 text-sm font-medium ${
+                      issueFilter === value
+                        ? "bg-[#14766f] text-white"
+                        : "border border-[#cbd6db] bg-white text-[#475962]"
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+                <span className="ml-auto self-center text-sm text-[#65757f]">
+                  标准化提示 {analysis.issueMetrics?.infoCount ?? analysis.anomalies.filter(isStandardizationInfo).length} 项
+                </span>
               </div>
 
               {groupedAnomalies.length === 0 ? (
@@ -660,13 +918,19 @@ export default function Home() {
                         </span>
                       </div>
                       <div className="overflow-x-auto">
-                        <table className="w-full min-w-[720px] text-left text-sm">
+                        <table className="w-full min-w-[1320px] text-left text-sm">
                           <thead className="text-xs text-[#65757f]">
                             <tr>
                               <th className="w-12 pb-3 font-medium">处理</th>
                               <th className="pb-3 font-medium">位置</th>
+                              <th className="pb-3 font-medium">规则类型</th>
+                              <th className="pb-3 font-medium">建议动作</th>
+                              <th className="pb-3 font-medium">必须复核</th>
                               <th className="pb-3 font-medium">原值</th>
+                              <th className="pb-3 font-medium">标准化解释</th>
                               <th className="pb-3 font-medium">问题</th>
+                              <th className="pb-3 font-medium">Agent复核</th>
+                              <th className="pb-3 font-medium">依据来源</th>
                               <th className="w-48 pb-3 font-medium">建议值</th>
                             </tr>
                           </thead>
@@ -677,6 +941,7 @@ export default function Home() {
                                   <input
                                     type="checkbox"
                                     checked={selected.has(anomaly.id)}
+                                    disabled={!canUserConfirmReplacement(anomaly)}
                                     onChange={() => toggleAnomaly(anomaly.id)}
                                     className="h-4 w-4 accent-[#14766f]"
                                     aria-label={`处理第 ${anomaly.rowIndex + 2} 行 ${anomaly.column}`}
@@ -685,27 +950,64 @@ export default function Home() {
                                 <td className="py-3 text-[#65757f]">
                                   第 {anomaly.rowIndex + 2} 行
                                 </td>
+                                <td className="py-3">
+                                  <span className="inline-block bg-[#eef2f4] px-2 py-1 text-xs text-[#596a74]">
+                                    {ruleTypeText(anomaly.ruleType)}
+                                  </span>
+                                </td>
+                                <td className="py-3">
+                                  <span
+                                    className={`inline-block px-2 py-1 text-xs ${
+                                      anomaly.suggestedAction === "block" ||
+                                      anomaly.suggestedAction === "mask"
+                                        ? "bg-[#fde8e7] text-[#9f3030]"
+                                        : anomaly.suggestedAction === "review"
+                                          ? "bg-[#fff1d8] text-[#8a5a08]"
+                                          : "bg-[#e7f4f1] text-[#0d625c]"
+                                    }`}
+                                  >
+                                    {actionText(anomaly.suggestedAction)}
+                                  </span>
+                                </td>
+                                <td className="py-3 text-[#65757f]">
+                                  {anomaly.requiresReview ? "是" : "否"}
+                                </td>
                                 <td className="py-3 font-medium">
-                                  {anomaly.value || "空值"}
+                                  {(anomaly.originalValue ?? anomaly.value) || "空值"}
+                                </td>
+                                <td className="max-w-[180px] py-3 pr-5 text-[#65757f]">
+                                  {anomaly.normalizedValue || "-"}
                                 </td>
                                 <td className="max-w-xs py-3 pr-5 text-[#65757f]">
                                   <span
-                                    className={`mr-2 inline-block px-1.5 py-0.5 text-xs ${
-                                      anomaly.severity === "high"
-                                        ? "bg-[#fde8e7] text-[#9f3030]"
-                                        : anomaly.severity === "medium"
-                                          ? "bg-[#fff1d8] text-[#8a5a08]"
-                                          : "bg-[#eef2f4] text-[#596a74]"
-                                    }`}
+                                    className={`mr-2 inline-block px-1.5 py-0.5 text-xs ${severityClass(anomaly.severity)}`}
                                   >
                                     {severityText(anomaly.severity)}
                                   </span>
                                   {anomaly.reason}
                                 </td>
+                                <td className="max-w-[220px] py-3 pr-5 text-xs leading-5 text-[#65757f]">
+                                  {anomaly.agentReason ? (
+                                    <>
+                                      <span className="mb-1 inline-block bg-[#eef2f4] px-1.5 py-0.5">
+                                        {anomaly.agentAction ?? "review"} / {anomaly.agentConfidence ?? "medium"}
+                                      </span>
+                                      <p>{anomaly.agentReason}</p>
+                                      <p className="mt-1">
+                                        自动修改：{anomaly.agentShouldAutoModify ? "是" : "否"}
+                                      </p>
+                                    </>
+                                  ) : (
+                                    "-"
+                                  )}
+                                </td>
+                                <td className="max-w-[220px] py-3 pr-5 text-xs leading-5 text-[#65757f]">
+                                  {anomaly.evidence ?? anomaly.ruleSource ?? "-"}
+                                </td>
                                 <td className="py-3">
                                   <input
-                                    value={replacements[anomaly.id] ?? ""}
-                                    disabled={!selected.has(anomaly.id)}
+                                    value={currentManualValue(anomaly, replacements)}
+                                    disabled={!canUserConfirmReplacement(anomaly)}
                                     onChange={(event) =>
                                       setReplacements((current) => ({
                                         ...current,
@@ -714,6 +1016,9 @@ export default function Home() {
                                     }
                                     className="h-9 w-full border border-[#cbd6db] bg-white px-3 outline-none focus:border-[#14766f] disabled:bg-[#f1f4f5] disabled:text-[#8b989f]"
                                   />
+                                  <p className="mt-1 text-xs text-[#8b989f]">
+                                    系统建议，仅供参考；人工输入优先。
+                                  </p>
                                 </td>
                               </tr>
                             ))}
@@ -729,14 +1034,23 @@ export default function Home() {
                 <p className="text-sm text-[#65757f]">
                   将修改 {selected.size} 个值，未勾选的数据保持不变。
                 </p>
-                <button
-                  type="button"
-                  onClick={processCsv}
-                  disabled={phase === "processing"}
-                  className="h-11 bg-[#14766f] px-7 font-semibold text-white transition hover:bg-[#0f5e59] disabled:cursor-wait disabled:bg-[#7fa6a2]"
-                >
-                  {phase === "processing" ? "正在处理..." : "处理并预览"}
-                </button>
+                <div className="flex flex-col gap-3 sm:flex-row">
+                  <button
+                    type="button"
+                    onClick={downloadQualityCsv}
+                    className="h-11 border border-[#14766f] px-5 font-semibold text-[#14766f] transition hover:bg-[#eef8f6]"
+                  >
+                    下载质控结果 CSV
+                  </button>
+                  <button
+                    type="button"
+                    onClick={processCsv}
+                    disabled={phase === "processing"}
+                    className="h-11 bg-[#14766f] px-7 font-semibold text-white transition hover:bg-[#0f5e59] disabled:cursor-wait disabled:bg-[#7fa6a2]"
+                  >
+                    {phase === "processing" ? "正在处理..." : "处理并预览"}
+                  </button>
+                </div>
               </div>
             </section>
           </>
@@ -1310,6 +1624,11 @@ function displayText(value?: string) {
   return value;
 }
 
+function escapeCsvCell(value: string) {
+  if (!/[",\r\n]/.test(value)) return value;
+  return `"${value.replaceAll('"', '""')}"`;
+}
+
 function DataTable({
   headers,
   rows,
@@ -1442,6 +1761,32 @@ function ChangeHelp({ change }: { change: ProcessChange }) {
               <>
                 <strong className="mt-2 block text-[#17232b]">规则说明</strong>
                 {change.ruleExplain}
+              </>
+            )}
+            {(change.suggestedAction ||
+              change.normalizedValue ||
+              change.evidence ||
+              change.requiresReview !== undefined) && (
+              <>
+                <strong className="mt-2 block text-[#17232b]">质控留痕</strong>
+                {change.suggestedAction && (
+                  <span className="block">
+                    建议动作：{actionText(change.suggestedAction as Anomaly["suggestedAction"])}
+                  </span>
+                )}
+                {change.normalizedValue && (
+                  <span className="block">
+                    标准化解释：{change.normalizedValue}
+                  </span>
+                )}
+                {change.requiresReview !== undefined && (
+                  <span className="block">
+                    必须复核：{change.requiresReview ? "是" : "否"}
+                  </span>
+                )}
+                {change.evidence && (
+                  <span className="block">依据来源：{change.evidence}</span>
+                )}
               </>
             )}
           </div>,

@@ -2,12 +2,17 @@ import { after, NextResponse } from "next/server";
 
 import {
   analyzeColumn,
+  reviewAnomaliesWithAgent,
   reviewColumnWithCompiledRule,
   reviewColumnWithDeepSeek,
   type AnalysisRule,
   type AnalysisResult,
 } from "~/lib/analysis";
 import { parseCsv } from "~/lib/csv";
+import {
+  prioritizeAnomaliesWithLungCancerRules,
+  runLungCancerQualityControl,
+} from "~/lib/lung-cancer-rules";
 import {
   addTaskLog,
   createAnalysisTask,
@@ -20,6 +25,41 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
+
+function isIssue(anomaly: AnalysisResult["anomalies"][number]) {
+  if (anomaly.severity === "info") return false;
+  if (
+    anomaly.suggestedAction === "standardize" ||
+    anomaly.suggestedAction === "pass" ||
+    anomaly.suggestedAction === "exclude_from_lung_cancer_judgement"
+  ) {
+    return false;
+  }
+  return true;
+}
+
+function isDefaultSelectable(anomaly: AnalysisResult["anomalies"][number]) {
+  if (anomaly.requiresReview || anomaly.severity === "info") return false;
+  if (anomaly.agentShouldAutoModify === false) return false;
+  if (anomaly.suggestedAction) {
+    return anomaly.suggestedAction === "standardize" && Boolean(anomaly.suggestedValue);
+  }
+  return Boolean(anomaly.suggestedValue);
+}
+
+function summarizeIssues(anomalies: AnalysisResult["anomalies"]) {
+  return {
+    totalIssues: anomalies.filter(isIssue).length,
+    lungCancerRuleIssues: anomalies.filter(
+      (anomaly) => anomaly.ruleType === "lung_cancer_rule" && isIssue(anomaly),
+    ).length,
+    infoCount: anomalies.filter(
+      (anomaly) =>
+        anomaly.severity === "info" || anomaly.suggestedAction === "standardize",
+    ).length,
+    selectedCount: anomalies.filter(isDefaultSelectable).length,
+  };
+}
 
 async function runAnalysisTask(
   taskId: string,
@@ -141,8 +181,53 @@ async function runAnalysisTask(
       });
     }
 
-    analysis.summary = `已分析 ${parsed.headers.length} 列、${parsed.rows.length} 行，发现 ${analysis.anomalies.length} 个待确认异常值。`;
     const aiStep = parsed.headers.length + 2;
+    const lungCancerFindings = runLungCancerQualityControl(parsed);
+    analysis.anomalies = prioritizeAnomaliesWithLungCancerRules(
+      parsed,
+      analysis.anomalies,
+      lungCancerFindings,
+    );
+    analysis.anomalies.push(...lungCancerFindings);
+    let agentMessage = "Agent review disabled or not configured";
+    try {
+      const agentReviewed = await reviewAnomaliesWithAgent(parsed, analysis.anomalies);
+      analysis.anomalies = agentReviewed.anomalies;
+      analysis.aiUsed = analysis.aiUsed || agentReviewed.aiUsed;
+      agentMessage = agentReviewed.message;
+    } catch (error) {
+      agentMessage =
+        error instanceof Error ? error.message : "Agent review failed";
+    }
+
+    analysis.issueMetrics = summarizeIssues(analysis.anomalies);
+    analysis.summary = `已分析 ${parsed.headers.length} 列、${parsed.rows.length} 行，发现 ${analysis.issueMetrics.totalIssues} 个需关注问题，其中肺癌规则 block/review ${analysis.issueMetrics.lungCancerRuleIssues} 项；另有 ${analysis.issueMetrics.infoCount} 项标准化提示未计入异常总数。`;
+    await addTaskLog(taskId, {
+      step: aiStep,
+      logType: "log",
+      message: `肺癌规则质控完成：${analysis.issueMetrics.lungCancerRuleIssues} 项需关注，${analysis.issueMetrics.infoCount} 项标准化提示；该模块仅做数据质控，不做肺癌诊断。`,
+      payload: {
+        lungCancerFindingCount: analysis.issueMetrics.lungCancerRuleIssues,
+        infoCount: analysis.issueMetrics.infoCount,
+        actions: lungCancerFindings.reduce<Record<string, number>>(
+          (counts, finding) => {
+            counts[finding.suggestedAction] =
+              (counts[finding.suggestedAction] ?? 0) + 1;
+            return counts;
+          },
+          {},
+        ),
+      },
+    });
+    await addTaskLog(taskId, {
+      step: aiStep,
+      logType: "log",
+      message: `Agent 复核：${agentMessage}。Agent 结果仅用于数据质控辅助，不作为医学诊断。`,
+      payload: {
+        aiUsed: analysis.aiUsed,
+        agentMessage,
+      },
+    });
     await addTaskLog(taskId, {
       step: aiStep,
       logType: "step_done",
@@ -158,7 +243,8 @@ async function runAnalysisTask(
         aiUsed: analysis.aiUsed,
         compiledRuleColumnCount,
         profileCount: analysis.profiles.length,
-        anomalyCount: analysis.anomalies.length,
+        anomalyCount: analysis.issueMetrics.totalIssues,
+        issueMetrics: analysis.issueMetrics,
         matchedRules,
       },
     });
