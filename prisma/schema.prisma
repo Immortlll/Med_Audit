@@ -2,48 +2,63 @@
 // learn more about it in the docs: https://pris.ly/d/prisma-schema
 
 generator client {
-    provider = "prisma-client-js"
-    output   = "../generated/prisma"
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
 }
 
 datasource db {
-    provider = "postgresql"
-    url      = env("DATABASE_URL")
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
 }
 
 model RuleLibrary {
-    id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-    key       String   @unique @db.VarChar(255)
-    rule      String
-    explain   String
-    createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  key       String   @unique @db.VarChar(255)
+  rule      String
+  explain   String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
 
-    @@map("rule_library")
+  @@map("rule_library")
+}
+
+model FieldGovernanceRule {
+  id             Int      @id @default(autoincrement())
+  enName         String   @unique @map("en_name") @db.VarChar(500)
+  zhName         String   @map("zh_name") @db.VarChar(500)
+  significance   String?
+  errorRange     String?  @map("error_range")
+  exceptionRange String?  @map("exception_range")
+  normalRange    String?  @map("normal_range")
+  suggestion     String?
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@map("field_governance_rules")
 }
 
 model TravelTask {
-    id          String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-    userInput   String          @map("user_input")
-    status      String          @default("pending") @db.VarChar(20)
-    destination String?         @db.VarChar(255)
-    createdAt   DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
-    updatedAt   DateTime        @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
-    logs        TravelTaskLog[]
+  id          String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userInput   String          @map("user_input")
+  status      String          @default("pending") @db.VarChar(20)
+  destination String?         @db.VarChar(255)
+  createdAt   DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime        @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  logs        TravelTaskLog[]
 
-    @@index([status, createdAt(sort: Desc)], map: "idx_tasks_status")
-    @@map("travel_tasks")
+  @@index([status, createdAt(sort: Desc)], map: "idx_tasks_status")
+  @@map("travel_tasks")
 }
 
 model TravelTaskLog {
-    id        BigInt     @id @default(autoincrement())
-    taskId    String     @map("task_id") @db.Uuid
-    step      Int        @default(0) @db.SmallInt
-    logType   String     @default("log") @map("log_type") @db.VarChar(20)
-    message   String?
-    payload   Json?
-    createdAt DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
-    task      TravelTask @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  id        BigInt     @id @default(autoincrement())
+  taskId    String     @map("task_id") @db.Uuid
+  step      Int        @default(0) @db.SmallInt
+  logType   String     @default("log") @map("log_type") @db.VarChar(20)
+  message   String?
+  payload   Json?
+  createdAt DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  task      TravelTask @relation(fields: [taskId], references: [id], onDelete: Cascade)
 
-    @@index([taskId, id(sort: Desc)], map: "idx_task_logs_latest")
-    @@map("travel_task_logs")
+  @@index([taskId, id(sort: Desc)], map: "idx_task_logs_latest")
+  @@map("travel_task_logs")
 }

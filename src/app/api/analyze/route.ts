@@ -42,7 +42,10 @@ function isDefaultSelectable(anomaly: AnalysisResult["anomalies"][number]) {
   if (anomaly.requiresReview || anomaly.severity === "info") return false;
   if (anomaly.agentShouldAutoModify === false) return false;
   if (anomaly.suggestedAction) {
-    return anomaly.suggestedAction === "standardize" && Boolean(anomaly.suggestedValue);
+    return (
+      anomaly.suggestedAction === "standardize" &&
+      Boolean(anomaly.suggestedValue)
+    );
   }
   return Boolean(anomaly.suggestedValue);
 }
@@ -55,9 +58,41 @@ function summarizeIssues(anomalies: AnalysisResult["anomalies"]) {
     ).length,
     infoCount: anomalies.filter(
       (anomaly) =>
-        anomaly.severity === "info" || anomaly.suggestedAction === "standardize",
+        anomaly.severity === "info" ||
+        anomaly.suggestedAction === "standardize",
     ).length,
     selectedCount: anomalies.filter(isDefaultSelectable).length,
+  };
+}
+
+function composeGovernanceRule(
+  rule: {
+    enName: string;
+    zhName: string;
+    significance: string | null;
+    errorRange: string | null;
+    exceptionRange: string | null;
+    normalRange: string | null;
+    suggestion: string | null;
+  } | null,
+): AnalysisRule | null {
+  if (!rule) return null;
+  return {
+    key: rule.enName,
+    rule: [
+      rule.errorRange ? `错误值范围：${rule.errorRange}` : "",
+      rule.exceptionRange ? `异常值范围：${rule.exceptionRange}` : "",
+      rule.normalRange ? `正常值范围：${rule.normalRange}` : "",
+      rule.suggestion ? `系统审查建议：${rule.suggestion}` : "",
+    ]
+      .filter(Boolean)
+      .join("\n"),
+    explain: [
+      `中文字段：${rule.zhName}`,
+      rule.significance ? `重要性：${rule.significance}` : "",
+    ]
+      .filter(Boolean)
+      .join("\n"),
   };
 }
 
@@ -110,10 +145,20 @@ async function runAnalysisTask(
         payload: startPayload,
       });
 
-      const matchedRule = await db.ruleLibrary.findUnique({
-        where: { key: column },
-        select: { key: true, rule: true, explain: true },
-      });
+      const matchedRule = composeGovernanceRule(
+        await db.fieldGovernanceRule.findUnique({
+          where: { enName: column },
+          select: {
+            enName: true,
+            zhName: true,
+            significance: true,
+            errorRange: true,
+            exceptionRange: true,
+            normalRange: true,
+            suggestion: true,
+          },
+        }),
+      );
       if (matchedRule) matchedRules.push(matchedRule);
 
       const columnResult = analyzeColumn(parsed, column);
@@ -191,7 +236,10 @@ async function runAnalysisTask(
     analysis.anomalies.push(...lungCancerFindings);
     let agentMessage = "Agent review disabled or not configured";
     try {
-      const agentReviewed = await reviewAnomaliesWithAgent(parsed, analysis.anomalies);
+      const agentReviewed = await reviewAnomaliesWithAgent(
+        parsed,
+        analysis.anomalies,
+      );
       analysis.anomalies = agentReviewed.anomalies;
       analysis.aiUsed = analysis.aiUsed || agentReviewed.aiUsed;
       agentMessage = agentReviewed.message;
@@ -295,25 +343,24 @@ async function runAnalysisTask(
 }
 
 export async function POST(request: Request) {
-  const formData = await request.formData();
-  const file = formData.get("file");
-
-  if (!(file instanceof File)) {
-    return NextResponse.json({ error: "请选择 CSV 文件" }, { status: 400 });
-  }
-  if (!file.name.toLowerCase().endsWith(".csv")) {
-    return NextResponse.json({ error: "仅支持 .csv 文件" }, { status: 400 });
-  }
-  if (file.size > MAX_FILE_SIZE) {
-    return NextResponse.json(
-      { error: "CSV 文件不能超过 5 MB" },
-      { status: 413 },
-    );
-  }
-
-  const content = await file.text();
-
   try {
+    const formData = await request.formData();
+    const file = formData.get("file");
+
+    if (!(file instanceof File)) {
+      return NextResponse.json({ error: "请选择 CSV 文件" }, { status: 400 });
+    }
+    if (!file.name.toLowerCase().endsWith(".csv")) {
+      return NextResponse.json({ error: "仅支持 .csv 文件" }, { status: 400 });
+    }
+    if (file.size > MAX_FILE_SIZE) {
+      return NextResponse.json(
+        { error: "CSV 文件不能超过 5 MB" },
+        { status: 413 },
+      );
+    }
+
+    const content = await file.text();
     const taskId = await createAnalysisTask(
       JSON.stringify({
         fileName: file.name,

@@ -6,35 +6,47 @@ import { db } from "~/server/db";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
+const optionalText = z
+  .string()
+  .trim()
+  .optional()
+  .transform((value) => (value && value.length > 0 ? value : null));
+
 const createRuleSchema = z.object({
-  key: z.string().trim().min(1, "key 不能为空").max(255),
-  rule: z.string().trim().min(1, "rule 不能为空"),
-  explain: z.string().trim().min(1, "explain 不能为空"),
+  enName: z.string().trim().min(1, "英文字段名不能为空").max(500),
+  zhName: z.string().trim().min(1, "中文意思不能为空").max(500),
+  significance: optionalText,
+  errorRange: optionalText,
+  exceptionRange: optionalText,
+  normalRange: optionalText,
+  suggestion: optionalText,
 });
 
+function serializeRule(
+  rule: Awaited<ReturnType<typeof db.fieldGovernanceRule.create>>,
+) {
+  return {
+    ...rule,
+    createdAt: rule.createdAt.toISOString(),
+    updatedAt: rule.updatedAt.toISOString(),
+  };
+}
+
 export async function GET() {
-  const rules = await db.ruleLibrary.findMany({
-    orderBy: [{ createdAt: "desc" }],
+  const rules = await db.fieldGovernanceRule.findMany({
+    orderBy: [{ id: "asc" }],
   });
 
-  return NextResponse.json(
-    rules.map((rule) => ({
-      ...rule,
-      createdAt: rule.createdAt.toISOString(),
-    })),
-  );
+  return NextResponse.json(rules.map(serializeRule));
 }
 
 export async function POST(request: Request) {
   let input: z.infer<typeof createRuleSchema> | undefined;
   try {
     input = createRuleSchema.parse(await request.json());
-    const rule = await db.ruleLibrary.create({ data: input });
+    const rule = await db.fieldGovernanceRule.create({ data: input });
 
-    return NextResponse.json(
-      { ...rule, createdAt: rule.createdAt.toISOString() },
-      { status: 201 },
-    );
+    return NextResponse.json(serializeRule(rule), { status: 201 });
   } catch (error) {
     if (
       error &&
@@ -43,7 +55,7 @@ export async function POST(request: Request) {
       error.code === "P2002"
     ) {
       return NextResponse.json(
-        { error: `key“${input?.key ?? ""}”已存在` },
+        { error: `英文字段名“${input?.enName ?? ""}”已存在` },
         { status: 409 },
       );
     }

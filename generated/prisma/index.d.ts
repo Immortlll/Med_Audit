@@ -19,6 +19,11 @@ export type PrismaPromise<T> = $Public.PrismaPromise<T>
  */
 export type RuleLibrary = $Result.DefaultSelection<Prisma.$RuleLibraryPayload>
 /**
+ * Model FieldGovernanceRule
+ * 
+ */
+export type FieldGovernanceRule = $Result.DefaultSelection<Prisma.$FieldGovernanceRulePayload>
+/**
  * Model TravelTask
  * 
  */
@@ -156,6 +161,16 @@ export class PrismaClient<
     * ```
     */
   get ruleLibrary(): Prisma.RuleLibraryDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.fieldGovernanceRule`: Exposes CRUD operations for the **FieldGovernanceRule** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more FieldGovernanceRules
+    * const fieldGovernanceRules = await prisma.fieldGovernanceRule.findMany()
+    * ```
+    */
+  get fieldGovernanceRule(): Prisma.FieldGovernanceRuleDelegate<ExtArgs, ClientOptions>;
 
   /**
    * `prisma.travelTask`: Exposes CRUD operations for the **TravelTask** model.
@@ -618,6 +633,7 @@ export namespace Prisma {
 
   export const ModelName: {
     RuleLibrary: 'RuleLibrary',
+    FieldGovernanceRule: 'FieldGovernanceRule',
     TravelTask: 'TravelTask',
     TravelTaskLog: 'TravelTaskLog'
   };
@@ -638,7 +654,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "ruleLibrary" | "travelTask" | "travelTaskLog"
+      modelProps: "ruleLibrary" | "fieldGovernanceRule" | "travelTask" | "travelTaskLog"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -713,6 +729,80 @@ export namespace Prisma {
           count: {
             args: Prisma.RuleLibraryCountArgs<ExtArgs>
             result: $Utils.Optional<RuleLibraryCountAggregateOutputType> | number
+          }
+        }
+      }
+      FieldGovernanceRule: {
+        payload: Prisma.$FieldGovernanceRulePayload<ExtArgs>
+        fields: Prisma.FieldGovernanceRuleFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.FieldGovernanceRuleFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldGovernanceRulePayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.FieldGovernanceRuleFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldGovernanceRulePayload>
+          }
+          findFirst: {
+            args: Prisma.FieldGovernanceRuleFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldGovernanceRulePayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.FieldGovernanceRuleFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldGovernanceRulePayload>
+          }
+          findMany: {
+            args: Prisma.FieldGovernanceRuleFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldGovernanceRulePayload>[]
+          }
+          create: {
+            args: Prisma.FieldGovernanceRuleCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldGovernanceRulePayload>
+          }
+          createMany: {
+            args: Prisma.FieldGovernanceRuleCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.FieldGovernanceRuleCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldGovernanceRulePayload>[]
+          }
+          delete: {
+            args: Prisma.FieldGovernanceRuleDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldGovernanceRulePayload>
+          }
+          update: {
+            args: Prisma.FieldGovernanceRuleUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldGovernanceRulePayload>
+          }
+          deleteMany: {
+            args: Prisma.FieldGovernanceRuleDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.FieldGovernanceRuleUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.FieldGovernanceRuleUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldGovernanceRulePayload>[]
+          }
+          upsert: {
+            args: Prisma.FieldGovernanceRuleUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldGovernanceRulePayload>
+          }
+          aggregate: {
+            args: Prisma.FieldGovernanceRuleAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateFieldGovernanceRule>
+          }
+          groupBy: {
+            args: Prisma.FieldGovernanceRuleGroupByArgs<ExtArgs>
+            result: $Utils.Optional<FieldGovernanceRuleGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.FieldGovernanceRuleCountArgs<ExtArgs>
+            result: $Utils.Optional<FieldGovernanceRuleCountAggregateOutputType> | number
           }
         }
       }
@@ -961,6 +1051,7 @@ export namespace Prisma {
   }
   export type GlobalOmitConfig = {
     ruleLibrary?: RuleLibraryOmit
+    fieldGovernanceRule?: FieldGovernanceRuleOmit
     travelTask?: TravelTaskOmit
     travelTaskLog?: TravelTaskLogOmit
   }
@@ -2065,6 +2156,1100 @@ export namespace Prisma {
      * Omit specific fields from the RuleLibrary
      */
     omit?: RuleLibraryOmit<ExtArgs> | null
+  }
+
+
+  /**
+   * Model FieldGovernanceRule
+   */
+
+  export type AggregateFieldGovernanceRule = {
+    _count: FieldGovernanceRuleCountAggregateOutputType | null
+    _avg: FieldGovernanceRuleAvgAggregateOutputType | null
+    _sum: FieldGovernanceRuleSumAggregateOutputType | null
+    _min: FieldGovernanceRuleMinAggregateOutputType | null
+    _max: FieldGovernanceRuleMaxAggregateOutputType | null
+  }
+
+  export type FieldGovernanceRuleAvgAggregateOutputType = {
+    id: number | null
+  }
+
+  export type FieldGovernanceRuleSumAggregateOutputType = {
+    id: number | null
+  }
+
+  export type FieldGovernanceRuleMinAggregateOutputType = {
+    id: number | null
+    enName: string | null
+    zhName: string | null
+    significance: string | null
+    errorRange: string | null
+    exceptionRange: string | null
+    normalRange: string | null
+    suggestion: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type FieldGovernanceRuleMaxAggregateOutputType = {
+    id: number | null
+    enName: string | null
+    zhName: string | null
+    significance: string | null
+    errorRange: string | null
+    exceptionRange: string | null
+    normalRange: string | null
+    suggestion: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type FieldGovernanceRuleCountAggregateOutputType = {
+    id: number
+    enName: number
+    zhName: number
+    significance: number
+    errorRange: number
+    exceptionRange: number
+    normalRange: number
+    suggestion: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type FieldGovernanceRuleAvgAggregateInputType = {
+    id?: true
+  }
+
+  export type FieldGovernanceRuleSumAggregateInputType = {
+    id?: true
+  }
+
+  export type FieldGovernanceRuleMinAggregateInputType = {
+    id?: true
+    enName?: true
+    zhName?: true
+    significance?: true
+    errorRange?: true
+    exceptionRange?: true
+    normalRange?: true
+    suggestion?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type FieldGovernanceRuleMaxAggregateInputType = {
+    id?: true
+    enName?: true
+    zhName?: true
+    significance?: true
+    errorRange?: true
+    exceptionRange?: true
+    normalRange?: true
+    suggestion?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type FieldGovernanceRuleCountAggregateInputType = {
+    id?: true
+    enName?: true
+    zhName?: true
+    significance?: true
+    errorRange?: true
+    exceptionRange?: true
+    normalRange?: true
+    suggestion?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type FieldGovernanceRuleAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which FieldGovernanceRule to aggregate.
+     */
+    where?: FieldGovernanceRuleWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of FieldGovernanceRules to fetch.
+     */
+    orderBy?: FieldGovernanceRuleOrderByWithRelationInput | FieldGovernanceRuleOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: FieldGovernanceRuleWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` FieldGovernanceRules from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` FieldGovernanceRules.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned FieldGovernanceRules
+    **/
+    _count?: true | FieldGovernanceRuleCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: FieldGovernanceRuleAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: FieldGovernanceRuleSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: FieldGovernanceRuleMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: FieldGovernanceRuleMaxAggregateInputType
+  }
+
+  export type GetFieldGovernanceRuleAggregateType<T extends FieldGovernanceRuleAggregateArgs> = {
+        [P in keyof T & keyof AggregateFieldGovernanceRule]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateFieldGovernanceRule[P]>
+      : GetScalarType<T[P], AggregateFieldGovernanceRule[P]>
+  }
+
+
+
+
+  export type FieldGovernanceRuleGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: FieldGovernanceRuleWhereInput
+    orderBy?: FieldGovernanceRuleOrderByWithAggregationInput | FieldGovernanceRuleOrderByWithAggregationInput[]
+    by: FieldGovernanceRuleScalarFieldEnum[] | FieldGovernanceRuleScalarFieldEnum
+    having?: FieldGovernanceRuleScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: FieldGovernanceRuleCountAggregateInputType | true
+    _avg?: FieldGovernanceRuleAvgAggregateInputType
+    _sum?: FieldGovernanceRuleSumAggregateInputType
+    _min?: FieldGovernanceRuleMinAggregateInputType
+    _max?: FieldGovernanceRuleMaxAggregateInputType
+  }
+
+  export type FieldGovernanceRuleGroupByOutputType = {
+    id: number
+    enName: string
+    zhName: string
+    significance: string | null
+    errorRange: string | null
+    exceptionRange: string | null
+    normalRange: string | null
+    suggestion: string | null
+    createdAt: Date
+    updatedAt: Date
+    _count: FieldGovernanceRuleCountAggregateOutputType | null
+    _avg: FieldGovernanceRuleAvgAggregateOutputType | null
+    _sum: FieldGovernanceRuleSumAggregateOutputType | null
+    _min: FieldGovernanceRuleMinAggregateOutputType | null
+    _max: FieldGovernanceRuleMaxAggregateOutputType | null
+  }
+
+  type GetFieldGovernanceRuleGroupByPayload<T extends FieldGovernanceRuleGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<FieldGovernanceRuleGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof FieldGovernanceRuleGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], FieldGovernanceRuleGroupByOutputType[P]>
+            : GetScalarType<T[P], FieldGovernanceRuleGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type FieldGovernanceRuleSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    enName?: boolean
+    zhName?: boolean
+    significance?: boolean
+    errorRange?: boolean
+    exceptionRange?: boolean
+    normalRange?: boolean
+    suggestion?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["fieldGovernanceRule"]>
+
+  export type FieldGovernanceRuleSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    enName?: boolean
+    zhName?: boolean
+    significance?: boolean
+    errorRange?: boolean
+    exceptionRange?: boolean
+    normalRange?: boolean
+    suggestion?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["fieldGovernanceRule"]>
+
+  export type FieldGovernanceRuleSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    enName?: boolean
+    zhName?: boolean
+    significance?: boolean
+    errorRange?: boolean
+    exceptionRange?: boolean
+    normalRange?: boolean
+    suggestion?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["fieldGovernanceRule"]>
+
+  export type FieldGovernanceRuleSelectScalar = {
+    id?: boolean
+    enName?: boolean
+    zhName?: boolean
+    significance?: boolean
+    errorRange?: boolean
+    exceptionRange?: boolean
+    normalRange?: boolean
+    suggestion?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type FieldGovernanceRuleOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "enName" | "zhName" | "significance" | "errorRange" | "exceptionRange" | "normalRange" | "suggestion" | "createdAt" | "updatedAt", ExtArgs["result"]["fieldGovernanceRule"]>
+
+  export type $FieldGovernanceRulePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "FieldGovernanceRule"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: number
+      enName: string
+      zhName: string
+      significance: string | null
+      errorRange: string | null
+      exceptionRange: string | null
+      normalRange: string | null
+      suggestion: string | null
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["fieldGovernanceRule"]>
+    composites: {}
+  }
+
+  type FieldGovernanceRuleGetPayload<S extends boolean | null | undefined | FieldGovernanceRuleDefaultArgs> = $Result.GetResult<Prisma.$FieldGovernanceRulePayload, S>
+
+  type FieldGovernanceRuleCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<FieldGovernanceRuleFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: FieldGovernanceRuleCountAggregateInputType | true
+    }
+
+  export interface FieldGovernanceRuleDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['FieldGovernanceRule'], meta: { name: 'FieldGovernanceRule' } }
+    /**
+     * Find zero or one FieldGovernanceRule that matches the filter.
+     * @param {FieldGovernanceRuleFindUniqueArgs} args - Arguments to find a FieldGovernanceRule
+     * @example
+     * // Get one FieldGovernanceRule
+     * const fieldGovernanceRule = await prisma.fieldGovernanceRule.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends FieldGovernanceRuleFindUniqueArgs>(args: SelectSubset<T, FieldGovernanceRuleFindUniqueArgs<ExtArgs>>): Prisma__FieldGovernanceRuleClient<$Result.GetResult<Prisma.$FieldGovernanceRulePayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one FieldGovernanceRule that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {FieldGovernanceRuleFindUniqueOrThrowArgs} args - Arguments to find a FieldGovernanceRule
+     * @example
+     * // Get one FieldGovernanceRule
+     * const fieldGovernanceRule = await prisma.fieldGovernanceRule.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends FieldGovernanceRuleFindUniqueOrThrowArgs>(args: SelectSubset<T, FieldGovernanceRuleFindUniqueOrThrowArgs<ExtArgs>>): Prisma__FieldGovernanceRuleClient<$Result.GetResult<Prisma.$FieldGovernanceRulePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first FieldGovernanceRule that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FieldGovernanceRuleFindFirstArgs} args - Arguments to find a FieldGovernanceRule
+     * @example
+     * // Get one FieldGovernanceRule
+     * const fieldGovernanceRule = await prisma.fieldGovernanceRule.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends FieldGovernanceRuleFindFirstArgs>(args?: SelectSubset<T, FieldGovernanceRuleFindFirstArgs<ExtArgs>>): Prisma__FieldGovernanceRuleClient<$Result.GetResult<Prisma.$FieldGovernanceRulePayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first FieldGovernanceRule that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FieldGovernanceRuleFindFirstOrThrowArgs} args - Arguments to find a FieldGovernanceRule
+     * @example
+     * // Get one FieldGovernanceRule
+     * const fieldGovernanceRule = await prisma.fieldGovernanceRule.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends FieldGovernanceRuleFindFirstOrThrowArgs>(args?: SelectSubset<T, FieldGovernanceRuleFindFirstOrThrowArgs<ExtArgs>>): Prisma__FieldGovernanceRuleClient<$Result.GetResult<Prisma.$FieldGovernanceRulePayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more FieldGovernanceRules that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FieldGovernanceRuleFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all FieldGovernanceRules
+     * const fieldGovernanceRules = await prisma.fieldGovernanceRule.findMany()
+     * 
+     * // Get first 10 FieldGovernanceRules
+     * const fieldGovernanceRules = await prisma.fieldGovernanceRule.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const fieldGovernanceRuleWithIdOnly = await prisma.fieldGovernanceRule.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends FieldGovernanceRuleFindManyArgs>(args?: SelectSubset<T, FieldGovernanceRuleFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FieldGovernanceRulePayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a FieldGovernanceRule.
+     * @param {FieldGovernanceRuleCreateArgs} args - Arguments to create a FieldGovernanceRule.
+     * @example
+     * // Create one FieldGovernanceRule
+     * const FieldGovernanceRule = await prisma.fieldGovernanceRule.create({
+     *   data: {
+     *     // ... data to create a FieldGovernanceRule
+     *   }
+     * })
+     * 
+     */
+    create<T extends FieldGovernanceRuleCreateArgs>(args: SelectSubset<T, FieldGovernanceRuleCreateArgs<ExtArgs>>): Prisma__FieldGovernanceRuleClient<$Result.GetResult<Prisma.$FieldGovernanceRulePayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many FieldGovernanceRules.
+     * @param {FieldGovernanceRuleCreateManyArgs} args - Arguments to create many FieldGovernanceRules.
+     * @example
+     * // Create many FieldGovernanceRules
+     * const fieldGovernanceRule = await prisma.fieldGovernanceRule.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends FieldGovernanceRuleCreateManyArgs>(args?: SelectSubset<T, FieldGovernanceRuleCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many FieldGovernanceRules and returns the data saved in the database.
+     * @param {FieldGovernanceRuleCreateManyAndReturnArgs} args - Arguments to create many FieldGovernanceRules.
+     * @example
+     * // Create many FieldGovernanceRules
+     * const fieldGovernanceRule = await prisma.fieldGovernanceRule.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many FieldGovernanceRules and only return the `id`
+     * const fieldGovernanceRuleWithIdOnly = await prisma.fieldGovernanceRule.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends FieldGovernanceRuleCreateManyAndReturnArgs>(args?: SelectSubset<T, FieldGovernanceRuleCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FieldGovernanceRulePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a FieldGovernanceRule.
+     * @param {FieldGovernanceRuleDeleteArgs} args - Arguments to delete one FieldGovernanceRule.
+     * @example
+     * // Delete one FieldGovernanceRule
+     * const FieldGovernanceRule = await prisma.fieldGovernanceRule.delete({
+     *   where: {
+     *     // ... filter to delete one FieldGovernanceRule
+     *   }
+     * })
+     * 
+     */
+    delete<T extends FieldGovernanceRuleDeleteArgs>(args: SelectSubset<T, FieldGovernanceRuleDeleteArgs<ExtArgs>>): Prisma__FieldGovernanceRuleClient<$Result.GetResult<Prisma.$FieldGovernanceRulePayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one FieldGovernanceRule.
+     * @param {FieldGovernanceRuleUpdateArgs} args - Arguments to update one FieldGovernanceRule.
+     * @example
+     * // Update one FieldGovernanceRule
+     * const fieldGovernanceRule = await prisma.fieldGovernanceRule.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends FieldGovernanceRuleUpdateArgs>(args: SelectSubset<T, FieldGovernanceRuleUpdateArgs<ExtArgs>>): Prisma__FieldGovernanceRuleClient<$Result.GetResult<Prisma.$FieldGovernanceRulePayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more FieldGovernanceRules.
+     * @param {FieldGovernanceRuleDeleteManyArgs} args - Arguments to filter FieldGovernanceRules to delete.
+     * @example
+     * // Delete a few FieldGovernanceRules
+     * const { count } = await prisma.fieldGovernanceRule.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends FieldGovernanceRuleDeleteManyArgs>(args?: SelectSubset<T, FieldGovernanceRuleDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more FieldGovernanceRules.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FieldGovernanceRuleUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many FieldGovernanceRules
+     * const fieldGovernanceRule = await prisma.fieldGovernanceRule.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends FieldGovernanceRuleUpdateManyArgs>(args: SelectSubset<T, FieldGovernanceRuleUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more FieldGovernanceRules and returns the data updated in the database.
+     * @param {FieldGovernanceRuleUpdateManyAndReturnArgs} args - Arguments to update many FieldGovernanceRules.
+     * @example
+     * // Update many FieldGovernanceRules
+     * const fieldGovernanceRule = await prisma.fieldGovernanceRule.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more FieldGovernanceRules and only return the `id`
+     * const fieldGovernanceRuleWithIdOnly = await prisma.fieldGovernanceRule.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends FieldGovernanceRuleUpdateManyAndReturnArgs>(args: SelectSubset<T, FieldGovernanceRuleUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FieldGovernanceRulePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one FieldGovernanceRule.
+     * @param {FieldGovernanceRuleUpsertArgs} args - Arguments to update or create a FieldGovernanceRule.
+     * @example
+     * // Update or create a FieldGovernanceRule
+     * const fieldGovernanceRule = await prisma.fieldGovernanceRule.upsert({
+     *   create: {
+     *     // ... data to create a FieldGovernanceRule
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the FieldGovernanceRule we want to update
+     *   }
+     * })
+     */
+    upsert<T extends FieldGovernanceRuleUpsertArgs>(args: SelectSubset<T, FieldGovernanceRuleUpsertArgs<ExtArgs>>): Prisma__FieldGovernanceRuleClient<$Result.GetResult<Prisma.$FieldGovernanceRulePayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of FieldGovernanceRules.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FieldGovernanceRuleCountArgs} args - Arguments to filter FieldGovernanceRules to count.
+     * @example
+     * // Count the number of FieldGovernanceRules
+     * const count = await prisma.fieldGovernanceRule.count({
+     *   where: {
+     *     // ... the filter for the FieldGovernanceRules we want to count
+     *   }
+     * })
+    **/
+    count<T extends FieldGovernanceRuleCountArgs>(
+      args?: Subset<T, FieldGovernanceRuleCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], FieldGovernanceRuleCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a FieldGovernanceRule.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FieldGovernanceRuleAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends FieldGovernanceRuleAggregateArgs>(args: Subset<T, FieldGovernanceRuleAggregateArgs>): Prisma.PrismaPromise<GetFieldGovernanceRuleAggregateType<T>>
+
+    /**
+     * Group by FieldGovernanceRule.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FieldGovernanceRuleGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends FieldGovernanceRuleGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: FieldGovernanceRuleGroupByArgs['orderBy'] }
+        : { orderBy?: FieldGovernanceRuleGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, FieldGovernanceRuleGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetFieldGovernanceRuleGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the FieldGovernanceRule model
+   */
+  readonly fields: FieldGovernanceRuleFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for FieldGovernanceRule.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__FieldGovernanceRuleClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the FieldGovernanceRule model
+   */
+  interface FieldGovernanceRuleFieldRefs {
+    readonly id: FieldRef<"FieldGovernanceRule", 'Int'>
+    readonly enName: FieldRef<"FieldGovernanceRule", 'String'>
+    readonly zhName: FieldRef<"FieldGovernanceRule", 'String'>
+    readonly significance: FieldRef<"FieldGovernanceRule", 'String'>
+    readonly errorRange: FieldRef<"FieldGovernanceRule", 'String'>
+    readonly exceptionRange: FieldRef<"FieldGovernanceRule", 'String'>
+    readonly normalRange: FieldRef<"FieldGovernanceRule", 'String'>
+    readonly suggestion: FieldRef<"FieldGovernanceRule", 'String'>
+    readonly createdAt: FieldRef<"FieldGovernanceRule", 'DateTime'>
+    readonly updatedAt: FieldRef<"FieldGovernanceRule", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * FieldGovernanceRule findUnique
+   */
+  export type FieldGovernanceRuleFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldGovernanceRule
+     */
+    select?: FieldGovernanceRuleSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldGovernanceRule
+     */
+    omit?: FieldGovernanceRuleOmit<ExtArgs> | null
+    /**
+     * Filter, which FieldGovernanceRule to fetch.
+     */
+    where: FieldGovernanceRuleWhereUniqueInput
+  }
+
+  /**
+   * FieldGovernanceRule findUniqueOrThrow
+   */
+  export type FieldGovernanceRuleFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldGovernanceRule
+     */
+    select?: FieldGovernanceRuleSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldGovernanceRule
+     */
+    omit?: FieldGovernanceRuleOmit<ExtArgs> | null
+    /**
+     * Filter, which FieldGovernanceRule to fetch.
+     */
+    where: FieldGovernanceRuleWhereUniqueInput
+  }
+
+  /**
+   * FieldGovernanceRule findFirst
+   */
+  export type FieldGovernanceRuleFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldGovernanceRule
+     */
+    select?: FieldGovernanceRuleSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldGovernanceRule
+     */
+    omit?: FieldGovernanceRuleOmit<ExtArgs> | null
+    /**
+     * Filter, which FieldGovernanceRule to fetch.
+     */
+    where?: FieldGovernanceRuleWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of FieldGovernanceRules to fetch.
+     */
+    orderBy?: FieldGovernanceRuleOrderByWithRelationInput | FieldGovernanceRuleOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for FieldGovernanceRules.
+     */
+    cursor?: FieldGovernanceRuleWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` FieldGovernanceRules from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` FieldGovernanceRules.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of FieldGovernanceRules.
+     */
+    distinct?: FieldGovernanceRuleScalarFieldEnum | FieldGovernanceRuleScalarFieldEnum[]
+  }
+
+  /**
+   * FieldGovernanceRule findFirstOrThrow
+   */
+  export type FieldGovernanceRuleFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldGovernanceRule
+     */
+    select?: FieldGovernanceRuleSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldGovernanceRule
+     */
+    omit?: FieldGovernanceRuleOmit<ExtArgs> | null
+    /**
+     * Filter, which FieldGovernanceRule to fetch.
+     */
+    where?: FieldGovernanceRuleWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of FieldGovernanceRules to fetch.
+     */
+    orderBy?: FieldGovernanceRuleOrderByWithRelationInput | FieldGovernanceRuleOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for FieldGovernanceRules.
+     */
+    cursor?: FieldGovernanceRuleWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` FieldGovernanceRules from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` FieldGovernanceRules.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of FieldGovernanceRules.
+     */
+    distinct?: FieldGovernanceRuleScalarFieldEnum | FieldGovernanceRuleScalarFieldEnum[]
+  }
+
+  /**
+   * FieldGovernanceRule findMany
+   */
+  export type FieldGovernanceRuleFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldGovernanceRule
+     */
+    select?: FieldGovernanceRuleSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldGovernanceRule
+     */
+    omit?: FieldGovernanceRuleOmit<ExtArgs> | null
+    /**
+     * Filter, which FieldGovernanceRules to fetch.
+     */
+    where?: FieldGovernanceRuleWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of FieldGovernanceRules to fetch.
+     */
+    orderBy?: FieldGovernanceRuleOrderByWithRelationInput | FieldGovernanceRuleOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing FieldGovernanceRules.
+     */
+    cursor?: FieldGovernanceRuleWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` FieldGovernanceRules from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` FieldGovernanceRules.
+     */
+    skip?: number
+    distinct?: FieldGovernanceRuleScalarFieldEnum | FieldGovernanceRuleScalarFieldEnum[]
+  }
+
+  /**
+   * FieldGovernanceRule create
+   */
+  export type FieldGovernanceRuleCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldGovernanceRule
+     */
+    select?: FieldGovernanceRuleSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldGovernanceRule
+     */
+    omit?: FieldGovernanceRuleOmit<ExtArgs> | null
+    /**
+     * The data needed to create a FieldGovernanceRule.
+     */
+    data: XOR<FieldGovernanceRuleCreateInput, FieldGovernanceRuleUncheckedCreateInput>
+  }
+
+  /**
+   * FieldGovernanceRule createMany
+   */
+  export type FieldGovernanceRuleCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many FieldGovernanceRules.
+     */
+    data: FieldGovernanceRuleCreateManyInput | FieldGovernanceRuleCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * FieldGovernanceRule createManyAndReturn
+   */
+  export type FieldGovernanceRuleCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldGovernanceRule
+     */
+    select?: FieldGovernanceRuleSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldGovernanceRule
+     */
+    omit?: FieldGovernanceRuleOmit<ExtArgs> | null
+    /**
+     * The data used to create many FieldGovernanceRules.
+     */
+    data: FieldGovernanceRuleCreateManyInput | FieldGovernanceRuleCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * FieldGovernanceRule update
+   */
+  export type FieldGovernanceRuleUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldGovernanceRule
+     */
+    select?: FieldGovernanceRuleSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldGovernanceRule
+     */
+    omit?: FieldGovernanceRuleOmit<ExtArgs> | null
+    /**
+     * The data needed to update a FieldGovernanceRule.
+     */
+    data: XOR<FieldGovernanceRuleUpdateInput, FieldGovernanceRuleUncheckedUpdateInput>
+    /**
+     * Choose, which FieldGovernanceRule to update.
+     */
+    where: FieldGovernanceRuleWhereUniqueInput
+  }
+
+  /**
+   * FieldGovernanceRule updateMany
+   */
+  export type FieldGovernanceRuleUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update FieldGovernanceRules.
+     */
+    data: XOR<FieldGovernanceRuleUpdateManyMutationInput, FieldGovernanceRuleUncheckedUpdateManyInput>
+    /**
+     * Filter which FieldGovernanceRules to update
+     */
+    where?: FieldGovernanceRuleWhereInput
+    /**
+     * Limit how many FieldGovernanceRules to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * FieldGovernanceRule updateManyAndReturn
+   */
+  export type FieldGovernanceRuleUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldGovernanceRule
+     */
+    select?: FieldGovernanceRuleSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldGovernanceRule
+     */
+    omit?: FieldGovernanceRuleOmit<ExtArgs> | null
+    /**
+     * The data used to update FieldGovernanceRules.
+     */
+    data: XOR<FieldGovernanceRuleUpdateManyMutationInput, FieldGovernanceRuleUncheckedUpdateManyInput>
+    /**
+     * Filter which FieldGovernanceRules to update
+     */
+    where?: FieldGovernanceRuleWhereInput
+    /**
+     * Limit how many FieldGovernanceRules to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * FieldGovernanceRule upsert
+   */
+  export type FieldGovernanceRuleUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldGovernanceRule
+     */
+    select?: FieldGovernanceRuleSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldGovernanceRule
+     */
+    omit?: FieldGovernanceRuleOmit<ExtArgs> | null
+    /**
+     * The filter to search for the FieldGovernanceRule to update in case it exists.
+     */
+    where: FieldGovernanceRuleWhereUniqueInput
+    /**
+     * In case the FieldGovernanceRule found by the `where` argument doesn't exist, create a new FieldGovernanceRule with this data.
+     */
+    create: XOR<FieldGovernanceRuleCreateInput, FieldGovernanceRuleUncheckedCreateInput>
+    /**
+     * In case the FieldGovernanceRule was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<FieldGovernanceRuleUpdateInput, FieldGovernanceRuleUncheckedUpdateInput>
+  }
+
+  /**
+   * FieldGovernanceRule delete
+   */
+  export type FieldGovernanceRuleDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldGovernanceRule
+     */
+    select?: FieldGovernanceRuleSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldGovernanceRule
+     */
+    omit?: FieldGovernanceRuleOmit<ExtArgs> | null
+    /**
+     * Filter which FieldGovernanceRule to delete.
+     */
+    where: FieldGovernanceRuleWhereUniqueInput
+  }
+
+  /**
+   * FieldGovernanceRule deleteMany
+   */
+  export type FieldGovernanceRuleDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which FieldGovernanceRules to delete
+     */
+    where?: FieldGovernanceRuleWhereInput
+    /**
+     * Limit how many FieldGovernanceRules to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * FieldGovernanceRule without action
+   */
+  export type FieldGovernanceRuleDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldGovernanceRule
+     */
+    select?: FieldGovernanceRuleSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldGovernanceRule
+     */
+    omit?: FieldGovernanceRuleOmit<ExtArgs> | null
   }
 
 
@@ -4294,6 +5479,22 @@ export namespace Prisma {
   export type RuleLibraryScalarFieldEnum = (typeof RuleLibraryScalarFieldEnum)[keyof typeof RuleLibraryScalarFieldEnum]
 
 
+  export const FieldGovernanceRuleScalarFieldEnum: {
+    id: 'id',
+    enName: 'enName',
+    zhName: 'zhName',
+    significance: 'significance',
+    errorRange: 'errorRange',
+    exceptionRange: 'exceptionRange',
+    normalRange: 'normalRange',
+    suggestion: 'suggestion',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type FieldGovernanceRuleScalarFieldEnum = (typeof FieldGovernanceRuleScalarFieldEnum)[keyof typeof FieldGovernanceRuleScalarFieldEnum]
+
+
   export const TravelTaskScalarFieldEnum: {
     id: 'id',
     userInput: 'userInput',
@@ -4394,20 +5595,6 @@ export namespace Prisma {
 
 
   /**
-   * Reference to a field of type 'BigInt'
-   */
-  export type BigIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BigInt'>
-    
-
-
-  /**
-   * Reference to a field of type 'BigInt[]'
-   */
-  export type ListBigIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BigInt[]'>
-    
-
-
-  /**
    * Reference to a field of type 'Int'
    */
   export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int'>
@@ -4418,6 +5605,20 @@ export namespace Prisma {
    * Reference to a field of type 'Int[]'
    */
   export type ListIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int[]'>
+    
+
+
+  /**
+   * Reference to a field of type 'BigInt'
+   */
+  export type BigIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BigInt'>
+    
+
+
+  /**
+   * Reference to a field of type 'BigInt[]'
+   */
+  export type ListBigIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BigInt[]'>
     
 
 
@@ -4502,6 +5703,85 @@ export namespace Prisma {
     rule?: StringWithAggregatesFilter<"RuleLibrary"> | string
     explain?: StringWithAggregatesFilter<"RuleLibrary"> | string
     createdAt?: DateTimeWithAggregatesFilter<"RuleLibrary"> | Date | string
+  }
+
+  export type FieldGovernanceRuleWhereInput = {
+    AND?: FieldGovernanceRuleWhereInput | FieldGovernanceRuleWhereInput[]
+    OR?: FieldGovernanceRuleWhereInput[]
+    NOT?: FieldGovernanceRuleWhereInput | FieldGovernanceRuleWhereInput[]
+    id?: IntFilter<"FieldGovernanceRule"> | number
+    enName?: StringFilter<"FieldGovernanceRule"> | string
+    zhName?: StringFilter<"FieldGovernanceRule"> | string
+    significance?: StringNullableFilter<"FieldGovernanceRule"> | string | null
+    errorRange?: StringNullableFilter<"FieldGovernanceRule"> | string | null
+    exceptionRange?: StringNullableFilter<"FieldGovernanceRule"> | string | null
+    normalRange?: StringNullableFilter<"FieldGovernanceRule"> | string | null
+    suggestion?: StringNullableFilter<"FieldGovernanceRule"> | string | null
+    createdAt?: DateTimeFilter<"FieldGovernanceRule"> | Date | string
+    updatedAt?: DateTimeFilter<"FieldGovernanceRule"> | Date | string
+  }
+
+  export type FieldGovernanceRuleOrderByWithRelationInput = {
+    id?: SortOrder
+    enName?: SortOrder
+    zhName?: SortOrder
+    significance?: SortOrderInput | SortOrder
+    errorRange?: SortOrderInput | SortOrder
+    exceptionRange?: SortOrderInput | SortOrder
+    normalRange?: SortOrderInput | SortOrder
+    suggestion?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type FieldGovernanceRuleWhereUniqueInput = Prisma.AtLeast<{
+    id?: number
+    enName?: string
+    AND?: FieldGovernanceRuleWhereInput | FieldGovernanceRuleWhereInput[]
+    OR?: FieldGovernanceRuleWhereInput[]
+    NOT?: FieldGovernanceRuleWhereInput | FieldGovernanceRuleWhereInput[]
+    zhName?: StringFilter<"FieldGovernanceRule"> | string
+    significance?: StringNullableFilter<"FieldGovernanceRule"> | string | null
+    errorRange?: StringNullableFilter<"FieldGovernanceRule"> | string | null
+    exceptionRange?: StringNullableFilter<"FieldGovernanceRule"> | string | null
+    normalRange?: StringNullableFilter<"FieldGovernanceRule"> | string | null
+    suggestion?: StringNullableFilter<"FieldGovernanceRule"> | string | null
+    createdAt?: DateTimeFilter<"FieldGovernanceRule"> | Date | string
+    updatedAt?: DateTimeFilter<"FieldGovernanceRule"> | Date | string
+  }, "id" | "enName">
+
+  export type FieldGovernanceRuleOrderByWithAggregationInput = {
+    id?: SortOrder
+    enName?: SortOrder
+    zhName?: SortOrder
+    significance?: SortOrderInput | SortOrder
+    errorRange?: SortOrderInput | SortOrder
+    exceptionRange?: SortOrderInput | SortOrder
+    normalRange?: SortOrderInput | SortOrder
+    suggestion?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: FieldGovernanceRuleCountOrderByAggregateInput
+    _avg?: FieldGovernanceRuleAvgOrderByAggregateInput
+    _max?: FieldGovernanceRuleMaxOrderByAggregateInput
+    _min?: FieldGovernanceRuleMinOrderByAggregateInput
+    _sum?: FieldGovernanceRuleSumOrderByAggregateInput
+  }
+
+  export type FieldGovernanceRuleScalarWhereWithAggregatesInput = {
+    AND?: FieldGovernanceRuleScalarWhereWithAggregatesInput | FieldGovernanceRuleScalarWhereWithAggregatesInput[]
+    OR?: FieldGovernanceRuleScalarWhereWithAggregatesInput[]
+    NOT?: FieldGovernanceRuleScalarWhereWithAggregatesInput | FieldGovernanceRuleScalarWhereWithAggregatesInput[]
+    id?: IntWithAggregatesFilter<"FieldGovernanceRule"> | number
+    enName?: StringWithAggregatesFilter<"FieldGovernanceRule"> | string
+    zhName?: StringWithAggregatesFilter<"FieldGovernanceRule"> | string
+    significance?: StringNullableWithAggregatesFilter<"FieldGovernanceRule"> | string | null
+    errorRange?: StringNullableWithAggregatesFilter<"FieldGovernanceRule"> | string | null
+    exceptionRange?: StringNullableWithAggregatesFilter<"FieldGovernanceRule"> | string | null
+    normalRange?: StringNullableWithAggregatesFilter<"FieldGovernanceRule"> | string | null
+    suggestion?: StringNullableWithAggregatesFilter<"FieldGovernanceRule"> | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"FieldGovernanceRule"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"FieldGovernanceRule"> | Date | string
   }
 
   export type TravelTaskWhereInput = {
@@ -4685,6 +5965,94 @@ export namespace Prisma {
     rule?: StringFieldUpdateOperationsInput | string
     explain?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type FieldGovernanceRuleCreateInput = {
+    enName: string
+    zhName: string
+    significance?: string | null
+    errorRange?: string | null
+    exceptionRange?: string | null
+    normalRange?: string | null
+    suggestion?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type FieldGovernanceRuleUncheckedCreateInput = {
+    id?: number
+    enName: string
+    zhName: string
+    significance?: string | null
+    errorRange?: string | null
+    exceptionRange?: string | null
+    normalRange?: string | null
+    suggestion?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type FieldGovernanceRuleUpdateInput = {
+    enName?: StringFieldUpdateOperationsInput | string
+    zhName?: StringFieldUpdateOperationsInput | string
+    significance?: NullableStringFieldUpdateOperationsInput | string | null
+    errorRange?: NullableStringFieldUpdateOperationsInput | string | null
+    exceptionRange?: NullableStringFieldUpdateOperationsInput | string | null
+    normalRange?: NullableStringFieldUpdateOperationsInput | string | null
+    suggestion?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type FieldGovernanceRuleUncheckedUpdateInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    enName?: StringFieldUpdateOperationsInput | string
+    zhName?: StringFieldUpdateOperationsInput | string
+    significance?: NullableStringFieldUpdateOperationsInput | string | null
+    errorRange?: NullableStringFieldUpdateOperationsInput | string | null
+    exceptionRange?: NullableStringFieldUpdateOperationsInput | string | null
+    normalRange?: NullableStringFieldUpdateOperationsInput | string | null
+    suggestion?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type FieldGovernanceRuleCreateManyInput = {
+    id?: number
+    enName: string
+    zhName: string
+    significance?: string | null
+    errorRange?: string | null
+    exceptionRange?: string | null
+    normalRange?: string | null
+    suggestion?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type FieldGovernanceRuleUpdateManyMutationInput = {
+    enName?: StringFieldUpdateOperationsInput | string
+    zhName?: StringFieldUpdateOperationsInput | string
+    significance?: NullableStringFieldUpdateOperationsInput | string | null
+    errorRange?: NullableStringFieldUpdateOperationsInput | string | null
+    exceptionRange?: NullableStringFieldUpdateOperationsInput | string | null
+    normalRange?: NullableStringFieldUpdateOperationsInput | string | null
+    suggestion?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type FieldGovernanceRuleUncheckedUpdateManyInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    enName?: StringFieldUpdateOperationsInput | string
+    zhName?: StringFieldUpdateOperationsInput | string
+    significance?: NullableStringFieldUpdateOperationsInput | string | null
+    errorRange?: NullableStringFieldUpdateOperationsInput | string | null
+    exceptionRange?: NullableStringFieldUpdateOperationsInput | string | null
+    normalRange?: NullableStringFieldUpdateOperationsInput | string | null
+    suggestion?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type TravelTaskCreateInput = {
@@ -4932,6 +6300,17 @@ export namespace Prisma {
     _max?: NestedDateTimeFilter<$PrismaModel>
   }
 
+  export type IntFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel>
+    in?: number[] | ListIntFieldRefInput<$PrismaModel>
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel>
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntFilter<$PrismaModel> | number
+  }
+
   export type StringNullableFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel> | null
     in?: string[] | ListStringFieldRefInput<$PrismaModel> | null
@@ -4947,15 +6326,96 @@ export namespace Prisma {
     not?: NestedStringNullableFilter<$PrismaModel> | string | null
   }
 
+  export type SortOrderInput = {
+    sort: SortOrder
+    nulls?: NullsOrder
+  }
+
+  export type FieldGovernanceRuleCountOrderByAggregateInput = {
+    id?: SortOrder
+    enName?: SortOrder
+    zhName?: SortOrder
+    significance?: SortOrder
+    errorRange?: SortOrder
+    exceptionRange?: SortOrder
+    normalRange?: SortOrder
+    suggestion?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type FieldGovernanceRuleAvgOrderByAggregateInput = {
+    id?: SortOrder
+  }
+
+  export type FieldGovernanceRuleMaxOrderByAggregateInput = {
+    id?: SortOrder
+    enName?: SortOrder
+    zhName?: SortOrder
+    significance?: SortOrder
+    errorRange?: SortOrder
+    exceptionRange?: SortOrder
+    normalRange?: SortOrder
+    suggestion?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type FieldGovernanceRuleMinOrderByAggregateInput = {
+    id?: SortOrder
+    enName?: SortOrder
+    zhName?: SortOrder
+    significance?: SortOrder
+    errorRange?: SortOrder
+    exceptionRange?: SortOrder
+    normalRange?: SortOrder
+    suggestion?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type FieldGovernanceRuleSumOrderByAggregateInput = {
+    id?: SortOrder
+  }
+
+  export type IntWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel>
+    in?: number[] | ListIntFieldRefInput<$PrismaModel>
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel>
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntWithAggregatesFilter<$PrismaModel> | number
+    _count?: NestedIntFilter<$PrismaModel>
+    _avg?: NestedFloatFilter<$PrismaModel>
+    _sum?: NestedIntFilter<$PrismaModel>
+    _min?: NestedIntFilter<$PrismaModel>
+    _max?: NestedIntFilter<$PrismaModel>
+  }
+
+  export type StringNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: string | StringFieldRefInput<$PrismaModel> | null
+    in?: string[] | ListStringFieldRefInput<$PrismaModel> | null
+    notIn?: string[] | ListStringFieldRefInput<$PrismaModel> | null
+    lt?: string | StringFieldRefInput<$PrismaModel>
+    lte?: string | StringFieldRefInput<$PrismaModel>
+    gt?: string | StringFieldRefInput<$PrismaModel>
+    gte?: string | StringFieldRefInput<$PrismaModel>
+    contains?: string | StringFieldRefInput<$PrismaModel>
+    startsWith?: string | StringFieldRefInput<$PrismaModel>
+    endsWith?: string | StringFieldRefInput<$PrismaModel>
+    mode?: QueryMode
+    not?: NestedStringNullableWithAggregatesFilter<$PrismaModel> | string | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedStringNullableFilter<$PrismaModel>
+    _max?: NestedStringNullableFilter<$PrismaModel>
+  }
+
   export type TravelTaskLogListRelationFilter = {
     every?: TravelTaskLogWhereInput
     some?: TravelTaskLogWhereInput
     none?: TravelTaskLogWhereInput
-  }
-
-  export type SortOrderInput = {
-    sort: SortOrder
-    nulls?: NullsOrder
   }
 
   export type TravelTaskLogOrderByRelationAggregateInput = {
@@ -4989,24 +6449,6 @@ export namespace Prisma {
     updatedAt?: SortOrder
   }
 
-  export type StringNullableWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: string | StringFieldRefInput<$PrismaModel> | null
-    in?: string[] | ListStringFieldRefInput<$PrismaModel> | null
-    notIn?: string[] | ListStringFieldRefInput<$PrismaModel> | null
-    lt?: string | StringFieldRefInput<$PrismaModel>
-    lte?: string | StringFieldRefInput<$PrismaModel>
-    gt?: string | StringFieldRefInput<$PrismaModel>
-    gte?: string | StringFieldRefInput<$PrismaModel>
-    contains?: string | StringFieldRefInput<$PrismaModel>
-    startsWith?: string | StringFieldRefInput<$PrismaModel>
-    endsWith?: string | StringFieldRefInput<$PrismaModel>
-    mode?: QueryMode
-    not?: NestedStringNullableWithAggregatesFilter<$PrismaModel> | string | null
-    _count?: NestedIntNullableFilter<$PrismaModel>
-    _min?: NestedStringNullableFilter<$PrismaModel>
-    _max?: NestedStringNullableFilter<$PrismaModel>
-  }
-
   export type BigIntFilter<$PrismaModel = never> = {
     equals?: bigint | number | BigIntFieldRefInput<$PrismaModel>
     in?: bigint[] | number[] | ListBigIntFieldRefInput<$PrismaModel>
@@ -5016,17 +6458,6 @@ export namespace Prisma {
     gt?: bigint | number | BigIntFieldRefInput<$PrismaModel>
     gte?: bigint | number | BigIntFieldRefInput<$PrismaModel>
     not?: NestedBigIntFilter<$PrismaModel> | bigint | number
-  }
-
-  export type IntFilter<$PrismaModel = never> = {
-    equals?: number | IntFieldRefInput<$PrismaModel>
-    in?: number[] | ListIntFieldRefInput<$PrismaModel>
-    notIn?: number[] | ListIntFieldRefInput<$PrismaModel>
-    lt?: number | IntFieldRefInput<$PrismaModel>
-    lte?: number | IntFieldRefInput<$PrismaModel>
-    gt?: number | IntFieldRefInput<$PrismaModel>
-    gte?: number | IntFieldRefInput<$PrismaModel>
-    not?: NestedIntFilter<$PrismaModel> | number
   }
   export type JsonNullableFilter<$PrismaModel = never> =
     | PatchUndefined<
@@ -5110,22 +6541,6 @@ export namespace Prisma {
     _min?: NestedBigIntFilter<$PrismaModel>
     _max?: NestedBigIntFilter<$PrismaModel>
   }
-
-  export type IntWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: number | IntFieldRefInput<$PrismaModel>
-    in?: number[] | ListIntFieldRefInput<$PrismaModel>
-    notIn?: number[] | ListIntFieldRefInput<$PrismaModel>
-    lt?: number | IntFieldRefInput<$PrismaModel>
-    lte?: number | IntFieldRefInput<$PrismaModel>
-    gt?: number | IntFieldRefInput<$PrismaModel>
-    gte?: number | IntFieldRefInput<$PrismaModel>
-    not?: NestedIntWithAggregatesFilter<$PrismaModel> | number
-    _count?: NestedIntFilter<$PrismaModel>
-    _avg?: NestedFloatFilter<$PrismaModel>
-    _sum?: NestedIntFilter<$PrismaModel>
-    _min?: NestedIntFilter<$PrismaModel>
-    _max?: NestedIntFilter<$PrismaModel>
-  }
   export type JsonNullableWithAggregatesFilter<$PrismaModel = never> =
     | PatchUndefined<
         Either<Required<JsonNullableWithAggregatesFilterBase<$PrismaModel>>, Exclude<keyof Required<JsonNullableWithAggregatesFilterBase<$PrismaModel>>, 'path'>>,
@@ -5161,6 +6576,18 @@ export namespace Prisma {
     set?: Date | string
   }
 
+  export type NullableStringFieldUpdateOperationsInput = {
+    set?: string | null
+  }
+
+  export type IntFieldUpdateOperationsInput = {
+    set?: number
+    increment?: number
+    decrement?: number
+    multiply?: number
+    divide?: number
+  }
+
   export type TravelTaskLogCreateNestedManyWithoutTaskInput = {
     create?: XOR<TravelTaskLogCreateWithoutTaskInput, TravelTaskLogUncheckedCreateWithoutTaskInput> | TravelTaskLogCreateWithoutTaskInput[] | TravelTaskLogUncheckedCreateWithoutTaskInput[]
     connectOrCreate?: TravelTaskLogCreateOrConnectWithoutTaskInput | TravelTaskLogCreateOrConnectWithoutTaskInput[]
@@ -5173,10 +6600,6 @@ export namespace Prisma {
     connectOrCreate?: TravelTaskLogCreateOrConnectWithoutTaskInput | TravelTaskLogCreateOrConnectWithoutTaskInput[]
     createMany?: TravelTaskLogCreateManyTaskInputEnvelope
     connect?: TravelTaskLogWhereUniqueInput | TravelTaskLogWhereUniqueInput[]
-  }
-
-  export type NullableStringFieldUpdateOperationsInput = {
-    set?: string | null
   }
 
   export type TravelTaskLogUpdateManyWithoutTaskNestedInput = {
@@ -5219,14 +6642,6 @@ export namespace Prisma {
     decrement?: bigint | number
     multiply?: bigint | number
     divide?: bigint | number
-  }
-
-  export type IntFieldUpdateOperationsInput = {
-    set?: number
-    increment?: number
-    decrement?: number
-    multiply?: number
-    divide?: number
   }
 
   export type TravelTaskUpdateOneRequiredWithoutLogsNestedInput = {
@@ -5343,6 +6758,33 @@ export namespace Prisma {
     not?: NestedStringNullableFilter<$PrismaModel> | string | null
   }
 
+  export type NestedIntWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel>
+    in?: number[] | ListIntFieldRefInput<$PrismaModel>
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel>
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntWithAggregatesFilter<$PrismaModel> | number
+    _count?: NestedIntFilter<$PrismaModel>
+    _avg?: NestedFloatFilter<$PrismaModel>
+    _sum?: NestedIntFilter<$PrismaModel>
+    _min?: NestedIntFilter<$PrismaModel>
+    _max?: NestedIntFilter<$PrismaModel>
+  }
+
+  export type NestedFloatFilter<$PrismaModel = never> = {
+    equals?: number | FloatFieldRefInput<$PrismaModel>
+    in?: number[] | ListFloatFieldRefInput<$PrismaModel>
+    notIn?: number[] | ListFloatFieldRefInput<$PrismaModel>
+    lt?: number | FloatFieldRefInput<$PrismaModel>
+    lte?: number | FloatFieldRefInput<$PrismaModel>
+    gt?: number | FloatFieldRefInput<$PrismaModel>
+    gte?: number | FloatFieldRefInput<$PrismaModel>
+    not?: NestedFloatFilter<$PrismaModel> | number
+  }
+
   export type NestedStringNullableWithAggregatesFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel> | null
     in?: string[] | ListStringFieldRefInput<$PrismaModel> | null
@@ -5396,33 +6838,6 @@ export namespace Prisma {
     _sum?: NestedBigIntFilter<$PrismaModel>
     _min?: NestedBigIntFilter<$PrismaModel>
     _max?: NestedBigIntFilter<$PrismaModel>
-  }
-
-  export type NestedFloatFilter<$PrismaModel = never> = {
-    equals?: number | FloatFieldRefInput<$PrismaModel>
-    in?: number[] | ListFloatFieldRefInput<$PrismaModel>
-    notIn?: number[] | ListFloatFieldRefInput<$PrismaModel>
-    lt?: number | FloatFieldRefInput<$PrismaModel>
-    lte?: number | FloatFieldRefInput<$PrismaModel>
-    gt?: number | FloatFieldRefInput<$PrismaModel>
-    gte?: number | FloatFieldRefInput<$PrismaModel>
-    not?: NestedFloatFilter<$PrismaModel> | number
-  }
-
-  export type NestedIntWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: number | IntFieldRefInput<$PrismaModel>
-    in?: number[] | ListIntFieldRefInput<$PrismaModel>
-    notIn?: number[] | ListIntFieldRefInput<$PrismaModel>
-    lt?: number | IntFieldRefInput<$PrismaModel>
-    lte?: number | IntFieldRefInput<$PrismaModel>
-    gt?: number | IntFieldRefInput<$PrismaModel>
-    gte?: number | IntFieldRefInput<$PrismaModel>
-    not?: NestedIntWithAggregatesFilter<$PrismaModel> | number
-    _count?: NestedIntFilter<$PrismaModel>
-    _avg?: NestedFloatFilter<$PrismaModel>
-    _sum?: NestedIntFilter<$PrismaModel>
-    _min?: NestedIntFilter<$PrismaModel>
-    _max?: NestedIntFilter<$PrismaModel>
   }
   export type NestedJsonNullableFilter<$PrismaModel = never> =
     | PatchUndefined<

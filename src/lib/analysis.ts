@@ -72,6 +72,18 @@ type CompiledNumericRule = {
   suggest: (value: number) => string;
 };
 
+async function readModelJson<T>(response: Response, source: string) {
+  const text = await response.text();
+  if (!text.trim()) {
+    throw new Error(`${source} returned an empty response`);
+  }
+  try {
+    return JSON.parse(text) as T;
+  } catch {
+    throw new Error(`${source} returned a non-JSON response`);
+  }
+}
+
 function percentile(values: number[], ratio: number) {
   const position = (values.length - 1) * ratio;
   const lower = Math.floor(position);
@@ -194,9 +206,7 @@ function conditionPrefix(normalized: string, index: number) {
 }
 
 function hasProhibitedPrefix(prefix: string) {
-  return /(不能|不得|不允许|禁止|不可|异常|不合规|非法|无效|错误)/.test(
-    prefix,
-  );
+  return /(不能|不得|不允许|禁止|不可|异常|不合规|非法|无效|错误)/.test(prefix);
 }
 
 function shouldInvertCondition(
@@ -628,9 +638,9 @@ export async function reviewColumnWithDeepSeek(
       throw new Error(`DeepSeek 请求失败：${response.status}`);
     }
 
-    const payload = (await response.json()) as {
+    const payload = await readModelJson<{
       choices?: Array<{ message?: { content?: string } }>;
-    };
+    }>(response, "DeepSeek");
     const content = payload.choices?.[0]?.message?.content;
     if (!content) continue;
 
@@ -728,7 +738,11 @@ function agentPriorityScore(anomaly: Anomaly) {
     score += 60;
   }
   if (AGENT_KEY_FIELDS.has(anomaly.column)) score += 20;
-  if (/conflict|illegal|missing|缺失|非法|冲突|outside|unknown/i.test(anomaly.reason)) {
+  if (
+    /conflict|illegal|missing|缺失|非法|冲突|outside|unknown/i.test(
+      anomaly.reason,
+    )
+  ) {
     score += 10;
   }
   if (anomaly.ruleType === "lung_cancer_rule") score += 5;
@@ -784,7 +798,9 @@ function normalizeAgentAction(
   return "review";
 }
 
-function normalizeAgentConfidence(value: unknown): NonNullable<Anomaly["agentConfidence"]> {
+function normalizeAgentConfidence(
+  value: unknown,
+): NonNullable<Anomaly["agentConfidence"]> {
   return value === "low" || value === "high" ? value : "medium";
 }
 
@@ -800,7 +816,10 @@ type AgentRequestItem = {
   context: Record<string, string>;
 };
 
-function buildAgentItems(data: ParsedCsv, candidates: Anomaly[]): AgentRequestItem[] {
+function buildAgentItems(
+  data: ParsedCsv,
+  candidates: Anomaly[],
+): AgentRequestItem[] {
   return candidates.map((anomaly) => ({
     rowIndex: anomaly.rowIndex,
     field: anomaly.column,
@@ -835,8 +854,7 @@ async function requestAgentReviews(
         {
           role: "user",
           content: JSON.stringify({
-            task:
-              "只复核这些 block/error 和 review/warning 数据质控问题。只附加解释，不覆盖规则结果，不处理标准化 info，不建议自动修改医学关键字段。每条 agentReason 控制在 60 个汉字以内。",
+            task: "只复核这些 block/error 和 review/warning 数据质控问题。只附加解释，不覆盖规则结果，不处理标准化 info，不建议自动修改医学关键字段。每条 agentReason 控制在 60 个汉字以内。",
             items,
             responseSchema: [
               {
@@ -860,9 +878,9 @@ async function requestAgentReviews(
     throw new Error(`Agent request failed: ${response.status}`);
   }
 
-  const payload = (await response.json()) as {
+  const payload = await readModelJson<{
     choices?: Array<{ message?: { content?: string } }>;
-  };
+  }>(response, "Agent");
   const content = payload.choices?.[0]?.message?.content;
   if (!content) return [];
   return extractAgentJson(content);
@@ -876,7 +894,11 @@ export async function reviewAnomaliesWithAgent(
     return { anomalies, aiUsed: false, message: "Agent review disabled" };
   }
   if (!env.AGENT_API_KEY) {
-    return { anomalies, aiUsed: false, message: "Agent API key not configured" };
+    return {
+      anomalies,
+      aiUsed: false,
+      message: "Agent API key not configured",
+    };
   }
 
   const candidates = anomalies
@@ -884,7 +906,11 @@ export async function reviewAnomaliesWithAgent(
     .sort((a, b) => agentPriorityScore(b) - agentPriorityScore(a))
     .slice(0, env.AGENT_MAX_ITEMS);
   if (candidates.length === 0) {
-    return { anomalies, aiUsed: false, message: "No block/review candidates for Agent" };
+    return {
+      anomalies,
+      aiUsed: false,
+      message: "No block/review candidates for Agent",
+    };
   }
 
   let reviews: AgentReviewItem[] = [];
@@ -896,7 +922,10 @@ export async function reviewAnomaliesWithAgent(
       env.AGENT_TIMEOUT_MS,
     );
   } catch (firstError) {
-    const fallbackCandidates = candidates.slice(0, Math.min(5, candidates.length));
+    const fallbackCandidates = candidates.slice(
+      0,
+      Math.min(5, candidates.length),
+    );
     requestedCount = fallbackCandidates.length;
     retryUsed = true;
     try {
@@ -929,7 +958,10 @@ export async function reviewAnomaliesWithAgent(
       if (!review) return anomaly;
       return {
         ...anomaly,
-        agentAction: normalizeAgentAction(review.agentAction, anomaly.suggestedAction),
+        agentAction: normalizeAgentAction(
+          review.agentAction,
+          anomaly.suggestedAction,
+        ),
         agentReason: review.agentReason ?? "",
         agentConfidence: normalizeAgentConfidence(review.confidence),
         agentShouldAutoModify: false,

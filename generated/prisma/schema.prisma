@@ -21,6 +21,21 @@ model RuleLibrary {
   @@map("rule_library")
 }
 
+model FieldGovernanceRule {
+  id             Int      @id @default(autoincrement())
+  enName         String   @unique @map("en_name") @db.VarChar(500)
+  zhName         String   @map("zh_name") @db.VarChar(500)
+  significance   String?
+  errorRange     String?  @map("error_range")
+  exceptionRange String?  @map("exception_range")
+  normalRange    String?  @map("normal_range")
+  suggestion     String?
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@map("field_governance_rules")
+}
+
 model TravelTask {
   id          String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   userInput   String          @map("user_input")

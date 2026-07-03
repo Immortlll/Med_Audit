@@ -3,7 +3,9 @@
 import {
   type ChangeEvent,
   type DragEvent,
+  type FormEvent,
   type PointerEvent as ReactPointerEvent,
+  useEffect,
   useMemo,
   useRef,
   useState,
@@ -115,15 +117,26 @@ type ColumnProgress = {
   progress: number;
   profile: ColumnProfile;
   anomalyCount: number;
-  matchedRule?: RuleRecord | null;
+  matchedRule?: MatchedRuleRecord | null;
 };
 
-type RuleRecord = {
-  id: string;
+type MatchedRuleRecord = {
   key: string;
   rule: string;
   explain: string;
+};
+
+type RuleRecord = {
+  id: number;
+  enName: string;
+  zhName: string;
+  significance: string | null;
+  errorRange: string | null;
+  exceptionRange: string | null;
+  normalRange: string | null;
+  suggestion: string | null;
   createdAt: string;
+  updatedAt: string;
 };
 
 type AnalysisLog = {
@@ -149,10 +162,45 @@ type TaskResponse = {
   nextCursor: string;
 };
 
+type RulePanelSize = {
+  width: number;
+  height: number;
+};
+
+const RULE_PANEL_SIZE_STORAGE_KEY = "field-governance-rule-panel-size";
+const DEFAULT_RULE_PANEL_SIZE: RulePanelSize = { width: 980, height: 720 };
+const AUTH_STORAGE_KEY = "yibao-login-authenticated";
+const LOGIN_USERNAME = "admin";
+const LOGIN_PASSWORD = "20260703";
+
 function formatBytes(bytes: number) {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
   return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+}
+
+async function readJsonResponse<T>(
+  response: Response,
+  fallbackMessage: string,
+) {
+  const text = await response.text();
+  if (!text.trim()) {
+    throw new Error(
+      response.ok
+        ? fallbackMessage
+        : `${fallbackMessage}：服务器返回空响应 (${response.status})`,
+    );
+  }
+
+  try {
+    return JSON.parse(text) as T;
+  } catch {
+    throw new Error(
+      response.ok
+        ? `${fallbackMessage}：服务器返回了非 JSON 响应`
+        : `${fallbackMessage}：服务器返回了非 JSON 响应 (${response.status})`,
+    );
+  }
 }
 
 function severityText(severity: Anomaly["severity"]) {
@@ -201,7 +249,10 @@ function isActionableReplacement(anomaly: Anomaly) {
     return false;
   }
   if (anomaly.suggestedAction) {
-    return anomaly.suggestedAction === "standardize" && Boolean(anomaly.suggestedValue);
+    return (
+      anomaly.suggestedAction === "standardize" &&
+      Boolean(anomaly.suggestedValue)
+    );
   }
   return Boolean(anomaly.suggestedValue);
 }
@@ -237,12 +288,91 @@ function isIssueAnomaly(anomaly: Anomaly) {
 }
 
 function isStandardizationInfo(anomaly: Anomaly) {
-  return anomaly.severity === "info" || anomaly.suggestedAction === "standardize";
+  return (
+    anomaly.severity === "info" || anomaly.suggestedAction === "standardize"
+  );
 }
 
-type IssueFilter = "issues" | "block" | "review" | "statistical" | "standardize" | "agent" | "all";
+type IssueFilter =
+  | "issues"
+  | "block"
+  | "review"
+  | "statistical"
+  | "standardize"
+  | "agent"
+  | "all";
 
-export default function Home() {
+function LoginScreen({ onLogin }: { onLogin: () => void }) {
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+
+  function submitLogin(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (username.trim() === LOGIN_USERNAME && password === LOGIN_PASSWORD) {
+      window.localStorage.setItem(AUTH_STORAGE_KEY, "true");
+      setError("");
+      onLogin();
+      return;
+    }
+    setError("用户名或密码不正确");
+  }
+
+  return (
+    <main className="flex min-h-screen items-center justify-center bg-[#f4f7f9] px-5 text-[#17232b]">
+      <section className="w-full max-w-md border border-[#d9e2e6] bg-white p-8 shadow-xl">
+        <div>
+          <p className="text-sm font-semibold text-[#14766f]">医保数据清洗台</p>
+          <h1 className="mt-2 text-2xl font-semibold">登录</h1>
+        </div>
+
+        <form className="mt-8 space-y-5" onSubmit={submitLogin}>
+          <label className="block text-sm font-medium">
+            用户名
+            <input
+              value={username}
+              onChange={(event) => {
+                setUsername(event.target.value);
+                setError("");
+              }}
+              autoComplete="username"
+              className="mt-2 h-11 w-full border border-[#cbd6db] bg-white px-3 transition outline-none focus:border-[#14766f]"
+            />
+          </label>
+
+          <label className="block text-sm font-medium">
+            密码
+            <input
+              value={password}
+              onChange={(event) => {
+                setPassword(event.target.value);
+                setError("");
+              }}
+              type="password"
+              autoComplete="current-password"
+              className="mt-2 h-11 w-full border border-[#cbd6db] bg-white px-3 transition outline-none focus:border-[#14766f]"
+            />
+          </label>
+
+          {error && (
+            <p className="border-l-4 border-[#c04444] bg-[#fff3f2] px-3 py-2 text-sm text-[#8d2929]">
+              {error}
+            </p>
+          )}
+
+          <button
+            type="submit"
+            className="h-11 w-full bg-[#14766f] px-5 font-semibold text-white transition hover:bg-[#0f5e59]"
+          >
+            登录
+          </button>
+        </form>
+      </section>
+    </main>
+  );
+}
+
+function AppContent({ onLogout }: { onLogout: () => void }) {
   const analysisRunRef = useRef(0);
   const [file, setFile] = useState<File | null>(null);
   const [dragging, setDragging] = useState(false);
@@ -271,12 +401,15 @@ export default function Home() {
       if (issueFilter === "all") return true;
       if (issueFilter === "issues") return isIssueAnomaly(anomaly);
       if (issueFilter === "block") {
-        return anomaly.suggestedAction === "block" || anomaly.severity === "error";
+        return (
+          anomaly.suggestedAction === "block" || anomaly.severity === "error"
+        );
       }
       if (issueFilter === "review") {
         return anomaly.suggestedAction === "review" || anomaly.requiresReview;
       }
-      if (issueFilter === "statistical") return anomaly.ruleType === "statistical";
+      if (issueFilter === "statistical")
+        return anomaly.ruleType === "statistical";
       if (issueFilter === "standardize") return isStandardizationInfo(anomaly);
       if (issueFilter === "agent") return Boolean(anomaly.agentReason);
       return true;
@@ -336,14 +469,13 @@ export default function Home() {
         method: "POST",
         body: formData,
       });
-      if (!response.ok) {
-        const result = (await response.json()) as { error?: string };
-        throw new Error(result.error ?? "分析失败");
-      }
-      const created = (await response.json()) as {
+      const created = await readJsonResponse<{
         taskId?: string;
         error?: string;
-      };
+      }>(response, "创建分析任务失败");
+      if (!response.ok) {
+        throw new Error(created.error ?? "分析失败");
+      }
       if (!created.taskId) throw new Error(created.error ?? "任务创建失败");
 
       setTaskId(created.taskId);
@@ -355,9 +487,11 @@ export default function Home() {
           `/api/analyze/${created.taskId}?after=${cursor}`,
           { cache: "no-store" },
         );
-        const task = (await taskResponse.json()) as TaskResponse & {
-          error?: string;
-        };
+        const task = await readJsonResponse<
+          TaskResponse & {
+            error?: string;
+          }
+        >(taskResponse, "读取任务日志失败");
         if (!taskResponse.ok) {
           throw new Error(task.error ?? "读取任务日志失败");
         }
@@ -477,7 +611,8 @@ export default function Home() {
     try {
       const replacementsToApply = analysis.anomalies
         .filter(
-          (anomaly) => selected.has(anomaly.id) && canUserConfirmReplacement(anomaly),
+          (anomaly) =>
+            selected.has(anomaly.id) && canUserConfirmReplacement(anomaly),
         )
         .map((anomaly) => ({
           rowIndex: anomaly.rowIndex,
@@ -485,7 +620,8 @@ export default function Home() {
           value: currentManualValue(anomaly, replacements),
           suggestedValue: suggestedInputValue(anomaly),
           manualValue:
-            currentManualValue(anomaly, replacements) === suggestedInputValue(anomaly)
+            currentManualValue(anomaly, replacements) ===
+            suggestedInputValue(anomaly)
               ? ""
               : currentManualValue(anomaly, replacements),
           reason: anomaly.reason,
@@ -508,7 +644,9 @@ export default function Home() {
             ? { normalizedValue: anomaly.normalizedValue }
             : {}),
           ...(anomaly.ruleSource ? { ruleSource: anomaly.ruleSource } : {}),
-          ...(anomaly.agentReason ? { agentReviewReason: anomaly.agentReason } : {}),
+          ...(anomaly.agentReason
+            ? { agentReviewReason: anomaly.agentReason }
+            : {}),
         }));
       const response = await fetch("/api/process", {
         method: "POST",
@@ -519,9 +657,11 @@ export default function Home() {
           replacements: replacementsToApply,
         }),
       });
-      const result = (await response.json()) as ProcessResponse & {
-        error?: string;
-      };
+      const result = await readJsonResponse<
+        ProcessResponse & {
+          error?: string;
+        }
+      >(response, "处理失败");
       if (!response.ok) throw new Error(result.error ?? "处理失败");
 
       setProcessed(result);
@@ -586,7 +726,8 @@ export default function Home() {
           anomaly.originalValue ?? anomaly.value,
           anomaly.normalizedValue ?? "",
           suggestedInputValue(anomaly),
-          currentManualValue(anomaly, replacements) === suggestedInputValue(anomaly)
+          currentManualValue(anomaly, replacements) ===
+          suggestedInputValue(anomaly)
             ? ""
             : currentManualValue(anomaly, replacements),
           selected.has(anomaly.id) && canUserConfirmReplacement(anomaly)
@@ -610,7 +751,10 @@ export default function Home() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = analysis.fileName.replace(/\.csv$/i, "_quality_control.csv");
+    link.download = analysis.fileName.replace(
+      /\.csv$/i,
+      "_quality_control.csv",
+    );
     link.click();
     URL.revokeObjectURL(url);
   }
@@ -642,15 +786,24 @@ export default function Home() {
             <p className="text-lg font-semibold">医保数据清洗台</p>
             <p className="text-sm text-[#65757f]">异常检测与智能修复</p>
           </div>
-          {phase !== "upload" && (
+          <div className="flex items-center gap-4">
+            {phase !== "upload" && (
+              <button
+                type="button"
+                onClick={reset}
+                className="text-sm font-medium text-[#146c66] hover:text-[#0c4f4a]"
+              >
+                重新上传
+              </button>
+            )}
             <button
               type="button"
-              onClick={reset}
-              className="text-sm font-medium text-[#146c66] hover:text-[#0c4f4a]"
+              onClick={onLogout}
+              className="text-sm font-medium text-[#65757f] hover:text-[#17232b]"
             >
-              重新上传
+              退出登录
             </button>
-          )}
+          </div>
         </div>
       </header>
 
@@ -838,7 +991,10 @@ export default function Home() {
                 <Metric label="字段列" value={analysis.headers.length} />
                 <Metric
                   label="需关注问题"
-                  value={analysis.issueMetrics?.totalIssues ?? analysis.anomalies.filter(isIssueAnomaly).length}
+                  value={
+                    analysis.issueMetrics?.totalIssues ??
+                    analysis.anomalies.filter(isIssueAnomaly).length
+                  }
                 />
                 <Metric label="已选择" value={selected.size} />
               </div>
@@ -896,7 +1052,11 @@ export default function Home() {
                   </button>
                 ))}
                 <span className="ml-auto self-center text-sm text-[#65757f]">
-                  标准化提示 {analysis.issueMetrics?.infoCount ?? analysis.anomalies.filter(isStandardizationInfo).length} 项
+                  标准化提示{" "}
+                  {analysis.issueMetrics?.infoCount ??
+                    analysis.anomalies.filter(isStandardizationInfo)
+                      .length}{" "}
+                  项
                 </span>
               </div>
 
@@ -941,7 +1101,9 @@ export default function Home() {
                                   <input
                                     type="checkbox"
                                     checked={selected.has(anomaly.id)}
-                                    disabled={!canUserConfirmReplacement(anomaly)}
+                                    disabled={
+                                      !canUserConfirmReplacement(anomaly)
+                                    }
                                     onChange={() => toggleAnomaly(anomaly.id)}
                                     className="h-4 w-4 accent-[#14766f]"
                                     aria-label={`处理第 ${anomaly.rowIndex + 2} 行 ${anomaly.column}`}
@@ -973,7 +1135,8 @@ export default function Home() {
                                   {anomaly.requiresReview ? "是" : "否"}
                                 </td>
                                 <td className="py-3 font-medium">
-                                  {(anomaly.originalValue ?? anomaly.value) || "空值"}
+                                  {(anomaly.originalValue ?? anomaly.value) ||
+                                    "空值"}
                                 </td>
                                 <td className="max-w-[180px] py-3 pr-5 text-[#65757f]">
                                   {anomaly.normalizedValue ?? "-"}
@@ -990,11 +1153,15 @@ export default function Home() {
                                   {anomaly.agentReason ? (
                                     <>
                                       <span className="mb-1 inline-block bg-[#eef2f4] px-1.5 py-0.5">
-                                        {anomaly.agentAction ?? "review"} / {anomaly.agentConfidence ?? "medium"}
+                                        {anomaly.agentAction ?? "review"} /{" "}
+                                        {anomaly.agentConfidence ?? "medium"}
                                       </span>
                                       <p>{anomaly.agentReason}</p>
                                       <p className="mt-1">
-                                        自动修改：{anomaly.agentShouldAutoModify ? "是" : "否"}
+                                        自动修改：
+                                        {anomaly.agentShouldAutoModify
+                                          ? "是"
+                                          : "否"}
                                       </p>
                                     </>
                                   ) : (
@@ -1002,12 +1169,19 @@ export default function Home() {
                                   )}
                                 </td>
                                 <td className="max-w-[220px] py-3 pr-5 text-xs leading-5 text-[#65757f]">
-                                  {anomaly.evidence ?? anomaly.ruleSource ?? "-"}
+                                  {anomaly.evidence ??
+                                    anomaly.ruleSource ??
+                                    "-"}
                                 </td>
                                 <td className="py-3">
                                   <input
-                                    value={currentManualValue(anomaly, replacements)}
-                                    disabled={!canUserConfirmReplacement(anomaly)}
+                                    value={currentManualValue(
+                                      anomaly,
+                                      replacements,
+                                    )}
+                                    disabled={
+                                      !canUserConfirmReplacement(anomaly)
+                                    }
                                     onChange={(event) =>
                                       setReplacements((current) => ({
                                         ...current,
@@ -1175,8 +1349,19 @@ function RuleManager() {
   const [rules, setRules] = useState<RuleRecord[]>([]);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [editingId, setEditingId] = useState<string | null>(null);
-  const [form, setForm] = useState({ key: "", rule: "", explain: "" });
+  const [panelSize, setPanelSize] = useState<RulePanelSize>(
+    DEFAULT_RULE_PANEL_SIZE,
+  );
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [form, setForm] = useState({
+    enName: "",
+    zhName: "",
+    significance: "",
+    errorRange: "",
+    exceptionRange: "",
+    normalRange: "",
+    suggestion: "",
+  });
   const [error, setError] = useState("");
   const [position, setPosition] = useState<{ x: number; y: number } | null>(
     null,
@@ -1189,17 +1374,112 @@ function RuleManager() {
     top: number;
     moved: boolean;
   } | null>(null);
+  const resizeRef = useRef<{
+    pointerId: number;
+    startX: number;
+    startY: number;
+    width: number;
+    height: number;
+  } | null>(null);
+
+  function clampPanelSize(size: RulePanelSize) {
+    if (typeof window === "undefined") return size;
+    const availableWidth = Math.max(320, window.innerWidth - 24);
+    const availableHeight = Math.max(360, window.innerHeight - 24);
+    return {
+      width: Math.max(
+        Math.min(640, availableWidth),
+        Math.min(availableWidth, size.width),
+      ),
+      height: Math.max(
+        Math.min(440, availableHeight),
+        Math.min(availableHeight, size.height),
+      ),
+    };
+  }
+
+  function readSavedPanelSize() {
+    try {
+      const saved = window.localStorage.getItem(RULE_PANEL_SIZE_STORAGE_KEY);
+      if (!saved) return DEFAULT_RULE_PANEL_SIZE;
+      const parsed = JSON.parse(saved) as Partial<RulePanelSize>;
+      if (
+        typeof parsed.width !== "number" ||
+        typeof parsed.height !== "number"
+      ) {
+        return DEFAULT_RULE_PANEL_SIZE;
+      }
+      return clampPanelSize({ width: parsed.width, height: parsed.height });
+    } catch {
+      return DEFAULT_RULE_PANEL_SIZE;
+    }
+  }
+
+  function savePanelSize(size: RulePanelSize) {
+    window.localStorage.setItem(
+      RULE_PANEL_SIZE_STORAGE_KEY,
+      JSON.stringify(size),
+    );
+  }
+
+  function normalizeRuleRecord(value: unknown): RuleRecord | null {
+    if (!value || typeof value !== "object") return null;
+    const record = value as Record<string, unknown>;
+    const id = Number(record.id);
+    const enName =
+      typeof record.enName === "string"
+        ? record.enName
+        : typeof record.key === "string"
+          ? record.key
+          : "";
+    const zhName =
+      typeof record.zhName === "string"
+        ? record.zhName
+        : typeof record.explain === "string"
+          ? record.explain
+          : "";
+    if (!Number.isInteger(id) || !enName || !zhName) return null;
+    return {
+      id,
+      enName,
+      zhName,
+      significance:
+        typeof record.significance === "string" ? record.significance : null,
+      errorRange:
+        typeof record.errorRange === "string" ? record.errorRange : null,
+      exceptionRange:
+        typeof record.exceptionRange === "string"
+          ? record.exceptionRange
+          : null,
+      normalRange:
+        typeof record.normalRange === "string"
+          ? record.normalRange
+          : typeof record.rule === "string"
+            ? record.rule
+            : null,
+      suggestion:
+        typeof record.suggestion === "string" ? record.suggestion : null,
+      createdAt: typeof record.createdAt === "string" ? record.createdAt : "",
+      updatedAt: typeof record.updatedAt === "string" ? record.updatedAt : "",
+    };
+  }
 
   async function loadRules() {
     setLoading(true);
     setError("");
     try {
       const response = await fetch("/api/rules", { cache: "no-store" });
-      const result = (await response.json()) as RuleRecord[] & {
-        error?: string;
-      };
-      if (!response.ok) throw new Error(result.error ?? "读取规则失败");
-      setRules(result);
+      const result = await readJsonResponse<unknown>(response, "读取规则失败");
+      if (!response.ok) {
+        const errorResult = result as { error?: string };
+        throw new Error(errorResult.error ?? "读取规则失败");
+      }
+      const nextRules = Array.isArray(result)
+        ? result
+            .map((rule) => normalizeRuleRecord(rule))
+            .filter((rule): rule is RuleRecord => Boolean(rule))
+        : [];
+      setRules(nextRules);
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "读取规则失败");
     } finally {
@@ -1208,13 +1488,22 @@ function RuleManager() {
   }
 
   async function showPanel() {
+    setPanelSize(readSavedPanelSize());
     setOpen(true);
     await loadRules();
   }
 
   function resetForm() {
     setEditingId(null);
-    setForm({ key: "", rule: "", explain: "" });
+    setForm({
+      enName: "",
+      zhName: "",
+      significance: "",
+      errorRange: "",
+      exceptionRange: "",
+      normalRange: "",
+      suggestion: "",
+    });
     setError("");
   }
 
@@ -1230,9 +1519,11 @@ function RuleManager() {
           body: JSON.stringify(form),
         },
       );
-      const result = (await response.json()) as RuleRecord & {
-        error?: string;
-      };
+      const result = await readJsonResponse<
+        RuleRecord & {
+          error?: string;
+        }
+      >(response, "保存规则失败");
       if (!response.ok) throw new Error(result.error ?? "保存规则失败");
       resetForm();
       await loadRules();
@@ -1244,14 +1535,17 @@ function RuleManager() {
   }
 
   async function deleteRule(rule: RuleRecord) {
-    if (!window.confirm(`确认删除规则“${rule.key}”？`)) return;
+    if (!window.confirm(`确认删除规则“${rule.enName}”？`)) return;
     setError("");
     try {
       const response = await fetch(`/api/rules/${rule.id}`, {
         method: "DELETE",
       });
       if (!response.ok) {
-        const result = (await response.json()) as { error?: string };
+        const result = await readJsonResponse<{ error?: string }>(
+          response,
+          "删除规则失败",
+        );
         throw new Error(result.error ?? "删除规则失败");
       }
       if (editingId === rule.id) resetForm();
@@ -1294,6 +1588,41 @@ function RuleManager() {
     if (!drag.moved) void showPanel();
   }
 
+  function startResize(event: ReactPointerEvent<HTMLButtonElement>) {
+    event.preventDefault();
+    event.currentTarget.setPointerCapture(event.pointerId);
+    resizeRef.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      width: panelSize.width,
+      height: panelSize.height,
+    };
+  }
+
+  function moveResize(event: ReactPointerEvent<HTMLButtonElement>) {
+    const resize = resizeRef.current;
+    if (resize?.pointerId !== event.pointerId) return;
+    const nextSize = clampPanelSize({
+      width: resize.width + event.clientX - resize.startX,
+      height: resize.height + event.clientY - resize.startY,
+    });
+    setPanelSize(nextSize);
+  }
+
+  function endResize(event: ReactPointerEvent<HTMLButtonElement>) {
+    const resize = resizeRef.current;
+    if (resize?.pointerId !== event.pointerId) return;
+    event.currentTarget.releasePointerCapture(event.pointerId);
+    resizeRef.current = null;
+    const nextSize = clampPanelSize({
+      width: resize.width + event.clientX - resize.startX,
+      height: resize.height + event.clientY - resize.startY,
+    });
+    setPanelSize(nextSize);
+    savePanelSize(nextSize);
+  }
+
   return (
     <>
       <button
@@ -1301,7 +1630,7 @@ function RuleManager() {
         onPointerDown={startDrag}
         onPointerMove={moveDrag}
         onPointerUp={endDrag}
-        className="fixed z-40 grid h-16 w-16 touch-none place-items-center rounded-full bg-[#17232b] text-white shadow-xl transition select-none hover:scale-105 hover:bg-[#24353f]"
+        className="fixed z-40 grid h-16 w-16 touch-none place-items-center rounded-full border border-[#14766f]/30 bg-white/20 text-[#14766f] shadow-[0_14px_35px_rgba(20,118,111,0.18)] backdrop-blur-md transition select-none hover:scale-105 hover:bg-white/35"
         style={
           position
             ? { left: position.x, top: position.y }
@@ -1309,13 +1638,14 @@ function RuleManager() {
         }
         aria-label="打开规则库设置，可拖动"
       >
+        <span className="absolute inset-0 rounded-full border border-[#14766f]/25 bg-[#14766f]/10 motion-safe:animate-ping" />
         <svg
           aria-hidden="true"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
           strokeWidth="1.8"
-          className="h-9 w-9"
+          className="relative h-9 w-9 motion-safe:animate-pulse"
         >
           <path
             strokeLinecap="round"
@@ -1327,13 +1657,19 @@ function RuleManager() {
       </button>
 
       {open && (
-        <div className="fixed inset-0 z-50 bg-black/25 p-3 sm:p-6">
-          <section className="ml-auto flex h-full w-full max-w-2xl flex-col overflow-hidden bg-white shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/25 p-3 sm:p-6">
+          <section
+            className="relative flex max-h-full max-w-full flex-col overflow-hidden bg-white shadow-2xl"
+            style={{
+              width: panelSize.width,
+              height: panelSize.height,
+            }}
+          >
             <header className="flex items-start justify-between border-b border-[#dce4e8] p-5">
               <div>
                 <h2 className="text-xl font-semibold">规则库设置</h2>
                 <p className="mt-1 text-sm text-[#65757f]">
-                  key 必须与 CSV 表头完全一致，命中后参与 DeepSeek 复核。
+                  英文字段名必须与 CSV 表头完全一致，命中后参与字段规则复核。
                 </p>
               </div>
               <button
@@ -1346,9 +1682,9 @@ function RuleManager() {
               </button>
             </header>
 
-            <div className="grid min-h-0 flex-1 md:grid-cols-[280px_1fr]">
+            <div className="grid min-h-0 flex-1 md:grid-cols-[360px_1fr]">
               <form
-                className="border-b border-[#dce4e8] bg-[#f8fafb] p-5 md:border-r md:border-b-0"
+                className="min-h-0 overflow-y-auto border-b border-[#dce4e8] bg-[#f8fafb] p-5 md:border-r md:border-b-0"
                 onSubmit={(event) => {
                   event.preventDefault();
                   void saveRule();
@@ -1358,46 +1694,105 @@ function RuleManager() {
                   {editingId ? "编辑规则" : "新增规则"}
                 </h3>
                 <label className="mt-4 block text-sm font-medium">
-                  key
+                  英文字段名
                   <input
-                    value={form.key}
+                    value={form.enName}
                     onChange={(event) =>
                       setForm((current) => ({
                         ...current,
-                        key: event.target.value,
+                        enName: event.target.value,
                       }))
                     }
-                    placeholder="例如：医保编码"
+                    placeholder="例如：PatientID"
                     className="mt-1.5 h-10 w-full border border-[#cbd6db] bg-white px-3 outline-none focus:border-[#14766f]"
                   />
                 </label>
                 <label className="mt-4 block text-sm font-medium">
-                  rule(填写合规条件)
-                  <textarea
-                    value={form.rule}
+                  中文意思
+                  <input
+                    value={form.zhName}
                     onChange={(event) =>
                       setForm((current) => ({
                         ...current,
-                        rule: event.target.value,
+                        zhName: event.target.value,
                       }))
                     }
-                    placeholder="描述字段校验或修改规则"
-                    rows={5}
+                    placeholder="例如：患者编号"
+                    className="mt-1.5 h-10 w-full border border-[#cbd6db] bg-white px-3 outline-none focus:border-[#14766f]"
+                  />
+                </label>
+                <label className="mt-4 block text-sm font-medium">
+                  字段意义
+                  <textarea
+                    value={form.significance}
+                    onChange={(event) =>
+                      setForm((current) => ({
+                        ...current,
+                        significance: event.target.value,
+                      }))
+                    }
+                    placeholder="描述字段含义和治理价值"
+                    rows={3}
                     className="mt-1.5 w-full resize-y rounded-md border border-[#cbd6db] bg-white px-3 py-2 outline-none focus:border-[#14766f]"
                   />
                 </label>
                 <label className="mt-4 block text-sm font-medium">
-                  explain
+                  错误值范围
                   <textarea
-                    value={form.explain}
+                    value={form.errorRange}
                     onChange={(event) =>
                       setForm((current) => ({
                         ...current,
-                        explain: event.target.value,
+                        errorRange: event.target.value,
                       }))
                     }
-                    placeholder="解释规则用途和修改依据"
-                    rows={4}
+                    placeholder="例如：小于 0、格式不符合编码规则"
+                    rows={3}
+                    className="mt-1.5 w-full resize-y rounded-md border border-[#cbd6db] bg-white px-3 py-2 outline-none focus:border-[#14766f]"
+                  />
+                </label>
+                <label className="mt-4 block text-sm font-medium">
+                  异常值范围
+                  <textarea
+                    value={form.exceptionRange}
+                    onChange={(event) =>
+                      setForm((current) => ({
+                        ...current,
+                        exceptionRange: event.target.value,
+                      }))
+                    }
+                    placeholder="例如：超出合理业务区间但需人工确认"
+                    rows={3}
+                    className="mt-1.5 w-full resize-y rounded-md border border-[#cbd6db] bg-white px-3 py-2 outline-none focus:border-[#14766f]"
+                  />
+                </label>
+                <label className="mt-4 block text-sm font-medium">
+                  正常值范围
+                  <textarea
+                    value={form.normalRange}
+                    onChange={(event) =>
+                      setForm((current) => ({
+                        ...current,
+                        normalRange: event.target.value,
+                      }))
+                    }
+                    placeholder="例如：0 到 100，或合法枚举集合"
+                    rows={3}
+                    className="mt-1.5 w-full resize-y rounded-md border border-[#cbd6db] bg-white px-3 py-2 outline-none focus:border-[#14766f]"
+                  />
+                </label>
+                <label className="mt-4 block text-sm font-medium">
+                  系统审查建议
+                  <textarea
+                    value={form.suggestion}
+                    onChange={(event) =>
+                      setForm((current) => ({
+                        ...current,
+                        suggestion: event.target.value,
+                      }))
+                    }
+                    placeholder="描述命中规则后的处理建议"
+                    rows={3}
                     className="mt-1.5 w-full resize-y rounded-md border border-[#cbd6db] bg-white px-3 py-2 outline-none focus:border-[#14766f]"
                   />
                 </label>
@@ -1458,14 +1853,61 @@ function RuleManager() {
                         <div className="flex items-start justify-between gap-3">
                           <div className="min-w-0">
                             <h4 className="font-semibold break-all">
-                              {rule.key}
+                              {rule.enName}
                             </h4>
-                            <p className="mt-2 text-sm whitespace-pre-wrap text-[#465861]">
-                              {rule.rule}
+                            <p className="mt-1 text-sm text-[#65757f]">
+                              {rule.zhName}
                             </p>
-                            <p className="mt-2 bg-[#f4f7f8] p-2 text-xs leading-5 whitespace-pre-wrap text-[#65757f]">
-                              {rule.explain}
-                            </p>
+                            <dl className="mt-3 space-y-2 text-xs leading-5 text-[#465861]">
+                              {rule.significance && (
+                                <div>
+                                  <dt className="font-semibold">字段意义</dt>
+                                  <dd className="whitespace-pre-wrap">
+                                    {rule.significance}
+                                  </dd>
+                                </div>
+                              )}
+                              {rule.errorRange && (
+                                <div>
+                                  <dt className="font-semibold text-[#9f3030]">
+                                    错误值范围
+                                  </dt>
+                                  <dd className="whitespace-pre-wrap">
+                                    {rule.errorRange}
+                                  </dd>
+                                </div>
+                              )}
+                              {rule.exceptionRange && (
+                                <div>
+                                  <dt className="font-semibold text-[#8a5a08]">
+                                    异常值范围
+                                  </dt>
+                                  <dd className="whitespace-pre-wrap">
+                                    {rule.exceptionRange}
+                                  </dd>
+                                </div>
+                              )}
+                              {rule.normalRange && (
+                                <div>
+                                  <dt className="font-semibold text-[#0d625c]">
+                                    正常值范围
+                                  </dt>
+                                  <dd className="whitespace-pre-wrap">
+                                    {rule.normalRange}
+                                  </dd>
+                                </div>
+                              )}
+                              {rule.suggestion && (
+                                <div className="bg-[#f4f7f8] p-2 text-[#65757f]">
+                                  <dt className="font-semibold">
+                                    系统审查建议
+                                  </dt>
+                                  <dd className="whitespace-pre-wrap">
+                                    {rule.suggestion}
+                                  </dd>
+                                </div>
+                              )}
+                            </dl>
                           </div>
                           <div className="flex shrink-0 gap-2 text-sm">
                             <button
@@ -1473,9 +1915,13 @@ function RuleManager() {
                               onClick={() => {
                                 setEditingId(rule.id);
                                 setForm({
-                                  key: rule.key,
-                                  rule: rule.rule,
-                                  explain: rule.explain,
+                                  enName: rule.enName,
+                                  zhName: rule.zhName,
+                                  significance: rule.significance ?? "",
+                                  errorRange: rule.errorRange ?? "",
+                                  exceptionRange: rule.exceptionRange ?? "",
+                                  normalRange: rule.normalRange ?? "",
+                                  suggestion: rule.suggestion ?? "",
                                 });
                                 setError("");
                               }}
@@ -1498,6 +1944,15 @@ function RuleManager() {
                 )}
               </div>
             </div>
+            <button
+              type="button"
+              onPointerDown={startResize}
+              onPointerMove={moveResize}
+              onPointerUp={endResize}
+              onPointerCancel={endResize}
+              className="absolute right-1 bottom-1 h-6 w-6 cursor-nwse-resize border-r-2 border-b-2 border-[#14766f]/45"
+              aria-label="调整规则库窗口大小"
+            />
           </section>
         </div>
       )}
@@ -1771,7 +2226,10 @@ function ChangeHelp({ change }: { change: ProcessChange }) {
                 <strong className="mt-2 block text-[#17232b]">质控留痕</strong>
                 {change.suggestedAction && (
                   <span className="block">
-                    建议动作：{actionText(change.suggestedAction as Anomaly["suggestedAction"])}
+                    建议动作：
+                    {actionText(
+                      change.suggestedAction as Anomaly["suggestedAction"],
+                    )}
                   </span>
                 )}
                 {change.normalizedValue && (
@@ -1794,4 +2252,34 @@ function ChangeHelp({ change }: { change: ProcessChange }) {
         )}
     </>
   );
+}
+
+export default function Home() {
+  const [checkedAuth, setCheckedAuth] = useState(false);
+  const [authenticated, setAuthenticated] = useState(false);
+
+  useEffect(() => {
+    setAuthenticated(window.localStorage.getItem(AUTH_STORAGE_KEY) === "true");
+    setCheckedAuth(true);
+  }, []);
+
+  function logout() {
+    window.localStorage.removeItem(AUTH_STORAGE_KEY);
+    setAuthenticated(false);
+  }
+
+  if (!checkedAuth) {
+    return (
+      <main
+        className="min-h-screen bg-[#f4f7f9]"
+        aria-label="正在检查登录状态"
+      />
+    );
+  }
+
+  if (!authenticated) {
+    return <LoginScreen onLogin={() => setAuthenticated(true)} />;
+  }
+
+  return <AppContent onLogout={logout} />;
 }

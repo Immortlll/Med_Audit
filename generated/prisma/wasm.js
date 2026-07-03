@@ -101,6 +101,19 @@ exports.Prisma.RuleLibraryScalarFieldEnum = {
   createdAt: 'createdAt'
 };
 
+exports.Prisma.FieldGovernanceRuleScalarFieldEnum = {
+  id: 'id',
+  enName: 'enName',
+  zhName: 'zhName',
+  significance: 'significance',
+  errorRange: 'errorRange',
+  exceptionRange: 'exceptionRange',
+  normalRange: 'normalRange',
+  suggestion: 'suggestion',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
 exports.Prisma.TravelTaskScalarFieldEnum = {
   id: 'id',
   userInput: 'userInput',
@@ -149,6 +162,7 @@ exports.Prisma.JsonNullValueFilter = {
 
 exports.Prisma.ModelName = {
   RuleLibrary: 'RuleLibrary',
+  FieldGovernanceRule: 'FieldGovernanceRule',
   TravelTask: 'TravelTask',
   TravelTaskLog: 'TravelTaskLog'
 };
@@ -181,7 +195,7 @@ const config = {
     "isCustomOutput": true
   },
   "relativeEnvPaths": {
-    "rootEnvPath": "../../.env",
+    "rootEnvPath": null,
     "schemaEnvPath": "../../.env"
   },
   "relativePath": "../../prisma",
@@ -191,7 +205,6 @@ const config = {
     "db"
   ],
   "activeProvider": "postgresql",
-  "postinstall": false,
   "inlineDatasources": {
     "db": {
       "url": {
@@ -200,13 +213,13 @@ const config = {
       }
     }
   },
-  "inlineSchema": "// This is your Prisma schema file,\n// learn more about it in the docs: https://pris.ly/d/prisma-schema\n\ngenerator client {\n  provider = \"prisma-client-js\"\n  output   = \"../generated/prisma\"\n}\n\ndatasource db {\n  provider = \"postgresql\"\n  url      = env(\"DATABASE_URL\")\n}\n\nmodel RuleLibrary {\n  id        String   @id @default(dbgenerated(\"gen_random_uuid()\")) @db.Uuid\n  key       String   @unique @db.VarChar(255)\n  rule      String\n  explain   String\n  createdAt DateTime @default(now()) @map(\"created_at\") @db.Timestamptz(6)\n\n  @@map(\"rule_library\")\n}\n\nmodel TravelTask {\n  id          String          @id @default(dbgenerated(\"gen_random_uuid()\")) @db.Uuid\n  userInput   String          @map(\"user_input\")\n  status      String          @default(\"pending\") @db.VarChar(20)\n  destination String?         @db.VarChar(255)\n  createdAt   DateTime        @default(now()) @map(\"created_at\") @db.Timestamptz(6)\n  updatedAt   DateTime        @default(now()) @updatedAt @map(\"updated_at\") @db.Timestamptz(6)\n  logs        TravelTaskLog[]\n\n  @@index([status, createdAt(sort: Desc)], map: \"idx_tasks_status\")\n  @@map(\"travel_tasks\")\n}\n\nmodel TravelTaskLog {\n  id        BigInt     @id @default(autoincrement())\n  taskId    String     @map(\"task_id\") @db.Uuid\n  step      Int        @default(0) @db.SmallInt\n  logType   String     @default(\"log\") @map(\"log_type\") @db.VarChar(20)\n  message   String?\n  payload   Json?\n  createdAt DateTime   @default(now()) @map(\"created_at\") @db.Timestamptz(6)\n  task      TravelTask @relation(fields: [taskId], references: [id], onDelete: Cascade)\n\n  @@index([taskId, id(sort: Desc)], map: \"idx_task_logs_latest\")\n  @@map(\"travel_task_logs\")\n}\n",
-  "inlineSchemaHash": "902bc868cd35b4a929e97949e9518c73b78354cde81a1d26df7912e5e683517d",
+  "inlineSchema": "// This is your Prisma schema file,\n// learn more about it in the docs: https://pris.ly/d/prisma-schema\n\ngenerator client {\n  provider = \"prisma-client-js\"\n  output   = \"../generated/prisma\"\n}\n\ndatasource db {\n  provider = \"postgresql\"\n  url      = env(\"DATABASE_URL\")\n}\n\nmodel RuleLibrary {\n  id        String   @id @default(dbgenerated(\"gen_random_uuid()\")) @db.Uuid\n  key       String   @unique @db.VarChar(255)\n  rule      String\n  explain   String\n  createdAt DateTime @default(now()) @map(\"created_at\") @db.Timestamptz(6)\n\n  @@map(\"rule_library\")\n}\n\nmodel FieldGovernanceRule {\n  id             Int      @id @default(autoincrement())\n  enName         String   @unique @map(\"en_name\") @db.VarChar(500)\n  zhName         String   @map(\"zh_name\") @db.VarChar(500)\n  significance   String?\n  errorRange     String?  @map(\"error_range\")\n  exceptionRange String?  @map(\"exception_range\")\n  normalRange    String?  @map(\"normal_range\")\n  suggestion     String?\n  createdAt      DateTime @default(now()) @map(\"created_at\") @db.Timestamptz(6)\n  updatedAt      DateTime @default(now()) @updatedAt @map(\"updated_at\") @db.Timestamptz(6)\n\n  @@map(\"field_governance_rules\")\n}\n\nmodel TravelTask {\n  id          String          @id @default(dbgenerated(\"gen_random_uuid()\")) @db.Uuid\n  userInput   String          @map(\"user_input\")\n  status      String          @default(\"pending\") @db.VarChar(20)\n  destination String?         @db.VarChar(255)\n  createdAt   DateTime        @default(now()) @map(\"created_at\") @db.Timestamptz(6)\n  updatedAt   DateTime        @default(now()) @updatedAt @map(\"updated_at\") @db.Timestamptz(6)\n  logs        TravelTaskLog[]\n\n  @@index([status, createdAt(sort: Desc)], map: \"idx_tasks_status\")\n  @@map(\"travel_tasks\")\n}\n\nmodel TravelTaskLog {\n  id        BigInt     @id @default(autoincrement())\n  taskId    String     @map(\"task_id\") @db.Uuid\n  step      Int        @default(0) @db.SmallInt\n  logType   String     @default(\"log\") @map(\"log_type\") @db.VarChar(20)\n  message   String?\n  payload   Json?\n  createdAt DateTime   @default(now()) @map(\"created_at\") @db.Timestamptz(6)\n  task      TravelTask @relation(fields: [taskId], references: [id], onDelete: Cascade)\n\n  @@index([taskId, id(sort: Desc)], map: \"idx_task_logs_latest\")\n  @@map(\"travel_task_logs\")\n}\n",
+  "inlineSchemaHash": "ebe1bd42f8f0600c42137dbc3e919f8e9da9934ee622c768fa0ca0986590a63d",
   "copyEngine": true
 }
 config.dirname = '/'
 
-config.runtimeDataModel = JSON.parse("{\"models\":{\"RuleLibrary\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"key\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"rule\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"explain\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\",\"dbName\":\"created_at\"}],\"dbName\":\"rule_library\"},\"TravelTask\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"userInput\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"user_input\"},{\"name\":\"status\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"destination\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\",\"dbName\":\"created_at\"},{\"name\":\"updatedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\",\"dbName\":\"updated_at\"},{\"name\":\"logs\",\"kind\":\"object\",\"type\":\"TravelTaskLog\",\"relationName\":\"TravelTaskToTravelTaskLog\"}],\"dbName\":\"travel_tasks\"},\"TravelTaskLog\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"BigInt\"},{\"name\":\"taskId\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"task_id\"},{\"name\":\"step\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"logType\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"log_type\"},{\"name\":\"message\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"payload\",\"kind\":\"scalar\",\"type\":\"Json\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\",\"dbName\":\"created_at\"},{\"name\":\"task\",\"kind\":\"object\",\"type\":\"TravelTask\",\"relationName\":\"TravelTaskToTravelTaskLog\"}],\"dbName\":\"travel_task_logs\"}},\"enums\":{},\"types\":{}}")
+config.runtimeDataModel = JSON.parse("{\"models\":{\"RuleLibrary\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"key\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"rule\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"explain\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\",\"dbName\":\"created_at\"}],\"dbName\":\"rule_library\"},\"FieldGovernanceRule\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"enName\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"en_name\"},{\"name\":\"zhName\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"zh_name\"},{\"name\":\"significance\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"errorRange\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"error_range\"},{\"name\":\"exceptionRange\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"exception_range\"},{\"name\":\"normalRange\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"normal_range\"},{\"name\":\"suggestion\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\",\"dbName\":\"created_at\"},{\"name\":\"updatedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\",\"dbName\":\"updated_at\"}],\"dbName\":\"field_governance_rules\"},\"TravelTask\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"userInput\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"user_input\"},{\"name\":\"status\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"destination\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\",\"dbName\":\"created_at\"},{\"name\":\"updatedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\",\"dbName\":\"updated_at\"},{\"name\":\"logs\",\"kind\":\"object\",\"type\":\"TravelTaskLog\",\"relationName\":\"TravelTaskToTravelTaskLog\"}],\"dbName\":\"travel_tasks\"},\"TravelTaskLog\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"BigInt\"},{\"name\":\"taskId\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"task_id\"},{\"name\":\"step\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"logType\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"log_type\"},{\"name\":\"message\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"payload\",\"kind\":\"scalar\",\"type\":\"Json\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\",\"dbName\":\"created_at\"},{\"name\":\"task\",\"kind\":\"object\",\"type\":\"TravelTask\",\"relationName\":\"TravelTaskToTravelTaskLog\"}],\"dbName\":\"travel_task_logs\"}},\"enums\":{},\"types\":{}}")
 defineDmmfProperty(exports.Prisma, config.runtimeDataModel)
 config.engineWasm = {
   getRuntime: async () => require('./query_engine_bg.js'),

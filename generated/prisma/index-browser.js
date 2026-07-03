@@ -129,6 +129,19 @@ exports.Prisma.RuleLibraryScalarFieldEnum = {
   createdAt: 'createdAt'
 };
 
+exports.Prisma.FieldGovernanceRuleScalarFieldEnum = {
+  id: 'id',
+  enName: 'enName',
+  zhName: 'zhName',
+  significance: 'significance',
+  errorRange: 'errorRange',
+  exceptionRange: 'exceptionRange',
+  normalRange: 'normalRange',
+  suggestion: 'suggestion',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
 exports.Prisma.TravelTaskScalarFieldEnum = {
   id: 'id',
   userInput: 'userInput',
@@ -177,6 +190,7 @@ exports.Prisma.JsonNullValueFilter = {
 
 exports.Prisma.ModelName = {
   RuleLibrary: 'RuleLibrary',
+  FieldGovernanceRule: 'FieldGovernanceRule',
   TravelTask: 'TravelTask',
   TravelTaskLog: 'TravelTaskLog'
 };

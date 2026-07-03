@@ -10,33 +10,59 @@ type RouteContext = {
   params: Promise<{ id: string }>;
 };
 
+const optionalText = z
+  .string()
+  .trim()
+  .optional()
+  .transform((value) => (value && value.length > 0 ? value : null));
+
 const updateRuleSchema = z.object({
-  key: z.string().trim().min(1, "key 不能为空").max(255),
-  rule: z.string().trim().min(1, "rule 不能为空"),
-  explain: z.string().trim().min(1, "explain 不能为空"),
+  enName: z.string().trim().min(1, "英文字段名不能为空").max(500),
+  zhName: z.string().trim().min(1, "中文意思不能为空").max(500),
+  significance: optionalText,
+  errorRange: optionalText,
+  exceptionRange: optionalText,
+  normalRange: optionalText,
+  suggestion: optionalText,
 });
+
+function parseRuleId(id: string) {
+  const value = Number(id);
+  return Number.isInteger(value) && value > 0 ? value : null;
+}
+
+function serializeRule(
+  rule: Awaited<ReturnType<typeof db.fieldGovernanceRule.update>>,
+) {
+  return {
+    ...rule,
+    createdAt: rule.createdAt.toISOString(),
+    updatedAt: rule.updatedAt.toISOString(),
+  };
+}
 
 export async function PUT(request: Request, context: RouteContext) {
   const { id } = await context.params;
-  if (!z.string().uuid().safeParse(id).success) {
+  const ruleId = parseRuleId(id);
+  if (!ruleId) {
     return NextResponse.json({ error: "规则 ID 格式不正确" }, { status: 400 });
   }
 
   try {
     const input = updateRuleSchema.parse(await request.json());
-    const rule = await db.ruleLibrary.update({
-      where: { id },
+    const rule = await db.fieldGovernanceRule.update({
+      where: { id: ruleId },
       data: input,
     });
 
-    return NextResponse.json({
-      ...rule,
-      createdAt: rule.createdAt.toISOString(),
-    });
+    return NextResponse.json(serializeRule(rule));
   } catch (error) {
     if (error && typeof error === "object" && "code" in error) {
       if (error.code === "P2002") {
-        return NextResponse.json({ error: "该 key 已存在" }, { status: 409 });
+        return NextResponse.json(
+          { error: "该英文字段名已存在" },
+          { status: 409 },
+        );
       }
       if (error.code === "P2025") {
         return NextResponse.json({ error: "规则不存在" }, { status: 404 });
@@ -55,12 +81,13 @@ export async function PUT(request: Request, context: RouteContext) {
 
 export async function DELETE(_: Request, context: RouteContext) {
   const { id } = await context.params;
-  if (!z.string().uuid().safeParse(id).success) {
+  const ruleId = parseRuleId(id);
+  if (!ruleId) {
     return NextResponse.json({ error: "规则 ID 格式不正确" }, { status: 400 });
   }
 
   try {
-    await db.ruleLibrary.delete({ where: { id } });
+    await db.fieldGovernanceRule.delete({ where: { id: ruleId } });
     return new NextResponse(null, { status: 204 });
   } catch (error) {
     if (
