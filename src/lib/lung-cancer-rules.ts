@@ -357,7 +357,7 @@ export function prioritizeAnomaliesWithLungCancerRules<T extends AnalysisLikeAno
   return prioritized;
 }
 
-function canonicalizeHeader(header: string): CanonicalField | null {
+export function canonicalizeHeader(header: string): CanonicalField | null {
   const trimmed = header.trim();
   const normalized = trimmed
     .replace(/([a-z])([A-Z])/g, "$1_$2")

@@ -43,12 +43,31 @@ export type Anomaly = {
   agentReason?: string;
   agentConfidence?: "low" | "medium" | "high";
   agentShouldAutoModify?: boolean;
+  classification?: "error" | "exception" | "normal" | "other";
+  governanceSource?: {
+    zhName: string;
+    significance: string;
+    errorRange: string;
+    exceptionRange: string;
+    normalRange: string;
+    suggestion: string;
+  };
 };
 
 export type AnalysisRule = {
   key: string;
   rule: string;
   explain: string;
+  zhName?: string;
+  significance?: string;
+  errorRange?: string;
+  exceptionRange?: string;
+  normalRange?: string;
+  suggestion?: string;
+  errorExpression?: string;
+  exceptionExpression?: string;
+  normalExpression?: string;
+  suggestionValue?: string;
 };
 
 export type AnalysisResult = {
@@ -562,6 +581,381 @@ function mergeAnomaliesById(anomalies: Anomaly[]) {
   );
 }
 
+type ExpressionToken = {
+  type:
+    | "identifier"
+    | "number"
+    | "string"
+    | "boolean"
+    | "null"
+    | "operator"
+    | "paren";
+  value: string;
+};
+
+type ExpressionValue = string | number | boolean | null;
+
+type ExpressionResult = {
+  ok: boolean;
+  matched: boolean;
+  error?: string;
+};
+
+function tokenizeExpression(expression: string) {
+  const tokens: ExpressionToken[] = [];
+  let index = 0;
+
+  while (index < expression.length) {
+    const character = expression[index]!;
+    if (/\s/.test(character)) {
+      index += 1;
+      continue;
+    }
+
+    const three = expression.slice(index, index + 3);
+    if (three === "===" || three === "!==") {
+      tokens.push({ type: "operator", value: three });
+      index += 3;
+      continue;
+    }
+
+    const two = expression.slice(index, index + 2);
+    if (["&&", "||", ">=", "<=", "==", "!="].includes(two)) {
+      tokens.push({ type: "operator", value: two });
+      index += 2;
+      continue;
+    }
+
+    if ([">", "<", "!", "="].includes(character)) {
+      tokens.push({ type: "operator", value: character });
+      index += 1;
+      continue;
+    }
+
+    if (character === "(" || character === ")") {
+      tokens.push({ type: "paren", value: character });
+      index += 1;
+      continue;
+    }
+
+    if (character === "'" || character === '"') {
+      const quote = character;
+      let value = "";
+      index += 1;
+      while (index < expression.length) {
+        const next = expression[index]!;
+        if (next === "\\") {
+          value += expression[index + 1] ?? "";
+          index += 2;
+          continue;
+        }
+        if (next === quote) break;
+        value += next;
+        index += 1;
+      }
+      if (expression[index] !== quote) {
+        throw new Error("字符串未闭合");
+      }
+      tokens.push({ type: "string", value });
+      index += 1;
+      continue;
+    }
+
+    const numericMatch = /^-?\d+(?:\.\d+)?/.exec(expression.slice(index));
+    if (numericMatch) {
+      tokens.push({ type: "number", value: numericMatch[0] });
+      index += numericMatch[0].length;
+      continue;
+    }
+
+    const identifierMatch = /^[A-Za-z_$][A-Za-z0-9_$]*/.exec(
+      expression.slice(index),
+    );
+    if (identifierMatch) {
+      const value = identifierMatch[0];
+      if (value === "true" || value === "false") {
+        tokens.push({ type: "boolean", value });
+      } else if (value === "null") {
+        tokens.push({ type: "null", value });
+      } else {
+        tokens.push({ type: "identifier", value });
+      }
+      index += value.length;
+      continue;
+    }
+
+    throw new Error(`不支持的字符：${character}`);
+  }
+
+  return tokens;
+}
+
+function coerceExpressionValue(value: string) {
+  const trimmed = value.trim();
+  if (trimmed === "") return "";
+  const numeric = Number(trimmed);
+  return Number.isFinite(numeric) ? numeric : value;
+}
+
+function expressionTruthiness(value: ExpressionValue) {
+  if (typeof value === "string") return value.trim().length > 0;
+  return Boolean(value);
+}
+
+function compareExpressionValues(
+  left: ExpressionValue,
+  operator: string,
+  right: ExpressionValue,
+) {
+  if (["=", "==", "===", "!=", "!=="].includes(operator)) {
+    const numericLeft = typeof left === "number" ? left : Number(left);
+    const numericRight = typeof right === "number" ? right : Number(right);
+    const canCompareNumbers =
+      Number.isFinite(numericLeft) && Number.isFinite(numericRight);
+    const equal = canCompareNumbers
+      ? numericLeft === numericRight
+      : String(left ?? "") === String(right ?? "");
+    return operator === "!=" || operator === "!==" ? !equal : equal;
+  }
+
+  const numericLeft = typeof left === "number" ? left : Number(left);
+  const numericRight = typeof right === "number" ? right : Number(right);
+  const canCompareNumbers =
+    Number.isFinite(numericLeft) && Number.isFinite(numericRight);
+  const comparableLeft = canCompareNumbers ? numericLeft : String(left ?? "");
+  const comparableRight = canCompareNumbers ? numericRight : String(right ?? "");
+
+  if (operator === ">") return comparableLeft > comparableRight;
+  if (operator === ">=") return comparableLeft >= comparableRight;
+  if (operator === "<") return comparableLeft < comparableRight;
+  if (operator === "<=") return comparableLeft <= comparableRight;
+  throw new Error(`不支持的操作符：${operator}`);
+}
+
+function evaluateBooleanExpression(
+  expression: string,
+  context: Record<string, string>,
+): ExpressionResult {
+  const source = expression.trim();
+  if (!source) return { ok: true, matched: false };
+
+  try {
+    const tokens = tokenizeExpression(source);
+    let index = 0;
+
+    function peek() {
+      return tokens[index];
+    }
+
+    function consume(value?: string) {
+      const token = tokens[index];
+      if (!token || (value && token.value !== value)) {
+        throw new Error(value ? `缺少 ${value}` : "表达式不完整");
+      }
+      index += 1;
+      return token;
+    }
+
+    function currentValue() {
+      return coerceExpressionValue(context.x ?? "");
+    }
+
+    function isComparisonOperator(token: ExpressionToken | undefined) {
+      return (
+        token?.type === "operator" &&
+        [">", ">=", "<", "<=", "=", "==", "===", "!=", "!=="].includes(
+          token.value,
+        )
+      );
+    }
+
+    function parsePrimary(): ExpressionValue {
+      const token = peek();
+      if (!token) throw new Error("表达式不完整");
+
+      if (token.type === "operator" && token.value === "!") {
+        consume("!");
+        return !expressionTruthiness(parsePrimary());
+      }
+
+      if (token.type === "paren" && token.value === "(") {
+        consume("(");
+        const value = parseOr();
+        consume(")");
+        return value;
+      }
+
+      consume();
+      if (token.type === "number") return Number(token.value);
+      if (token.type === "string") return token.value;
+      if (token.type === "boolean") return token.value === "true";
+      if (token.type === "null") return null;
+      if (token.type === "identifier") {
+        return coerceExpressionValue(context[token.value] ?? "");
+      }
+      throw new Error(`不支持的表达式片段：${token.value}`);
+    }
+
+    function parseComparison(): ExpressionValue {
+      let left: ExpressionValue;
+      const firstToken = peek();
+      if (isComparisonOperator(firstToken)) {
+        left = currentValue();
+      } else {
+        left = parsePrimary();
+      }
+      const token = peek();
+      if (isComparisonOperator(token)) {
+        const operator = consume().value;
+        const right = parsePrimary();
+        left = compareExpressionValues(left, operator, right);
+      }
+      return left;
+    }
+
+    function parseAnd(): ExpressionValue {
+      let value = expressionTruthiness(parseComparison());
+      while (peek()?.value === "&&") {
+        consume("&&");
+        value = expressionTruthiness(parseComparison()) && value;
+      }
+      return value;
+    }
+
+    function parseOr(): ExpressionValue {
+      let value = expressionTruthiness(parseAnd());
+      while (peek()?.value === "||") {
+        consume("||");
+        value = expressionTruthiness(parseAnd()) || value;
+      }
+      return value;
+    }
+
+    const matched = expressionTruthiness(parseOr());
+    if (index !== tokens.length) throw new Error("表达式存在多余内容");
+    return { ok: true, matched };
+  } catch (error) {
+    return {
+      ok: false,
+      matched: false,
+      error: error instanceof Error ? error.message : "表达式执行失败",
+    };
+  }
+}
+
+export function reviewColumnWithExpressionRule(
+  data: ParsedCsv,
+  rule: AnalysisRule,
+): { anomalies: Anomaly[]; errorCount: number } {
+  const anomalies: Anomaly[] = [];
+  let errorCount = 0;
+
+  data.rows.forEach((row, rowIndex) => {
+    const value = row[rule.key] ?? "";
+    const context = { ...row, x: value };
+    const evaluations = [
+      {
+        classification: "error" as const,
+        expression: rule.errorExpression ?? "",
+        label: "错误值表达式",
+      },
+      {
+        classification: "exception" as const,
+        expression: rule.exceptionExpression ?? "",
+        label: "异常值表达式",
+      },
+      {
+        classification: "normal" as const,
+        expression: rule.normalExpression ?? "",
+        label: "正常值表达式",
+      },
+    ];
+
+    let classification: NonNullable<Anomaly["classification"]> = "other";
+    let reason = "未命中错误、异常或正常表达式，归类为其他";
+    let expressionError = "";
+
+    for (const evaluation of evaluations) {
+      if (!evaluation.expression.trim()) continue;
+      const result = evaluateBooleanExpression(evaluation.expression, context);
+      if (!result.ok) {
+        errorCount += 1;
+        expressionError = `${evaluation.label}执行失败：${result.error}`;
+        continue;
+      }
+      if (result.matched) {
+        classification = evaluation.classification;
+        reason = `命中${evaluation.label}：${evaluation.expression}`;
+        break;
+      }
+    }
+
+    if (expressionError && classification === "other") {
+      reason = expressionError;
+    }
+
+    const common = {
+      id: `${rowIndex}:${rule.key}`,
+      rowIndex,
+      column: rule.key,
+      value,
+      ruleKey: rule.key,
+      rule: rule.rule,
+      ruleExplain: rule.explain,
+      ruleType: "custom_rule" as const,
+      classification,
+      governanceSource: {
+        zhName: rule.zhName ?? "",
+        significance: rule.significance ?? "",
+        errorRange: rule.errorRange ?? "",
+        exceptionRange: rule.exceptionRange ?? "",
+        normalRange: rule.normalRange ?? "",
+        suggestion: rule.suggestion ?? "",
+      },
+    };
+
+    if (classification === "error") {
+      anomalies.push({
+        ...common,
+        suggestedValue: rule.suggestionValue ?? "",
+        reason,
+        severity: "error",
+        suggestedAction: "block",
+        requiresReview: true,
+      });
+    } else if (classification === "exception") {
+      anomalies.push({
+        ...common,
+        suggestedValue: rule.suggestionValue ?? "",
+        reason,
+        severity: "warning",
+        suggestedAction: "review",
+        requiresReview: true,
+      });
+    } else if (classification === "normal") {
+      anomalies.push({
+        ...common,
+        suggestedValue: "",
+        reason,
+        severity: "info",
+        suggestedAction: "pass",
+        requiresReview: false,
+      });
+    } else {
+      anomalies.push({
+        ...common,
+        suggestedValue: rule.suggestionValue ?? "",
+        reason,
+        severity: "low",
+        suggestedAction: "review",
+        requiresReview: true,
+      });
+    }
+  });
+
+  return { anomalies: mergeAnomaliesById(anomalies), errorCount };
+}
+
 export async function reviewColumnWithDeepSeek(
   data: ParsedCsv,
   profile: ColumnProfile,
@@ -665,6 +1059,110 @@ export async function reviewColumnWithDeepSeek(
         ruleKey: rule.key,
         rule: rule.rule,
         ruleExplain: rule.explain,
+      });
+    }
+  }
+
+  return {
+    anomalies: mergeAnomaliesById(reviewedAnomalies),
+    aiUsed: true,
+  };
+}
+
+export async function reviewColumnWithDeepSeekPattern(
+  data: ParsedCsv,
+  profile: ColumnProfile,
+  column: string,
+): Promise<{ anomalies: Anomaly[]; aiUsed: boolean }> {
+  if (!env.DEEPSEEK_API_KEY) return { anomalies: [], aiUsed: false };
+
+  const reviewedAnomalies: Anomaly[] = [];
+  const values = data.rows.map((row, rowIndex) => ({
+    rowIndex,
+    value: row[column] ?? "",
+  }));
+
+  for (
+    let start = 0;
+    start < values.length;
+    start += DEEPSEEK_COLUMN_CHUNK_SIZE
+  ) {
+    const chunk = values.slice(start, start + DEEPSEEK_COLUMN_CHUNK_SIZE);
+    const response = await fetch("https://api.deepseek.com/chat/completions", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${env.DEEPSEEK_API_KEY}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        model: env.DEEPSEEK_MODEL,
+        messages: [
+          {
+            role: "system",
+            content:
+              "你是数据质量分析专家。只返回 JSON，不要 Markdown。任务是根据单列数据的大多数值特点识别异常值。正常值是符合该列大多数值格式、范围、枚举或语义模式的值。只能返回输入 rows 中的异常行，不得新增不存在的 rowIndex。",
+          },
+          {
+            role: "user",
+            content: JSON.stringify({
+              task: "分析这个 CSV 字段的所有值，找出不符合多数值特点的异常值并给出原因。正常值不要返回。",
+              field: column,
+              profile,
+              rows: chunk,
+              responseSchema: {
+                summary: "string",
+                anomalies: [
+                  {
+                    rowIndex: "number",
+                    value: "string",
+                    reason: "string",
+                    suggestedValue: "string",
+                    severity: "high|medium|low",
+                  },
+                ],
+              },
+            }),
+          },
+        ],
+        thinking: { type: "enabled" },
+        reasoning_effort: "high",
+        stream: false,
+        response_format: { type: "json_object" },
+      }),
+      signal: AbortSignal.timeout(60_000),
+    });
+
+    if (!response.ok) {
+      throw new Error(`DeepSeek 请求失败：${response.status}`);
+    }
+
+    const payload = await readModelJson<{
+      choices?: Array<{ message?: { content?: string } }>;
+    }>(response, "DeepSeek");
+    const content = payload.choices?.[0]?.message?.content;
+    if (!content) continue;
+
+    const review = extractJson(content);
+    const allowedRows = new Map(chunk.map((row) => [row.rowIndex, row.value]));
+    for (const anomaly of review.anomalies ?? []) {
+      const rowIndex =
+        typeof anomaly.rowIndex === "number"
+          ? anomaly.rowIndex
+          : Number(anomaly.id?.split(":")[0]);
+      if (!Number.isInteger(rowIndex) || !allowedRows.has(rowIndex)) continue;
+
+      const value = allowedRows.get(rowIndex) ?? "";
+      reviewedAnomalies.push({
+        id: `${rowIndex}:${column}`,
+        rowIndex,
+        column,
+        value,
+        suggestedValue: anomaly.suggestedValue ?? "",
+        reason: anomaly.reason ?? "不符合该列多数值特点",
+        severity: normalizeSeverity(anomaly.severity),
+        ruleType: "ai_review",
+        suggestedAction: "review",
+        requiresReview: true,
       });
     }
   }

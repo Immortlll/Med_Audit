@@ -138,6 +138,10 @@ exports.Prisma.FieldGovernanceRuleScalarFieldEnum = {
   exceptionRange: 'exceptionRange',
   normalRange: 'normalRange',
   suggestion: 'suggestion',
+  errorExpression: 'errorExpression',
+  exceptionExpression: 'exceptionExpression',
+  normalExpression: 'normalExpression',
+  suggestionValue: 'suggestionValue',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };

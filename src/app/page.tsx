@@ -56,6 +56,15 @@ type Anomaly = {
   agentReason?: string;
   agentConfidence?: "low" | "medium" | "high";
   agentShouldAutoModify?: boolean;
+  classification?: "error" | "exception" | "normal" | "other";
+  governanceSource?: {
+    zhName: string;
+    significance: string;
+    errorRange: string;
+    exceptionRange: string;
+    normalRange: string;
+    suggestion: string;
+  };
 };
 
 type AnalysisResponse = {
@@ -100,6 +109,7 @@ type ProcessChange = {
   rule?: string;
   ruleExplain?: string;
   ruleType?: string;
+  classification?: string;
   suggestedAction?: string;
   evidence?: string;
   severity?: string;
@@ -135,6 +145,10 @@ type RuleRecord = {
   exceptionRange: string | null;
   normalRange: string | null;
   suggestion: string | null;
+  errorExpression: string;
+  exceptionExpression: string;
+  normalExpression: string;
+  suggestionValue: string;
   createdAt: string;
   updatedAt: string;
 };
@@ -167,11 +181,80 @@ type RulePanelSize = {
   height: number;
 };
 
+type RuleFormState = {
+  enName: string;
+  zhName: string;
+  significance: string;
+  errorRange: string;
+  exceptionRange: string;
+  normalRange: string;
+  suggestion: string;
+  errorExpression: string;
+  exceptionExpression: string;
+  normalExpression: string;
+  suggestionValue: string;
+};
+
+type RuleExpressionFields = Pick<
+  RuleFormState,
+  | "errorExpression"
+  | "exceptionExpression"
+  | "normalExpression"
+  | "suggestionValue"
+>;
+
+const RULE_EXPRESSION_ITEMS: {
+  key: keyof RuleExpressionFields;
+  label: string;
+  placeholder: string;
+}[] = [
+  {
+    key: "errorExpression",
+    label: "错误值表达式",
+    placeholder: "填写用于识别错误值的表达式",
+  },
+  {
+    key: "exceptionExpression",
+    label: "异常值表达式",
+    placeholder: "填写用于识别异常值的表达式",
+  },
+  {
+    key: "normalExpression",
+    label: "正常值表达式",
+    placeholder: "填写用于识别正常值的表达式",
+  },
+  {
+    key: "suggestionValue",
+    label: "建议值表达式",
+    placeholder: "填写用于生成或匹配建议值的表达式",
+  },
+];
+
+function ruleExpressionItem(key: keyof RuleExpressionFields) {
+  return RULE_EXPRESSION_ITEMS.find((item) => item.key === key)!;
+}
+
 const RULE_PANEL_SIZE_STORAGE_KEY = "field-governance-rule-panel-size";
 const DEFAULT_RULE_PANEL_SIZE: RulePanelSize = { width: 980, height: 720 };
 const AUTH_STORAGE_KEY = "yibao-login-authenticated";
 const LOGIN_USERNAME = "admin";
 const LOGIN_PASSWORD = "20260703";
+
+function createEmptyRuleForm(): RuleFormState {
+  return {
+    enName: "",
+    zhName: "",
+    significance: "",
+    errorRange: "",
+    exceptionRange: "",
+    normalRange: "",
+    suggestion: "",
+    errorExpression: "",
+    exceptionExpression: "",
+    normalExpression: "",
+    suggestionValue: "",
+  };
+}
 
 function formatBytes(bytes: number) {
   if (bytes < 1024) return `${bytes} B`;
@@ -241,6 +324,49 @@ function actionText(action?: Anomaly["suggestedAction"]) {
   return "建议修正";
 }
 
+function classificationText(classification?: Anomaly["classification"]) {
+  if (classification === "error") return "错误值";
+  if (classification === "exception") return "异常值";
+  if (classification === "normal") return "正常值";
+  if (classification === "other") return "其他";
+  return "-";
+}
+
+function classificationClass(classification?: Anomaly["classification"]) {
+  if (classification === "error") return "bg-[#fde8e7] text-[#9f3030]";
+  if (classification === "exception") return "bg-[#fff1d8] text-[#8a5a08]";
+  if (classification === "normal") return "bg-[#e7f4f1] text-[#0d625c]";
+  return "bg-[#eef2f4] text-[#596a74]";
+}
+
+function classificationProblemText(anomaly: Anomaly) {
+  if (anomaly.classification === "error") {
+    return anomaly.governanceSource?.errorRange || anomaly.reason;
+  }
+  if (anomaly.classification === "exception") {
+    return anomaly.governanceSource?.exceptionRange || anomaly.reason;
+  }
+  if (anomaly.classification === "normal") {
+    return anomaly.governanceSource?.normalRange || anomaly.reason;
+  }
+  return anomaly.reason;
+}
+
+function sourceText(anomaly: Anomaly) {
+  const source = anomaly.governanceSource;
+  if (!source) return anomaly.evidence ?? anomaly.ruleSource ?? "-";
+  return [
+    source.zhName ? `中文意思：${source.zhName}` : "",
+    source.significance ? `字段意义：${source.significance}` : "",
+    source.errorRange ? `错误值范围：${source.errorRange}` : "",
+    source.exceptionRange ? `异常值范围：${source.exceptionRange}` : "",
+    source.normalRange ? `正常值范围：${source.normalRange}` : "",
+    source.suggestion ? `系统审查建议：${source.suggestion}` : "",
+  ]
+    .filter(Boolean)
+    .join("\n");
+}
+
 function isActionableReplacement(anomaly: Anomaly) {
   if (anomaly.requiresReview || anomaly.severity === "info") {
     return false;
@@ -265,7 +391,12 @@ function canUserConfirmReplacement(anomaly: Anomaly) {
 }
 
 function suggestedInputValue(anomaly: Anomaly) {
-  return anomaly.suggestedValue ?? anomaly.normalizedValue ?? "";
+  if (anomaly.classification === "normal") return "";
+  return anomaly.suggestedValue || anomaly.normalizedValue || "";
+}
+
+function suggestedCellValue(anomaly: Anomaly) {
+  return anomaly.classification === "normal" ? "-" : suggestedInputValue(anomaly);
 }
 
 function currentManualValue(
@@ -294,12 +425,10 @@ function isStandardizationInfo(anomaly: Anomaly) {
 }
 
 type IssueFilter =
-  | "issues"
-  | "block"
-  | "review"
-  | "statistical"
-  | "standardize"
-  | "agent"
+  | "error"
+  | "exception"
+  | "other"
+  | "normal"
   | "all";
 
 function LoginScreen({ onLogin }: { onLogin: () => void }) {
@@ -393,26 +522,13 @@ function AppContent({ onLogout }: { onLogout: () => void }) {
   );
   const [analysisLogs, setAnalysisLogs] = useState<AnalysisLog[]>([]);
   const [error, setError] = useState("");
-  const [issueFilter, setIssueFilter] = useState<IssueFilter>("issues");
+  const [issueFilter, setIssueFilter] = useState<IssueFilter>("all");
 
   const groupedAnomalies = useMemo(() => {
     const groups = new Map<string, Anomaly[]>();
     const visible = (analysis?.anomalies ?? []).filter((anomaly) => {
       if (issueFilter === "all") return true;
-      if (issueFilter === "issues") return isIssueAnomaly(anomaly);
-      if (issueFilter === "block") {
-        return (
-          anomaly.suggestedAction === "block" || anomaly.severity === "error"
-        );
-      }
-      if (issueFilter === "review") {
-        return anomaly.suggestedAction === "review" || anomaly.requiresReview;
-      }
-      if (issueFilter === "statistical")
-        return anomaly.ruleType === "statistical";
-      if (issueFilter === "standardize") return isStandardizationInfo(anomaly);
-      if (issueFilter === "agent") return Boolean(anomaly.agentReason);
-      return true;
+      return anomaly.classification === issueFilter;
     });
     for (const anomaly of visible) {
       groups.set(anomaly.column, [
@@ -459,7 +575,7 @@ function AppContent({ onLogout }: { onLogout: () => void }) {
     setAnalysisProgress(0);
     setCompletedColumns([]);
     setAnalysisLogs([]);
-    setIssueFilter("issues");
+    setIssueFilter("all");
     setPhase("analyzing");
 
     try {
@@ -629,6 +745,9 @@ function AppContent({ onLogout }: { onLogout: () => void }) {
           ...(anomaly.rule ? { rule: anomaly.rule } : {}),
           ...(anomaly.ruleExplain ? { ruleExplain: anomaly.ruleExplain } : {}),
           ...(anomaly.ruleType ? { ruleType: anomaly.ruleType } : {}),
+          ...(anomaly.classification
+            ? { classification: anomaly.classification }
+            : {}),
           ...(anomaly.suggestedAction
             ? { suggestedAction: anomaly.suggestedAction }
             : {}),
@@ -699,6 +818,7 @@ function AppContent({ onLogout }: { onLogout: () => void }) {
       "rowIndex",
       "column",
       "ruleType",
+      "classification",
       "suggestedAction",
       "severity",
       "requiresReview",
@@ -720,12 +840,13 @@ function AppContent({ onLogout }: { onLogout: () => void }) {
           String(anomaly.rowIndex + 2),
           anomaly.column,
           ruleTypeText(anomaly.ruleType),
+          classificationText(anomaly.classification),
           actionText(anomaly.suggestedAction),
           severityText(anomaly.severity),
           anomaly.requiresReview ? "yes" : "no",
           anomaly.originalValue ?? anomaly.value,
           anomaly.normalizedValue ?? "",
-          suggestedInputValue(anomaly),
+          suggestedCellValue(anomaly),
           currentManualValue(anomaly, replacements) ===
           suggestedInputValue(anomaly)
             ? ""
@@ -1011,7 +1132,7 @@ function AppContent({ onLogout }: { onLogout: () => void }) {
                 <div>
                   <h2 className="text-xl font-semibold">确认异常值</h2>
                   <p className="mt-1 text-sm text-[#65757f]">
-                    默认展示需关注问题；标准化提示不计入异常总数，也不会默认勾选。
+                    默认展示全部分类；通过项和标准化提示不计入异常总数，也不会默认勾选。
                     Agent 复核结果仅用于数据质控辅助，不作为医学诊断。
                   </p>
                 </div>
@@ -1030,12 +1151,10 @@ function AppContent({ onLogout }: { onLogout: () => void }) {
               </div>
               <div className="flex flex-wrap gap-2 border-b border-[#e2e8eb] bg-[#f8fafb] p-4">
                 {[
-                  ["issues", "需关注"],
-                  ["block", "阻断错误"],
-                  ["review", "需复核"],
-                  ["statistical", "统计异常"],
-                  ["standardize", "标准化提示"],
-                  ["agent", "Agent 复核"],
+                  ["error", "错误值"],
+                  ["exception", "异常值"],
+                  ["other", "其他"],
+                  ["normal", "正常值"],
                   ["all", "全部"],
                 ].map(([value, label]) => (
                   <button
@@ -1051,13 +1170,6 @@ function AppContent({ onLogout }: { onLogout: () => void }) {
                     {label}
                   </button>
                 ))}
-                <span className="ml-auto self-center text-sm text-[#65757f]">
-                  标准化提示{" "}
-                  {analysis.issueMetrics?.infoCount ??
-                    analysis.anomalies.filter(isStandardizationInfo)
-                      .length}{" "}
-                  项
-                </span>
               </div>
 
               {groupedAnomalies.length === 0 ? (
@@ -1078,20 +1190,16 @@ function AppContent({ onLogout }: { onLogout: () => void }) {
                         </span>
                       </div>
                       <div className="overflow-x-auto">
-                        <table className="w-full min-w-[1320px] text-left text-sm">
+                        <table className="w-full min-w-[880px] text-left text-sm">
                           <thead className="text-xs text-[#65757f]">
                             <tr>
                               <th className="w-12 pb-3 font-medium">处理</th>
                               <th className="pb-3 font-medium">位置</th>
-                              <th className="pb-3 font-medium">规则类型</th>
-                              <th className="pb-3 font-medium">建议动作</th>
-                              <th className="pb-3 font-medium">必须复核</th>
                               <th className="pb-3 font-medium">原值</th>
-                              <th className="pb-3 font-medium">标准化解释</th>
-                              <th className="pb-3 font-medium">问题</th>
-                              <th className="pb-3 font-medium">Agent复核</th>
-                              <th className="pb-3 font-medium">依据来源</th>
                               <th className="w-48 pb-3 font-medium">建议值</th>
+                              <th className="pb-3 font-medium">
+                                {issueFilter === "all" ? "来源" : "问题"}
+                              </th>
                             </tr>
                           </thead>
                           <tbody className="divide-y divide-[#edf1f3]">
@@ -1112,86 +1220,49 @@ function AppContent({ onLogout }: { onLogout: () => void }) {
                                 <td className="py-3 text-[#65757f]">
                                   第 {anomaly.rowIndex + 2} 行
                                 </td>
-                                <td className="py-3">
-                                  <span className="inline-block bg-[#eef2f4] px-2 py-1 text-xs text-[#596a74]">
-                                    {ruleTypeText(anomaly.ruleType)}
-                                  </span>
-                                </td>
-                                <td className="py-3">
-                                  <span
-                                    className={`inline-block px-2 py-1 text-xs ${
-                                      anomaly.suggestedAction === "block" ||
-                                      anomaly.suggestedAction === "mask"
-                                        ? "bg-[#fde8e7] text-[#9f3030]"
-                                        : anomaly.suggestedAction === "review"
-                                          ? "bg-[#fff1d8] text-[#8a5a08]"
-                                          : "bg-[#e7f4f1] text-[#0d625c]"
-                                    }`}
-                                  >
-                                    {actionText(anomaly.suggestedAction)}
-                                  </span>
-                                </td>
-                                <td className="py-3 text-[#65757f]">
-                                  {anomaly.requiresReview ? "是" : "否"}
-                                </td>
                                 <td className="py-3 font-medium">
                                   {(anomaly.originalValue ?? anomaly.value) ||
                                     "空值"}
                                 </td>
-                                <td className="max-w-[180px] py-3 pr-5 text-[#65757f]">
-                                  {anomaly.normalizedValue ?? "-"}
-                                </td>
-                                <td className="max-w-xs py-3 pr-5 text-[#65757f]">
-                                  <span
-                                    className={`mr-2 inline-block px-1.5 py-0.5 text-xs ${severityClass(anomaly.severity)}`}
-                                  >
-                                    {severityText(anomaly.severity)}
-                                  </span>
-                                  {anomaly.reason}
-                                </td>
-                                <td className="max-w-[220px] py-3 pr-5 text-xs leading-5 text-[#65757f]">
-                                  {anomaly.agentReason ? (
-                                    <>
-                                      <span className="mb-1 inline-block bg-[#eef2f4] px-1.5 py-0.5">
-                                        {anomaly.agentAction ?? "review"} /{" "}
-                                        {anomaly.agentConfidence ?? "medium"}
-                                      </span>
-                                      <p>{anomaly.agentReason}</p>
-                                      <p className="mt-1">
-                                        自动修改：
-                                        {anomaly.agentShouldAutoModify
-                                          ? "是"
-                                          : "否"}
-                                      </p>
-                                    </>
+                                <td className="py-3">
+                                  {anomaly.classification === "normal" ? (
+                                    <span className="text-[#8b989f]">-</span>
                                   ) : (
-                                    "-"
+                                    <input
+                                      value={currentManualValue(
+                                        anomaly,
+                                        replacements,
+                                      )}
+                                      disabled={
+                                        !canUserConfirmReplacement(anomaly)
+                                      }
+                                      onChange={(event) =>
+                                        setReplacements((current) => ({
+                                          ...current,
+                                          [anomaly.id]: event.target.value,
+                                        }))
+                                      }
+                                      className="h-9 w-full border border-[#cbd6db] bg-white px-3 outline-none focus:border-[#14766f] disabled:bg-[#f1f4f5] disabled:text-[#8b989f]"
+                                    />
                                   )}
                                 </td>
-                                <td className="max-w-[220px] py-3 pr-5 text-xs leading-5 text-[#65757f]">
-                                  {anomaly.evidence ??
-                                    anomaly.ruleSource ??
-                                    "-"}
-                                </td>
-                                <td className="py-3">
-                                  <input
-                                    value={currentManualValue(
-                                      anomaly,
-                                      replacements,
-                                    )}
-                                    disabled={
-                                      !canUserConfirmReplacement(anomaly)
-                                    }
-                                    onChange={(event) =>
-                                      setReplacements((current) => ({
-                                        ...current,
-                                        [anomaly.id]: event.target.value,
-                                      }))
-                                    }
-                                    className="h-9 w-full border border-[#cbd6db] bg-white px-3 outline-none focus:border-[#14766f] disabled:bg-[#f1f4f5] disabled:text-[#8b989f]"
-                                  />
-                                  <p className="mt-1 text-xs text-[#8b989f]">
-                                    系统建议，仅供参考；人工输入优先。
+                                <td className="max-w-md py-3 pr-5 text-[#65757f]">
+                                  <div className="mb-1 flex flex-wrap gap-1.5">
+                                    <span
+                                      className={`inline-block px-1.5 py-0.5 text-xs ${classificationClass(anomaly.classification)}`}
+                                    >
+                                      {classificationText(
+                                        anomaly.classification,
+                                      )}
+                                    </span>
+                                    <span className="inline-block bg-[#eef2f4] px-1.5 py-0.5 text-xs text-[#596a74]">
+                                      {ruleTypeText(anomaly.ruleType)}
+                                    </span>
+                                  </div>
+                                  <p className="whitespace-pre-wrap">
+                                    {issueFilter === "all"
+                                      ? sourceText(anomaly)
+                                      : classificationProblemText(anomaly)}
                                   </p>
                                 </td>
                               </tr>
@@ -1344,6 +1415,125 @@ function ColumnResultsDisclosure({
   );
 }
 
+function ExpressionIndicatorButton({
+  active,
+  onClick,
+  label,
+  value,
+}: {
+  active: boolean;
+  onClick: () => void;
+  label: string;
+  value?: string;
+}) {
+  const title = active && value?.trim() ? value : label;
+
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`inline-grid h-5 w-5 shrink-0 place-items-center rounded-full border text-xs leading-none font-bold transition ${
+        active
+          ? "border-[#b45309] bg-[#fff7ed] text-[#b45309] hover:bg-[#ffedd5]"
+          : "border-[#9aa8af] bg-white text-[#65757f] hover:border-[#14766f] hover:text-[#14766f]"
+      }`}
+      aria-label={label}
+      title={title}
+    >
+      {active ? "!" : "?"}
+    </button>
+  );
+}
+
+function RuleExpressionDialog({
+  title,
+  label,
+  initialValue,
+  placeholder,
+  saving,
+  onCancel,
+  onSave,
+}: {
+  title: string;
+  label: string;
+  initialValue: string;
+  placeholder: string;
+  saving: boolean;
+  onCancel: () => void;
+  onSave: (value: string) => void;
+}) {
+  const [value, setValue] = useState(initialValue);
+
+  useEffect(() => {
+    setValue(initialValue);
+  }, [initialValue]);
+
+  return (
+    <div className="absolute inset-0 z-10 flex items-center justify-center bg-black/20 p-4">
+      <section className="flex max-h-full w-full max-w-xl flex-col overflow-hidden bg-white shadow-2xl">
+        <header className="flex items-center justify-between border-b border-[#dce4e8] p-4">
+          <div>
+            <h3 className="font-semibold">{title}</h3>
+            <p className="mt-1 text-xs text-[#65757f]">
+              空表达式不会参与规则判断；保存后按钮会按是否填写显示 ? 或 !。
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onCancel}
+            className="px-2 text-2xl leading-none text-[#65757f]"
+            aria-label="关闭表达式弹窗"
+          >
+            ×
+          </button>
+        </header>
+
+        <div className="min-h-0 flex-1 overflow-y-auto p-4">
+          <label className="block border border-[#dce4e8] bg-[#fbfcfd] p-3 text-sm font-medium">
+            <span className="flex items-center justify-between gap-3">
+              <span>{label}</span>
+              <span
+                className={`shrink-0 px-2 py-0.5 text-xs font-semibold ${
+                  value.trim()
+                    ? "bg-[#fff7ed] text-[#b45309]"
+                    : "bg-[#eef2f4] text-[#65757f]"
+                }`}
+              >
+                {value.trim() ? "已添加" : "未设置"}
+              </span>
+            </span>
+            <textarea
+              value={value}
+              onChange={(event) => setValue(event.target.value)}
+              placeholder={placeholder}
+              rows={5}
+              className="mt-2 w-full resize-y border border-[#cbd6db] bg-white px-3 py-2 font-mono text-sm outline-none focus:border-[#14766f]"
+            />
+          </label>
+        </div>
+
+        <footer className="flex justify-end gap-2 border-t border-[#dce4e8] bg-[#f8fafb] p-4">
+          <button
+            type="button"
+            onClick={onCancel}
+            className="h-10 border border-[#cbd6db] px-4"
+          >
+            取消
+          </button>
+          <button
+            type="button"
+            disabled={saving}
+            onClick={() => onSave(value)}
+            className="h-10 bg-[#14766f] px-5 font-semibold text-white disabled:bg-[#7fa6a2]"
+          >
+            {saving ? "保存中..." : "保存表达式"}
+          </button>
+        </footer>
+      </section>
+    </div>
+  );
+}
+
 function RuleManager() {
   const [open, setOpen] = useState(false);
   const [rules, setRules] = useState<RuleRecord[]>([]);
@@ -1353,15 +1543,16 @@ function RuleManager() {
     DEFAULT_RULE_PANEL_SIZE,
   );
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [form, setForm] = useState({
-    enName: "",
-    zhName: "",
-    significance: "",
-    errorRange: "",
-    exceptionRange: "",
-    normalRange: "",
-    suggestion: "",
-  });
+  const [form, setForm] = useState<RuleFormState>(createEmptyRuleForm);
+  const [expressionEditor, setExpressionEditor] = useState<{
+    target: "form" | number;
+    key: keyof RuleExpressionFields;
+    title: string;
+    value: string;
+    label: string;
+    placeholder: string;
+  } | null>(null);
+  const [expressionSaving, setExpressionSaving] = useState(false);
   const [error, setError] = useState("");
   const [position, setPosition] = useState<{ x: number; y: number } | null>(
     null,
@@ -1459,6 +1650,22 @@ function RuleManager() {
             : null,
       suggestion:
         typeof record.suggestion === "string" ? record.suggestion : null,
+      errorExpression:
+        typeof record.errorExpression === "string"
+          ? record.errorExpression
+          : "",
+      exceptionExpression:
+        typeof record.exceptionExpression === "string"
+          ? record.exceptionExpression
+          : "",
+      normalExpression:
+        typeof record.normalExpression === "string"
+          ? record.normalExpression
+          : "",
+      suggestionValue:
+        typeof record.suggestionValue === "string"
+          ? record.suggestionValue
+          : "",
       createdAt: typeof record.createdAt === "string" ? record.createdAt : "",
       updatedAt: typeof record.updatedAt === "string" ? record.updatedAt : "",
     };
@@ -1495,16 +1702,86 @@ function RuleManager() {
 
   function resetForm() {
     setEditingId(null);
-    setForm({
-      enName: "",
-      zhName: "",
-      significance: "",
-      errorRange: "",
-      exceptionRange: "",
-      normalRange: "",
-      suggestion: "",
-    });
+    setForm(createEmptyRuleForm());
     setError("");
+  }
+
+  function openFormExpressionEditor(key: keyof RuleExpressionFields) {
+    const item = ruleExpressionItem(key);
+    setExpressionEditor({
+      target: "form",
+      key,
+      title: editingId
+        ? `编辑当前规则${item.label}`
+        : `添加当前规则${item.label}`,
+      value: form[key],
+      label: item.label,
+      placeholder: item.placeholder,
+    });
+  }
+
+  function openRuleExpressionEditor(
+    rule: RuleRecord,
+    key: keyof RuleExpressionFields,
+  ) {
+    const item = ruleExpressionItem(key);
+    setExpressionEditor({
+      target: rule.id,
+      key,
+      title: `${rule.enName} ${item.label}`,
+      value: rule[key],
+      label: item.label,
+      placeholder: item.placeholder,
+    });
+  }
+
+  async function saveExpression(value: string) {
+    if (!expressionEditor) return;
+    if (expressionEditor.target === "form") {
+      setForm((current) => ({ ...current, [expressionEditor.key]: value }));
+      setExpressionEditor(null);
+      return;
+    }
+
+    const rule = rules.find((item) => item.id === expressionEditor.target);
+    if (!rule) return;
+    const nextExpressions: RuleExpressionFields = {
+      errorExpression: rule.errorExpression,
+      exceptionExpression: rule.exceptionExpression,
+      normalExpression: rule.normalExpression,
+      suggestionValue: rule.suggestionValue,
+      [expressionEditor.key]: value,
+    };
+    setExpressionSaving(true);
+    setError("");
+    try {
+      const response = await fetch(`/api/rules/${rule.id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          enName: rule.enName,
+          zhName: rule.zhName,
+          significance: rule.significance ?? "",
+          errorRange: rule.errorRange ?? "",
+          exceptionRange: rule.exceptionRange ?? "",
+          normalRange: rule.normalRange ?? "",
+          suggestion: rule.suggestion ?? "",
+          ...nextExpressions,
+        }),
+      });
+      const result = await readJsonResponse<
+        RuleRecord & {
+          error?: string;
+        }
+      >(response, "保存表达式失败");
+      if (!response.ok) throw new Error(result.error ?? "保存表达式失败");
+      setExpressionEditor(null);
+      await loadRules();
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "保存表达式失败");
+    } finally {
+      setExpressionSaving(false);
+    }
   }
 
   async function saveRule() {
@@ -1737,7 +2014,21 @@ function RuleManager() {
                   />
                 </label>
                 <label className="mt-4 block text-sm font-medium">
-                  错误值范围
+                  <span className="flex items-center gap-1.5">
+                    错误值范围
+                    <ExpressionIndicatorButton
+                      active={Boolean(form.errorExpression.trim())}
+                      onClick={() =>
+                        openFormExpressionEditor("errorExpression")
+                      }
+                      label={
+                        form.errorExpression.trim()
+                          ? "查看错误值表达式"
+                          : "添加错误值表达式"
+                      }
+                      value={form.errorExpression}
+                    />
+                  </span>
                   <textarea
                     value={form.errorRange}
                     onChange={(event) =>
@@ -1752,7 +2043,21 @@ function RuleManager() {
                   />
                 </label>
                 <label className="mt-4 block text-sm font-medium">
-                  异常值范围
+                  <span className="flex items-center gap-1.5">
+                    异常值范围
+                    <ExpressionIndicatorButton
+                      active={Boolean(form.exceptionExpression.trim())}
+                      onClick={() =>
+                        openFormExpressionEditor("exceptionExpression")
+                      }
+                      label={
+                        form.exceptionExpression.trim()
+                          ? "查看异常值表达式"
+                          : "添加异常值表达式"
+                      }
+                      value={form.exceptionExpression}
+                    />
+                  </span>
                   <textarea
                     value={form.exceptionRange}
                     onChange={(event) =>
@@ -1767,7 +2072,21 @@ function RuleManager() {
                   />
                 </label>
                 <label className="mt-4 block text-sm font-medium">
-                  正常值范围
+                  <span className="flex items-center gap-1.5">
+                    正常值范围
+                    <ExpressionIndicatorButton
+                      active={Boolean(form.normalExpression.trim())}
+                      onClick={() =>
+                        openFormExpressionEditor("normalExpression")
+                      }
+                      label={
+                        form.normalExpression.trim()
+                          ? "查看正常值表达式"
+                          : "添加正常值表达式"
+                      }
+                      value={form.normalExpression}
+                    />
+                  </span>
                   <textarea
                     value={form.normalRange}
                     onChange={(event) =>
@@ -1782,7 +2101,21 @@ function RuleManager() {
                   />
                 </label>
                 <label className="mt-4 block text-sm font-medium">
-                  系统审查建议
+                  <span className="flex items-center gap-1.5">
+                    系统审查建议
+                    <ExpressionIndicatorButton
+                      active={Boolean(form.suggestionValue.trim())}
+                      onClick={() =>
+                        openFormExpressionEditor("suggestionValue")
+                      }
+                      label={
+                        form.suggestionValue.trim()
+                          ? "查看建议值表达式"
+                          : "添加建议值表达式"
+                      }
+                      value={form.suggestionValue}
+                    />
+                  </span>
                   <textarea
                     value={form.suggestion}
                     onChange={(event) =>
@@ -1869,8 +2202,25 @@ function RuleManager() {
                               )}
                               {rule.errorRange && (
                                 <div>
-                                  <dt className="font-semibold text-[#9f3030]">
+                                  <dt className="flex items-center gap-1.5 font-semibold text-[#9f3030]">
                                     错误值范围
+                                    <ExpressionIndicatorButton
+                                      active={Boolean(
+                                        rule.errorExpression.trim(),
+                                      )}
+                                      onClick={() =>
+                                        openRuleExpressionEditor(
+                                          rule,
+                                          "errorExpression",
+                                        )
+                                      }
+                                      label={
+                                        rule.errorExpression.trim()
+                                          ? "查看错误值表达式"
+                                          : "添加错误值表达式"
+                                      }
+                                      value={rule.errorExpression}
+                                    />
                                   </dt>
                                   <dd className="whitespace-pre-wrap">
                                     {rule.errorRange}
@@ -1879,8 +2229,25 @@ function RuleManager() {
                               )}
                               {rule.exceptionRange && (
                                 <div>
-                                  <dt className="font-semibold text-[#8a5a08]">
+                                  <dt className="flex items-center gap-1.5 font-semibold text-[#8a5a08]">
                                     异常值范围
+                                    <ExpressionIndicatorButton
+                                      active={Boolean(
+                                        rule.exceptionExpression.trim(),
+                                      )}
+                                      onClick={() =>
+                                        openRuleExpressionEditor(
+                                          rule,
+                                          "exceptionExpression",
+                                        )
+                                      }
+                                      label={
+                                        rule.exceptionExpression.trim()
+                                          ? "查看异常值表达式"
+                                          : "添加异常值表达式"
+                                      }
+                                      value={rule.exceptionExpression}
+                                    />
                                   </dt>
                                   <dd className="whitespace-pre-wrap">
                                     {rule.exceptionRange}
@@ -1889,8 +2256,25 @@ function RuleManager() {
                               )}
                               {rule.normalRange && (
                                 <div>
-                                  <dt className="font-semibold text-[#0d625c]">
+                                  <dt className="flex items-center gap-1.5 font-semibold text-[#0d625c]">
                                     正常值范围
+                                    <ExpressionIndicatorButton
+                                      active={Boolean(
+                                        rule.normalExpression.trim(),
+                                      )}
+                                      onClick={() =>
+                                        openRuleExpressionEditor(
+                                          rule,
+                                          "normalExpression",
+                                        )
+                                      }
+                                      label={
+                                        rule.normalExpression.trim()
+                                          ? "查看正常值表达式"
+                                          : "添加正常值表达式"
+                                      }
+                                      value={rule.normalExpression}
+                                    />
                                   </dt>
                                   <dd className="whitespace-pre-wrap">
                                     {rule.normalRange}
@@ -1899,8 +2283,25 @@ function RuleManager() {
                               )}
                               {rule.suggestion && (
                                 <div className="bg-[#f4f7f8] p-2 text-[#65757f]">
-                                  <dt className="font-semibold">
+                                  <dt className="flex items-center gap-1.5 font-semibold">
                                     系统审查建议
+                                    <ExpressionIndicatorButton
+                                      active={Boolean(
+                                        rule.suggestionValue.trim(),
+                                      )}
+                                      onClick={() =>
+                                        openRuleExpressionEditor(
+                                          rule,
+                                          "suggestionValue",
+                                        )
+                                      }
+                                      label={
+                                        rule.suggestionValue.trim()
+                                          ? "查看建议值表达式"
+                                          : "添加建议值表达式"
+                                      }
+                                      value={rule.suggestionValue}
+                                    />
                                   </dt>
                                   <dd className="whitespace-pre-wrap">
                                     {rule.suggestion}
@@ -1922,6 +2323,10 @@ function RuleManager() {
                                   exceptionRange: rule.exceptionRange ?? "",
                                   normalRange: rule.normalRange ?? "",
                                   suggestion: rule.suggestion ?? "",
+                                  errorExpression: rule.errorExpression,
+                                  exceptionExpression: rule.exceptionExpression,
+                                  normalExpression: rule.normalExpression,
+                                  suggestionValue: rule.suggestionValue,
                                 });
                                 setError("");
                               }}
@@ -1953,6 +2358,17 @@ function RuleManager() {
               className="absolute right-1 bottom-1 h-6 w-6 cursor-nwse-resize border-r-2 border-b-2 border-[#14766f]/45"
               aria-label="调整规则库窗口大小"
             />
+            {expressionEditor && (
+              <RuleExpressionDialog
+                title={expressionEditor.title}
+                label={expressionEditor.label}
+                initialValue={expressionEditor.value}
+                placeholder={expressionEditor.placeholder}
+                saving={expressionSaving}
+                onCancel={() => setExpressionEditor(null)}
+                onSave={(value) => void saveExpression(value)}
+              />
+            )}
           </section>
         </div>
       )}

@@ -2188,6 +2188,10 @@ export namespace Prisma {
     exceptionRange: string | null
     normalRange: string | null
     suggestion: string | null
+    errorExpression: string | null
+    exceptionExpression: string | null
+    normalExpression: string | null
+    suggestionValue: string | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -2201,6 +2205,10 @@ export namespace Prisma {
     exceptionRange: string | null
     normalRange: string | null
     suggestion: string | null
+    errorExpression: string | null
+    exceptionExpression: string | null
+    normalExpression: string | null
+    suggestionValue: string | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -2214,6 +2222,10 @@ export namespace Prisma {
     exceptionRange: number
     normalRange: number
     suggestion: number
+    errorExpression: number
+    exceptionExpression: number
+    normalExpression: number
+    suggestionValue: number
     createdAt: number
     updatedAt: number
     _all: number
@@ -2237,6 +2249,10 @@ export namespace Prisma {
     exceptionRange?: true
     normalRange?: true
     suggestion?: true
+    errorExpression?: true
+    exceptionExpression?: true
+    normalExpression?: true
+    suggestionValue?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -2250,6 +2266,10 @@ export namespace Prisma {
     exceptionRange?: true
     normalRange?: true
     suggestion?: true
+    errorExpression?: true
+    exceptionExpression?: true
+    normalExpression?: true
+    suggestionValue?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -2263,6 +2283,10 @@ export namespace Prisma {
     exceptionRange?: true
     normalRange?: true
     suggestion?: true
+    errorExpression?: true
+    exceptionExpression?: true
+    normalExpression?: true
+    suggestionValue?: true
     createdAt?: true
     updatedAt?: true
     _all?: true
@@ -2363,6 +2387,10 @@ export namespace Prisma {
     exceptionRange: string | null
     normalRange: string | null
     suggestion: string | null
+    errorExpression: string
+    exceptionExpression: string
+    normalExpression: string
+    suggestionValue: string
     createdAt: Date
     updatedAt: Date
     _count: FieldGovernanceRuleCountAggregateOutputType | null
@@ -2395,6 +2423,10 @@ export namespace Prisma {
     exceptionRange?: boolean
     normalRange?: boolean
     suggestion?: boolean
+    errorExpression?: boolean
+    exceptionExpression?: boolean
+    normalExpression?: boolean
+    suggestionValue?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }, ExtArgs["result"]["fieldGovernanceRule"]>
@@ -2408,6 +2440,10 @@ export namespace Prisma {
     exceptionRange?: boolean
     normalRange?: boolean
     suggestion?: boolean
+    errorExpression?: boolean
+    exceptionExpression?: boolean
+    normalExpression?: boolean
+    suggestionValue?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }, ExtArgs["result"]["fieldGovernanceRule"]>
@@ -2421,6 +2457,10 @@ export namespace Prisma {
     exceptionRange?: boolean
     normalRange?: boolean
     suggestion?: boolean
+    errorExpression?: boolean
+    exceptionExpression?: boolean
+    normalExpression?: boolean
+    suggestionValue?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }, ExtArgs["result"]["fieldGovernanceRule"]>
@@ -2434,11 +2474,15 @@ export namespace Prisma {
     exceptionRange?: boolean
     normalRange?: boolean
     suggestion?: boolean
+    errorExpression?: boolean
+    exceptionExpression?: boolean
+    normalExpression?: boolean
+    suggestionValue?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type FieldGovernanceRuleOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "enName" | "zhName" | "significance" | "errorRange" | "exceptionRange" | "normalRange" | "suggestion" | "createdAt" | "updatedAt", ExtArgs["result"]["fieldGovernanceRule"]>
+  export type FieldGovernanceRuleOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "enName" | "zhName" | "significance" | "errorRange" | "exceptionRange" | "normalRange" | "suggestion" | "errorExpression" | "exceptionExpression" | "normalExpression" | "suggestionValue" | "createdAt" | "updatedAt", ExtArgs["result"]["fieldGovernanceRule"]>
 
   export type $FieldGovernanceRulePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "FieldGovernanceRule"
@@ -2452,6 +2496,10 @@ export namespace Prisma {
       exceptionRange: string | null
       normalRange: string | null
       suggestion: string | null
+      errorExpression: string
+      exceptionExpression: string
+      normalExpression: string
+      suggestionValue: string
       createdAt: Date
       updatedAt: Date
     }, ExtArgs["result"]["fieldGovernanceRule"]>
@@ -2885,6 +2933,10 @@ export namespace Prisma {
     readonly exceptionRange: FieldRef<"FieldGovernanceRule", 'String'>
     readonly normalRange: FieldRef<"FieldGovernanceRule", 'String'>
     readonly suggestion: FieldRef<"FieldGovernanceRule", 'String'>
+    readonly errorExpression: FieldRef<"FieldGovernanceRule", 'String'>
+    readonly exceptionExpression: FieldRef<"FieldGovernanceRule", 'String'>
+    readonly normalExpression: FieldRef<"FieldGovernanceRule", 'String'>
+    readonly suggestionValue: FieldRef<"FieldGovernanceRule", 'String'>
     readonly createdAt: FieldRef<"FieldGovernanceRule", 'DateTime'>
     readonly updatedAt: FieldRef<"FieldGovernanceRule", 'DateTime'>
   }
@@ -5488,6 +5540,10 @@ export namespace Prisma {
     exceptionRange: 'exceptionRange',
     normalRange: 'normalRange',
     suggestion: 'suggestion',
+    errorExpression: 'errorExpression',
+    exceptionExpression: 'exceptionExpression',
+    normalExpression: 'normalExpression',
+    suggestionValue: 'suggestionValue',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
   };
@@ -5717,6 +5773,10 @@ export namespace Prisma {
     exceptionRange?: StringNullableFilter<"FieldGovernanceRule"> | string | null
     normalRange?: StringNullableFilter<"FieldGovernanceRule"> | string | null
     suggestion?: StringNullableFilter<"FieldGovernanceRule"> | string | null
+    errorExpression?: StringFilter<"FieldGovernanceRule"> | string
+    exceptionExpression?: StringFilter<"FieldGovernanceRule"> | string
+    normalExpression?: StringFilter<"FieldGovernanceRule"> | string
+    suggestionValue?: StringFilter<"FieldGovernanceRule"> | string
     createdAt?: DateTimeFilter<"FieldGovernanceRule"> | Date | string
     updatedAt?: DateTimeFilter<"FieldGovernanceRule"> | Date | string
   }
@@ -5730,6 +5790,10 @@ export namespace Prisma {
     exceptionRange?: SortOrderInput | SortOrder
     normalRange?: SortOrderInput | SortOrder
     suggestion?: SortOrderInput | SortOrder
+    errorExpression?: SortOrder
+    exceptionExpression?: SortOrder
+    normalExpression?: SortOrder
+    suggestionValue?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -5746,6 +5810,10 @@ export namespace Prisma {
     exceptionRange?: StringNullableFilter<"FieldGovernanceRule"> | string | null
     normalRange?: StringNullableFilter<"FieldGovernanceRule"> | string | null
     suggestion?: StringNullableFilter<"FieldGovernanceRule"> | string | null
+    errorExpression?: StringFilter<"FieldGovernanceRule"> | string
+    exceptionExpression?: StringFilter<"FieldGovernanceRule"> | string
+    normalExpression?: StringFilter<"FieldGovernanceRule"> | string
+    suggestionValue?: StringFilter<"FieldGovernanceRule"> | string
     createdAt?: DateTimeFilter<"FieldGovernanceRule"> | Date | string
     updatedAt?: DateTimeFilter<"FieldGovernanceRule"> | Date | string
   }, "id" | "enName">
@@ -5759,6 +5827,10 @@ export namespace Prisma {
     exceptionRange?: SortOrderInput | SortOrder
     normalRange?: SortOrderInput | SortOrder
     suggestion?: SortOrderInput | SortOrder
+    errorExpression?: SortOrder
+    exceptionExpression?: SortOrder
+    normalExpression?: SortOrder
+    suggestionValue?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     _count?: FieldGovernanceRuleCountOrderByAggregateInput
@@ -5780,6 +5852,10 @@ export namespace Prisma {
     exceptionRange?: StringNullableWithAggregatesFilter<"FieldGovernanceRule"> | string | null
     normalRange?: StringNullableWithAggregatesFilter<"FieldGovernanceRule"> | string | null
     suggestion?: StringNullableWithAggregatesFilter<"FieldGovernanceRule"> | string | null
+    errorExpression?: StringWithAggregatesFilter<"FieldGovernanceRule"> | string
+    exceptionExpression?: StringWithAggregatesFilter<"FieldGovernanceRule"> | string
+    normalExpression?: StringWithAggregatesFilter<"FieldGovernanceRule"> | string
+    suggestionValue?: StringWithAggregatesFilter<"FieldGovernanceRule"> | string
     createdAt?: DateTimeWithAggregatesFilter<"FieldGovernanceRule"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"FieldGovernanceRule"> | Date | string
   }
@@ -5975,6 +6051,10 @@ export namespace Prisma {
     exceptionRange?: string | null
     normalRange?: string | null
     suggestion?: string | null
+    errorExpression?: string
+    exceptionExpression?: string
+    normalExpression?: string
+    suggestionValue?: string
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -5988,6 +6068,10 @@ export namespace Prisma {
     exceptionRange?: string | null
     normalRange?: string | null
     suggestion?: string | null
+    errorExpression?: string
+    exceptionExpression?: string
+    normalExpression?: string
+    suggestionValue?: string
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -6000,6 +6084,10 @@ export namespace Prisma {
     exceptionRange?: NullableStringFieldUpdateOperationsInput | string | null
     normalRange?: NullableStringFieldUpdateOperationsInput | string | null
     suggestion?: NullableStringFieldUpdateOperationsInput | string | null
+    errorExpression?: StringFieldUpdateOperationsInput | string
+    exceptionExpression?: StringFieldUpdateOperationsInput | string
+    normalExpression?: StringFieldUpdateOperationsInput | string
+    suggestionValue?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -6013,6 +6101,10 @@ export namespace Prisma {
     exceptionRange?: NullableStringFieldUpdateOperationsInput | string | null
     normalRange?: NullableStringFieldUpdateOperationsInput | string | null
     suggestion?: NullableStringFieldUpdateOperationsInput | string | null
+    errorExpression?: StringFieldUpdateOperationsInput | string
+    exceptionExpression?: StringFieldUpdateOperationsInput | string
+    normalExpression?: StringFieldUpdateOperationsInput | string
+    suggestionValue?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -6026,6 +6118,10 @@ export namespace Prisma {
     exceptionRange?: string | null
     normalRange?: string | null
     suggestion?: string | null
+    errorExpression?: string
+    exceptionExpression?: string
+    normalExpression?: string
+    suggestionValue?: string
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -6038,6 +6134,10 @@ export namespace Prisma {
     exceptionRange?: NullableStringFieldUpdateOperationsInput | string | null
     normalRange?: NullableStringFieldUpdateOperationsInput | string | null
     suggestion?: NullableStringFieldUpdateOperationsInput | string | null
+    errorExpression?: StringFieldUpdateOperationsInput | string
+    exceptionExpression?: StringFieldUpdateOperationsInput | string
+    normalExpression?: StringFieldUpdateOperationsInput | string
+    suggestionValue?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -6051,6 +6151,10 @@ export namespace Prisma {
     exceptionRange?: NullableStringFieldUpdateOperationsInput | string | null
     normalRange?: NullableStringFieldUpdateOperationsInput | string | null
     suggestion?: NullableStringFieldUpdateOperationsInput | string | null
+    errorExpression?: StringFieldUpdateOperationsInput | string
+    exceptionExpression?: StringFieldUpdateOperationsInput | string
+    normalExpression?: StringFieldUpdateOperationsInput | string
+    suggestionValue?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -6340,6 +6444,10 @@ export namespace Prisma {
     exceptionRange?: SortOrder
     normalRange?: SortOrder
     suggestion?: SortOrder
+    errorExpression?: SortOrder
+    exceptionExpression?: SortOrder
+    normalExpression?: SortOrder
+    suggestionValue?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -6357,6 +6465,10 @@ export namespace Prisma {
     exceptionRange?: SortOrder
     normalRange?: SortOrder
     suggestion?: SortOrder
+    errorExpression?: SortOrder
+    exceptionExpression?: SortOrder
+    normalExpression?: SortOrder
+    suggestionValue?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -6370,6 +6482,10 @@ export namespace Prisma {
     exceptionRange?: SortOrder
     normalRange?: SortOrder
     suggestion?: SortOrder
+    errorExpression?: SortOrder
+    exceptionExpression?: SortOrder
+    normalExpression?: SortOrder
+    suggestionValue?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }

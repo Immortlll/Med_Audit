@@ -22,16 +22,20 @@ model RuleLibrary {
 }
 
 model FieldGovernanceRule {
-  id             Int      @id @default(autoincrement())
-  enName         String   @unique @map("en_name") @db.VarChar(500)
-  zhName         String   @map("zh_name") @db.VarChar(500)
-  significance   String?
-  errorRange     String?  @map("error_range")
-  exceptionRange String?  @map("exception_range")
-  normalRange    String?  @map("normal_range")
-  suggestion     String?
-  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  id                  Int      @id @default(autoincrement())
+  enName              String   @unique @map("en_name") @db.VarChar(500)
+  zhName              String   @map("zh_name") @db.VarChar(500)
+  significance        String?
+  errorRange          String?  @map("error_range")
+  exceptionRange      String?  @map("exception_range")
+  normalRange         String?  @map("normal_range")
+  suggestion          String?
+  errorExpression     String   @default("") @map("error_expression")
+  exceptionExpression String   @default("") @map("exception_expression")
+  normalExpression    String   @default("") @map("normal_expression")
+  suggestionValue     String   @default("") @map("suggestion_value")
+  createdAt           DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt           DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   @@map("field_governance_rules")
 }

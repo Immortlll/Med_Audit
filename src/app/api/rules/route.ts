@@ -12,6 +12,12 @@ const optionalText = z
   .optional()
   .transform((value) => (value && value.length > 0 ? value : null));
 
+const expressionText = z
+  .string()
+  .trim()
+  .optional()
+  .transform((value) => value ?? "");
+
 const createRuleSchema = z.object({
   enName: z.string().trim().min(1, "英文字段名不能为空").max(500),
   zhName: z.string().trim().min(1, "中文意思不能为空").max(500),
@@ -20,6 +26,10 @@ const createRuleSchema = z.object({
   exceptionRange: optionalText,
   normalRange: optionalText,
   suggestion: optionalText,
+  errorExpression: expressionText,
+  exceptionExpression: expressionText,
+  normalExpression: expressionText,
+  suggestionValue: expressionText,
 });
 
 function serializeRule(

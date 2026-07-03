@@ -24,6 +24,7 @@ const requestSchema = z.object({
       rule: optionalText,
       ruleExplain: optionalText,
       ruleType: optionalText,
+      classification: optionalText,
       suggestedAction: optionalText,
       evidence: optionalText,
       severity: optionalText,
@@ -86,6 +87,7 @@ export async function POST(request: Request) {
       rule?: string;
       ruleExplain?: string;
       ruleType?: string;
+      classification?: string;
       suggestedAction?: string;
       evidence?: string;
       severity?: string;
@@ -126,6 +128,9 @@ export async function POST(request: Request) {
           ? { ruleExplain: replacement.ruleExplain }
           : {}),
         ...(replacement.ruleType ? { ruleType: replacement.ruleType } : {}),
+        ...(replacement.classification
+          ? { classification: replacement.classification }
+          : {}),
         ...(replacement.suggestedAction
           ? { suggestedAction: replacement.suggestedAction }
           : {}),

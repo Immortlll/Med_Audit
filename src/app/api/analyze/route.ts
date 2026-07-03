@@ -5,11 +5,14 @@ import {
   reviewAnomaliesWithAgent,
   reviewColumnWithCompiledRule,
   reviewColumnWithDeepSeek,
+  reviewColumnWithDeepSeekPattern,
+  reviewColumnWithExpressionRule,
   type AnalysisRule,
   type AnalysisResult,
 } from "~/lib/analysis";
 import { parseCsv } from "~/lib/csv";
 import {
+  canonicalizeHeader,
   prioritizeAnomaliesWithLungCancerRules,
   runLungCancerQualityControl,
 } from "~/lib/lung-cancer-rules";
@@ -74,6 +77,10 @@ function composeGovernanceRule(
     exceptionRange: string | null;
     normalRange: string | null;
     suggestion: string | null;
+    errorExpression?: string | null;
+    exceptionExpression?: string | null;
+    normalExpression?: string | null;
+    suggestionValue?: string | null;
   } | null,
 ): AnalysisRule | null {
   if (!rule) return null;
@@ -93,7 +100,37 @@ function composeGovernanceRule(
     ]
       .filter(Boolean)
       .join("\n"),
+    zhName: rule.zhName,
+    significance: rule.significance ?? "",
+    errorRange: rule.errorRange ?? "",
+    exceptionRange: rule.exceptionRange ?? "",
+    normalRange: rule.normalRange ?? "",
+    suggestion: rule.suggestion ?? "",
+    errorExpression: rule.errorExpression ?? "",
+    exceptionExpression: rule.exceptionExpression ?? "",
+    normalExpression: rule.normalExpression ?? "",
+    suggestionValue: rule.suggestionValue ?? "",
   };
+}
+
+function hasExpressionRule(rule: AnalysisRule) {
+  return Boolean(
+    rule.errorExpression?.trim() ||
+      rule.exceptionExpression?.trim() ||
+      rule.normalExpression?.trim(),
+  );
+}
+
+function filterFindingsToSourceHeaders<
+  T extends { column: string },
+>(headers: string[], findings: T[]) {
+  const sourceCanonicalFields = new Set(
+    headers.map((header) => canonicalizeHeader(header)).filter(Boolean),
+  );
+  return findings.filter((finding) => {
+    const canonical = canonicalizeHeader(finding.column);
+    return Boolean(canonical && sourceCanonicalFields.has(canonical));
+  });
 }
 
 async function runAnalysisTask(
@@ -126,7 +163,9 @@ async function runAnalysisTask(
     };
     const matchedRules: AnalysisRule[] = [];
     let compiledRuleColumnCount = 0;
+    let expressionRuleColumnCount = 0;
     let aiReviewedColumnCount = 0;
+    let aiPatternColumnCount = 0;
 
     for (const [index, column] of parsed.headers.entries()) {
       const step = index + 2;
@@ -156,6 +195,10 @@ async function runAnalysisTask(
             exceptionRange: true,
             normalRange: true,
             suggestion: true,
+            errorExpression: true,
+            exceptionExpression: true,
+            normalExpression: true,
+            suggestionValue: true,
           },
         }),
       );
@@ -170,42 +213,80 @@ async function runAnalysisTask(
           ruleExplain: matchedRule.explain,
         }));
 
-        const compiledReview = reviewColumnWithCompiledRule(
-          parsed,
-          columnResult.anomalies,
-          matchedRule,
-        );
-
-        if (compiledReview) {
-          columnResult.anomalies = compiledReview.anomalies;
-          compiledRuleColumnCount += 1;
+        if (hasExpressionRule(matchedRule)) {
+          const expressionReview = reviewColumnWithExpressionRule(
+            parsed,
+            matchedRule,
+          );
+          columnResult.anomalies = expressionReview.anomalies;
+          expressionRuleColumnCount += 1;
           await addTaskLog(taskId, {
             step,
             logType: "log",
-            message: `${column} 规则已转化为本地条件：${compiledReview.compiledRule}`,
+            message:
+              expressionReview.errorCount > 0
+                ? `${column} 已按表达式逐行分类，${expressionReview.errorCount} 次表达式执行失败已归类为其他`
+                : `${column} 已按表达式逐行分类`,
           });
         } else {
-          try {
-            const reviewed = await reviewColumnWithDeepSeek(
-              parsed,
-              columnResult.profile,
-              columnResult.anomalies,
-              matchedRule,
-            );
-            columnResult.anomalies = reviewed.anomalies;
-            if (reviewed.aiUsed) {
-              analysis.aiUsed = true;
-              aiReviewedColumnCount += 1;
-            }
-          } catch (error) {
-            const message =
-              error instanceof Error ? error.message : "DeepSeek 请求失败";
+          const compiledReview = reviewColumnWithCompiledRule(
+            parsed,
+            columnResult.anomalies,
+            matchedRule,
+          );
+
+          if (compiledReview) {
+            columnResult.anomalies = compiledReview.anomalies;
+            compiledRuleColumnCount += 1;
             await addTaskLog(taskId, {
               step,
               logType: "log",
-              message: `${column} 规则模型检查失败，保留统计分析结果：${message}`,
+              message: `${column} 规则已转化为本地条件：${compiledReview.compiledRule}`,
             });
+          } else {
+            try {
+              const reviewed = await reviewColumnWithDeepSeek(
+                parsed,
+                columnResult.profile,
+                columnResult.anomalies,
+                matchedRule,
+              );
+              columnResult.anomalies = reviewed.anomalies;
+              if (reviewed.aiUsed) {
+                analysis.aiUsed = true;
+                aiReviewedColumnCount += 1;
+              }
+            } catch (error) {
+              const message =
+                error instanceof Error ? error.message : "DeepSeek 请求失败";
+              await addTaskLog(taskId, {
+                step,
+                logType: "log",
+                message: `${column} 规则模型检查失败，保留统计分析结果：${message}`,
+              });
+            }
           }
+        }
+      } else {
+        try {
+          const reviewed = await reviewColumnWithDeepSeekPattern(
+            parsed,
+            columnResult.profile,
+            column,
+          );
+          if (reviewed.aiUsed) {
+            columnResult.anomalies = reviewed.anomalies;
+            analysis.aiUsed = true;
+            aiPatternColumnCount += 1;
+          }
+        } catch (error) {
+          const message =
+            error instanceof Error ? error.message : "DeepSeek 请求失败";
+          await addTaskLog(taskId, {
+            step,
+            logType: "log",
+            message: `${column} 无匹配规则，整列 AI 分析失败，保留统计分析结果：${message}`,
+          });
         }
       }
       analysis.profiles.push(columnResult.profile);
@@ -227,7 +308,10 @@ async function runAnalysisTask(
     }
 
     const aiStep = parsed.headers.length + 2;
-    const lungCancerFindings = runLungCancerQualityControl(parsed);
+    const lungCancerFindings = filterFindingsToSourceHeaders(
+      parsed.headers,
+      runLungCancerQualityControl(parsed),
+    );
     analysis.anomalies = prioritizeAnomaliesWithLungCancerRules(
       parsed,
       analysis.anomalies,
@@ -280,16 +364,19 @@ async function runAnalysisTask(
       step: aiStep,
       logType: "step_done",
       message:
-        aiReviewedColumnCount > 0
-          ? `逐列分析完成，${compiledRuleColumnCount} 个字段已本地规则筛选，${aiReviewedColumnCount} 个字段已由 DeepSeek 按规则检查`
-          : compiledRuleColumnCount > 0
-            ? `逐列分析完成，${compiledRuleColumnCount} 个字段已本地规则筛选`
-            : matchedRules.length > 0
-              ? "逐列分析完成，命中规则字段未完成 DeepSeek 检查，保留统计分析结果"
-              : "逐列分析完成，没有字段命中规则，保留统计分析结果",
+        expressionRuleColumnCount > 0 ||
+        compiledRuleColumnCount > 0 ||
+        aiReviewedColumnCount > 0 ||
+        aiPatternColumnCount > 0
+          ? `逐列分析完成，${expressionRuleColumnCount} 个字段已表达式分类，${compiledRuleColumnCount} 个字段已本地规则筛选，${aiReviewedColumnCount} 个字段已由 DeepSeek 按规则检查，${aiPatternColumnCount} 个无规则字段已由 DeepSeek 按多数值特点检查`
+          : matchedRules.length > 0
+            ? "逐列分析完成，命中规则字段未完成 DeepSeek 检查，保留统计分析结果"
+            : "逐列分析完成，没有字段命中规则，保留统计分析结果",
       payload: {
         aiUsed: analysis.aiUsed,
         compiledRuleColumnCount,
+        expressionRuleColumnCount,
+        aiPatternColumnCount,
         profileCount: analysis.profiles.length,
         anomalyCount: analysis.issueMetrics.totalIssues,
         issueMetrics: analysis.issueMetrics,
@@ -297,14 +384,14 @@ async function runAnalysisTask(
       },
     });
 
-    if (matchedRules.length === 0) {
+    if (matchedRules.length === 0 && aiPatternColumnCount === 0) {
       await addTaskLog(taskId, {
         step: aiStep,
         logType: "log",
-        message: "没有字段命中规则，跳过 DeepSeek 规则检查",
+        message: "没有字段命中规则，且未完成 DeepSeek 多数值特点检查，保留统计分析结果",
       });
     } else if (
-      compiledRuleColumnCount + aiReviewedColumnCount <
+      expressionRuleColumnCount + compiledRuleColumnCount + aiReviewedColumnCount <
       matchedRules.length
     ) {
       await addTaskLog(taskId, {
