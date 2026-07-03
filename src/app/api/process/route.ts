@@ -6,8 +6,17 @@ import { addTaskLog } from "~/server/analysis-task";
 
 export const runtime = "nodejs";
 
-const PREVIEW_ROW_LIMIT = 500;
 const optionalText = z.string().nullish();
+const governanceSourceSchema = z
+  .object({
+    zhName: z.string(),
+    significance: z.string(),
+    errorRange: z.string(),
+    exceptionRange: z.string(),
+    normalRange: z.string(),
+    suggestion: z.string(),
+  })
+  .optional();
 
 const requestSchema = z.object({
   taskId: z.string().uuid(),
@@ -33,6 +42,7 @@ const requestSchema = z.object({
       normalizedValue: optionalText,
       ruleSource: optionalText,
       agentReviewReason: optionalText,
+      governanceSource: governanceSourceSchema,
     }),
   ),
 });
@@ -100,6 +110,14 @@ export async function POST(request: Request) {
       finalValue?: string;
       confirmedForReplacement: boolean;
       agentReviewReason?: string;
+      governanceSource?: {
+        zhName: string;
+        significance: string;
+        errorRange: string;
+        exceptionRange: string;
+        normalRange: string;
+        suggestion: string;
+      };
     }> = [];
 
     for (const replacement of input.replacements) {
@@ -149,6 +167,9 @@ export async function POST(request: Request) {
         ...(replacement.agentReviewReason
           ? { agentReviewReason: replacement.agentReviewReason }
           : {}),
+        ...(replacement.governanceSource
+          ? { governanceSource: replacement.governanceSource }
+          : {}),
       });
     }
 
@@ -160,14 +181,14 @@ export async function POST(request: Request) {
       payload: {
         replacementCount: changes.length,
         changes,
-        preview: parsed.rows.slice(0, PREVIEW_ROW_LIMIT),
+        preview: parsed.rows,
       },
     });
 
     return NextResponse.json({
       csv,
       headers: parsed.headers,
-      rows: parsed.rows.slice(0, PREVIEW_ROW_LIMIT),
+      rows: parsed.rows,
       rowCount: parsed.rows.length,
       replacementCount: changes.length,
       changes,

@@ -118,6 +118,7 @@ type ProcessChange = {
   normalizedValue?: string;
   ruleSource?: string;
   agentReviewReason?: string;
+  governanceSource?: Anomaly["governanceSource"];
 };
 
 type ColumnProgress = {
@@ -368,6 +369,13 @@ function sourceText(anomaly: Anomaly) {
 }
 
 function isActionableReplacement(anomaly: Anomaly) {
+  if (
+    anomaly.classification === "error" ||
+    anomaly.classification === "exception" ||
+    anomaly.classification === "other"
+  ) {
+    return Boolean(suggestedInputValue(anomaly));
+  }
   if (anomaly.requiresReview || anomaly.severity === "info") {
     return false;
   }
@@ -384,6 +392,7 @@ function isActionableReplacement(anomaly: Anomaly) {
 }
 
 function canUserConfirmReplacement(anomaly: Anomaly) {
+  if (anomaly.classification === "normal") return false;
   return (
     anomaly.suggestedAction !== "pass" &&
     anomaly.suggestedAction !== "exclude_from_lung_cancer_judgement"
@@ -527,6 +536,7 @@ function AppContent({ onLogout }: { onLogout: () => void }) {
   const groupedAnomalies = useMemo(() => {
     const groups = new Map<string, Anomaly[]>();
     const visible = (analysis?.anomalies ?? []).filter((anomaly) => {
+      if (anomaly.ruleType === "lung_cancer_rule") return false;
       if (issueFilter === "all") return true;
       return anomaly.classification === issueFilter;
     });
@@ -711,7 +721,7 @@ function AppContent({ onLogout }: { onLogout: () => void }) {
 
   function toggleAll() {
     if (!analysis) return;
-    const actionable = analysis.anomalies.filter(canUserConfirmReplacement);
+    const actionable = analysis.anomalies.filter(isActionableReplacement);
     setSelected((current) =>
       current.size === actionable.length
         ? new Set()
@@ -726,10 +736,7 @@ function AppContent({ onLogout }: { onLogout: () => void }) {
 
     try {
       const replacementsToApply = analysis.anomalies
-        .filter(
-          (anomaly) =>
-            selected.has(anomaly.id) && canUserConfirmReplacement(anomaly),
-        )
+        .filter(isActionableReplacement)
         .map((anomaly) => ({
           rowIndex: anomaly.rowIndex,
           column: anomaly.column,
@@ -765,6 +772,9 @@ function AppContent({ onLogout }: { onLogout: () => void }) {
           ...(anomaly.ruleSource ? { ruleSource: anomaly.ruleSource } : {}),
           ...(anomaly.agentReason
             ? { agentReviewReason: anomaly.agentReason }
+            : {}),
+          ...(anomaly.governanceSource
+            ? { governanceSource: anomaly.governanceSource }
             : {}),
         }));
       const response = await fetch("/api/process", {
@@ -1117,7 +1127,10 @@ function AppContent({ onLogout }: { onLogout: () => void }) {
                     analysis.anomalies.filter(isIssueAnomaly).length
                   }
                 />
-                <Metric label="已选择" value={selected.size} />
+                <Metric
+                  label="可处理项"
+                  value={analysis.anomalies.filter(isActionableReplacement).length}
+                />
               </div>
             </section>
 
@@ -1143,7 +1156,7 @@ function AppContent({ onLogout }: { onLogout: () => void }) {
                     className="self-start text-sm font-medium text-[#14766f]"
                   >
                     {selected.size ===
-                    analysis.anomalies.filter(canUserConfirmReplacement).length
+                    analysis.anomalies.filter(isActionableReplacement).length
                       ? "取消全选"
                       : "选择全部"}
                   </button>
@@ -1182,13 +1195,16 @@ function AppContent({ onLogout }: { onLogout: () => void }) {
               ) : (
                 <div className="divide-y divide-[#e2e8eb]">
                   {groupedAnomalies.map(([column, anomalies]) => (
-                    <div key={column} className="p-5 sm:p-6">
-                      <div className="mb-4 flex items-center gap-3">
+                    <details key={column} className="group p-5 sm:p-6" open>
+                      <summary className="mb-4 flex cursor-pointer list-none items-center gap-3">
+                        <span className="grid h-6 w-6 shrink-0 place-items-center bg-[#eef3f4] text-[#14766f] transition-transform group-open:rotate-90">
+                          ›
+                        </span>
                         <h3 className="font-semibold">{column}</h3>
                         <span className="bg-[#eef2f4] px-2 py-1 text-xs text-[#596a74]">
                           {anomalies.length} 项
                         </span>
-                      </div>
+                      </summary>
                       <div className="overflow-x-auto">
                         <table className="w-full min-w-[880px] text-left text-sm">
                           <thead className="text-xs text-[#65757f]">
@@ -1270,14 +1286,14 @@ function AppContent({ onLogout }: { onLogout: () => void }) {
                           </tbody>
                         </table>
                       </div>
-                    </div>
+                    </details>
                   ))}
                 </div>
               )}
 
               <div className="flex flex-col gap-3 border-t border-[#e2e8eb] bg-[#f8fafb] p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
                 <p className="text-sm text-[#65757f]">
-                  将修改 {selected.size} 个值，未勾选的数据保持不变。
+                  将按建议值处理所有错误值、异常值和其他值；正常值保持不变。
                 </p>
                 <div className="flex flex-col gap-3 sm:flex-row">
                   <button
@@ -1324,8 +1340,7 @@ function AppContent({ onLogout }: { onLogout: () => void }) {
                 <div>
                   <h2 className="text-xl font-semibold">处理结果预览</h2>
                   <p className="mt-1 text-sm text-[#65757f]">
-                    显示前 {processed.rows.length} 行，共 {processed.rowCount}{" "}
-                    行。
+                    已显示全部 {processed.rowCount} 行。
                   </p>
                 </div>
                 <button
@@ -2563,12 +2578,6 @@ function CellValue({
 
   return (
     <span className="inline-flex items-center gap-2 whitespace-nowrap">
-      <span className="text-xs text-[#87949b] line-through">
-        {change.originalValue || "空"}
-      </span>
-      <span aria-hidden="true" className="text-[#a2adb2]">
-        →
-      </span>
       <span className="inline-flex min-h-7 min-w-7 items-center justify-center rounded-full border-2 border-[#dc2626] px-2 font-semibold text-[#b91c1c]">
         {value === "" ? "空" : (value ?? "空")}
       </span>
@@ -2578,25 +2587,7 @@ function CellValue({
 }
 
 function ChangeHelp({ change }: { change: ProcessChange }) {
-  const [position, setPosition] = useState<{
-    left: number;
-    top: number;
-  } | null>(null);
-
-  function showHelp(element: HTMLButtonElement) {
-    const rect = element.getBoundingClientRect();
-    const width = Math.min(288, window.innerWidth - 24);
-    const left = Math.max(
-      12,
-      Math.min(window.innerWidth - width - 12, rect.right - width),
-    );
-    const estimatedHeight = 220;
-    const top =
-      rect.top > estimatedHeight + 12
-        ? rect.top - estimatedHeight - 8
-        : rect.bottom + 8;
-    setPosition({ left, top });
-  }
+  const [open, setOpen] = useState(false);
 
   return (
     <>
@@ -2604,68 +2595,127 @@ function ChangeHelp({ change }: { change: ProcessChange }) {
         type="button"
         aria-label="查看修改原因"
         className="grid h-5 w-5 place-items-center rounded-full border border-[#9aa8af] text-xs font-bold text-[#65757f]"
-        onMouseEnter={(event) => showHelp(event.currentTarget)}
-        onMouseLeave={() => setPosition(null)}
-        onFocus={(event) => showHelp(event.currentTarget)}
-        onBlur={() => setPosition(null)}
+        onClick={() => setOpen(true)}
       >
         ?
       </button>
-      {position &&
+      {open &&
         createPortal(
           <div
-            role="tooltip"
-            className="pointer-events-none fixed z-[100] w-72 max-w-[calc(100vw-24px)] border border-[#d9e2e6] bg-white p-3 text-left text-xs leading-5 whitespace-normal text-[#465861] shadow-xl"
-            style={position}
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/30 p-4"
+            role="dialog"
+            aria-modal="true"
+            aria-label="修改详情"
+            onClick={() => setOpen(false)}
           >
-            <strong className="block text-[#17232b]">修改原因</strong>
-            {change.reason}
-            {change.rule && (
-              <>
-                <strong className="mt-2 block text-[#17232b]">
-                  规则 {change.ruleKey ? `(${change.ruleKey})` : ""}
-                </strong>
-                {change.rule}
-              </>
-            )}
-            {change.ruleExplain && (
-              <>
-                <strong className="mt-2 block text-[#17232b]">规则说明</strong>
-                {change.ruleExplain}
-              </>
-            )}
-            {(change.suggestedAction !== undefined ||
-              change.normalizedValue !== undefined ||
-              change.evidence !== undefined ||
-              change.requiresReview !== undefined) && (
-              <>
-                <strong className="mt-2 block text-[#17232b]">质控留痕</strong>
-                {change.suggestedAction && (
-                  <span className="block">
-                    建议动作：
-                    {actionText(
-                      change.suggestedAction as Anomaly["suggestedAction"],
-                    )}
-                  </span>
-                )}
-                {change.normalizedValue && (
-                  <span className="block">
-                    标准化解释：{change.normalizedValue}
-                  </span>
-                )}
-                {change.requiresReview !== undefined && (
-                  <span className="block">
-                    必须复核：{change.requiresReview ? "是" : "否"}
-                  </span>
-                )}
-                {change.evidence && (
-                  <span className="block">依据来源：{change.evidence}</span>
-                )}
-              </>
-            )}
+            <section
+              className="max-h-[85vh] w-full max-w-xl overflow-hidden bg-white shadow-2xl"
+              onClick={(event) => event.stopPropagation()}
+            >
+              <header className="flex items-center justify-between border-b border-[#dce4e8] p-4">
+                <h3 className="font-semibold">修改详情</h3>
+                <button
+                  type="button"
+                  onClick={() => setOpen(false)}
+                  className="px-2 text-2xl leading-none text-[#65757f]"
+                  aria-label="关闭修改详情"
+                >
+                  ×
+                </button>
+              </header>
+              <div className="max-h-[calc(85vh-72px)] overflow-y-auto p-4 text-sm leading-6 text-[#465861]">
+                <ChangeDetails change={change} />
+              </div>
+            </section>
           </div>,
           document.body,
         )}
+    </>
+  );
+}
+
+function ChangeDetails({ change }: { change: ProcessChange }) {
+  return (
+    <>
+      <strong className="block text-[#17232b]">原值和现值</strong>
+      <span className="block">原值：{change.originalValue || "空"}</span>
+      <span className="block">现值：{change.currentValue || "空"}</span>
+      <strong className="mt-3 block text-[#17232b]">修改原因</strong>
+      <span className="block whitespace-pre-wrap">{change.reason}</span>
+      {change.governanceSource && (
+        <>
+          <strong className="mt-3 block text-[#17232b]">规则来源</strong>
+          {change.governanceSource.zhName && (
+            <span className="block">
+              中文意思：{change.governanceSource.zhName}
+            </span>
+          )}
+          {change.governanceSource.significance && (
+            <span className="block">
+              字段意义：{change.governanceSource.significance}
+            </span>
+          )}
+          {change.governanceSource.errorRange && (
+            <span className="block">
+              错误值范围：{change.governanceSource.errorRange}
+            </span>
+          )}
+          {change.governanceSource.exceptionRange && (
+            <span className="block">
+              异常值范围：{change.governanceSource.exceptionRange}
+            </span>
+          )}
+          {change.governanceSource.normalRange && (
+            <span className="block">
+              正常值范围：{change.governanceSource.normalRange}
+            </span>
+          )}
+          {change.governanceSource.suggestion && (
+            <span className="block">
+              系统审查建议：{change.governanceSource.suggestion}
+            </span>
+          )}
+        </>
+      )}
+      {change.rule && (
+        <>
+          <strong className="mt-3 block text-[#17232b]">
+            规则 {change.ruleKey ? `(${change.ruleKey})` : ""}
+          </strong>
+          <span className="block whitespace-pre-wrap">{change.rule}</span>
+        </>
+      )}
+      {change.ruleExplain && (
+        <>
+          <strong className="mt-3 block text-[#17232b]">规则说明</strong>
+          <span className="block whitespace-pre-wrap">{change.ruleExplain}</span>
+        </>
+      )}
+      {(change.suggestedAction !== undefined ||
+        change.normalizedValue !== undefined ||
+        change.evidence !== undefined ||
+        change.requiresReview !== undefined) && (
+        <>
+          <strong className="mt-3 block text-[#17232b]">质控留痕</strong>
+          {change.suggestedAction && (
+            <span className="block">
+              建议动作：
+              {actionText(change.suggestedAction as Anomaly["suggestedAction"])}
+            </span>
+          )}
+          {change.normalizedValue && (
+            <span className="block">标准化解释：{change.normalizedValue}</span>
+          )}
+          {change.requiresReview !== undefined && (
+            <span className="block">
+              必须复核：{change.requiresReview ? "是" : "否"}
+            </span>
+          )}
+          {change.evidence && (
+            <span className="block">依据来源：{change.evidence}</span>
+          )}
+        </>
+      )}
     </>
   );
 }
