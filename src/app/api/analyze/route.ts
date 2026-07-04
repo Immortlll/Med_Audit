@@ -1,5 +1,6 @@
 import { after, NextResponse } from "next/server";
 
+import { env } from "~/env";
 import {
   analyzeColumn,
   reviewAnomaliesWithAgent,
@@ -185,24 +186,26 @@ async function runAnalysisTask(
         payload: startPayload,
       });
 
-      const matchedRule = composeGovernanceRule(
-        await db.fieldGovernanceRule.findUnique({
-          where: { enName: column },
-          select: {
-            enName: true,
-            zhName: true,
-            significance: true,
-            errorRange: true,
-            exceptionRange: true,
-            normalRange: true,
-            suggestion: true,
-            errorExpression: true,
-            exceptionExpression: true,
-            normalExpression: true,
-            suggestionValue: true,
-          },
-        }),
-      );
+      const matchedRule = env.DATABASE_ENABLED
+        ? composeGovernanceRule(
+            await db.fieldGovernanceRule.findUnique({
+              where: { enName: column },
+              select: {
+                enName: true,
+                zhName: true,
+                significance: true,
+                errorRange: true,
+                exceptionRange: true,
+                normalRange: true,
+                suggestion: true,
+                errorExpression: true,
+                exceptionExpression: true,
+                normalExpression: true,
+                suggestionValue: true,
+              },
+            }),
+          )
+        : null;
       if (matchedRule) matchedRules.push(matchedRule);
 
       const columnResult = analyzeColumn(parsed, column);

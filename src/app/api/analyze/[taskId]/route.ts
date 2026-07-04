@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
-import { db } from "~/server/db";
+import { getAnalysisTaskLogs } from "~/server/analysis-task";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -32,37 +32,14 @@ export async function GET(request: Request, context: RouteContext) {
       );
     }
 
-    const task = await db.travelTask.findUnique({
-      where: { id: taskId },
-      select: {
-        id: true,
-        status: true,
-        logs: {
-          where: { id: { gt: afterId } },
-          orderBy: { id: "asc" },
-          take: 201,
-          select: {
-            id: true,
-            step: true,
-            logType: true,
-            message: true,
-            payload: true,
-            createdAt: true,
-          },
-        },
-      },
-    });
+    const task = await getAnalysisTaskLogs(taskId, afterId);
 
     if (!task) {
       return NextResponse.json({ error: "任务不存在" }, { status: 404 });
     }
 
     const hasMore = task.logs.length > 200;
-    const logs = task.logs.slice(0, 200).map((log) => ({
-      ...log,
-      id: log.id.toString(),
-      createdAt: log.createdAt.toISOString(),
-    }));
+    const logs = task.logs.slice(0, 200);
 
     return NextResponse.json({
       taskId: task.id,
