@@ -30,6 +30,7 @@ export type Anomaly = {
   suggestedAction?:
     | "pass"
     | "standardize"
+    | "candidate_code"
     | "review"
     | "block"
     | "mask"

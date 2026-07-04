@@ -197,6 +197,7 @@ type AnalysisLikeAnomaly = {
   suggestedAction?:
     | "pass"
     | "standardize"
+    | "candidate_code"
     | "review"
     | "block"
     | "mask"

@@ -43,6 +43,7 @@ type Anomaly = {
   suggestedAction?:
     | "pass"
     | "standardize"
+    | "candidate_code"
     | "review"
     | "block"
     | "mask"
@@ -67,6 +68,21 @@ type Anomaly = {
   };
 };
 
+type CandidateCodeMapping = {
+  rowIndex: number;
+  field: string;
+  canonicalField: string;
+  originalValue: string;
+  normalizedMeaning: string;
+  candidateCode: string;
+  codeSystem: "national_dictionary" | "project_extension" | "future_rule_table";
+  sourceName: string;
+  confidence: "high" | "medium" | "low";
+  action: "auto_candidate" | "review_candidate" | "no_candidate";
+  reason: string;
+  requiresReview: boolean;
+};
+
 type AnalysisResponse = {
   taskId: string;
   fileName: string;
@@ -76,6 +92,7 @@ type AnalysisResponse = {
   rowCount: number;
   profiles: ColumnProfile[];
   anomalies: Anomaly[];
+  candidateCodeMappings?: CandidateCodeMapping[];
   summary: string;
   aiUsed: boolean;
   issueMetrics?: {
@@ -321,6 +338,7 @@ function ruleTypeText(ruleType?: Anomaly["ruleType"]) {
 
 function actionText(action?: Anomaly["suggestedAction"]) {
   if (action === "standardize") return "自动标准化";
+  if (action === "candidate_code") return "候选编码";
   if (action === "review") return "人工复核";
   if (action === "block") return "拦截";
   if (action === "mask") return "脱敏";
@@ -417,6 +435,101 @@ function currentManualValue(
   replacements: Record<string, string>,
 ) {
   return replacements[anomaly.id] ?? suggestedInputValue(anomaly);
+}
+
+function normalizeReportKey(value: string) {
+  return value
+    .trim()
+    .replace(/([a-z])([A-Z])/g, "$1_$2")
+    .replace(/[^A-Za-z0-9\u4e00-\u9fa5]+/g, "_")
+    .replace(/^_+|_+$/g, "")
+    .toUpperCase();
+}
+
+function findCandidateMapping(
+  anomaly: Anomaly,
+  mappings: CandidateCodeMapping[] = [],
+) {
+  const anomalyColumn = normalizeReportKey(anomaly.column);
+  const anomalyRuleKey = normalizeReportKey(anomaly.ruleKey ?? "");
+  const suggested = suggestedInputValue(anomaly);
+  return mappings.find((mapping) => {
+    if (mapping.rowIndex !== anomaly.rowIndex) return false;
+    const mappingField = normalizeReportKey(mapping.field);
+    const mappingCanonical = normalizeReportKey(mapping.canonicalField);
+    const fieldMatches =
+      mappingField === anomalyColumn ||
+      mappingCanonical === anomalyColumn ||
+      (anomalyRuleKey && mappingCanonical === anomalyRuleKey);
+    const valueMatches =
+      !suggested ||
+      mapping.candidateCode === suggested ||
+      mapping.originalValue === (anomaly.originalValue ?? anomaly.value);
+    return fieldMatches && valueMatches;
+  });
+}
+
+function reviewStatusFor(anomaly: Anomaly, selected: Set<string>) {
+  if (selected.has(anomaly.id) && canUserConfirmReplacement(anomaly)) {
+    return "confirmed";
+  }
+  if (anomaly.requiresReview) return "pending_review";
+  return "not_applied";
+}
+
+function reviewDecisionFor(
+  anomaly: Anomaly,
+  replacements: Record<string, string>,
+  selected: Set<string>,
+) {
+  if (!selected.has(anomaly.id) || !canUserConfirmReplacement(anomaly)) {
+    return anomaly.requiresReview ? "pending" : "not_selected";
+  }
+  const suggested = suggestedInputValue(anomaly);
+  const manual = currentManualValue(anomaly, replacements);
+  return manual && manual !== suggested ? "manual_corrected" : "accept_suggestion";
+}
+
+function operationType(anomaly: Anomaly) {
+  if (anomaly.suggestedAction === "candidate_code") return "candidate_code_generated";
+  if (anomaly.suggestedAction === "standardize") return "value_standardized";
+  if (anomaly.suggestedAction === "review") return "manual_review_required";
+  if (anomaly.suggestedAction === "block") return "value_blocked";
+  if (anomaly.suggestedAction === "mask") return "value_masked";
+  if (anomaly.severity === "high" || anomaly.severity === "medium") {
+    return "anomaly_detected";
+  }
+  return "quality_recorded";
+}
+
+function qcCategory(anomaly: Anomaly) {
+  if (anomaly.classification === "error") return "explicit_error";
+  if (anomaly.classification === "exception") return "manual_review_required";
+  if (anomaly.classification === "normal") return "standard_usable";
+  if (
+    anomaly.suggestedAction === "block" ||
+    anomaly.suggestedAction === "mask" ||
+    anomaly.severity === "error"
+  ) {
+    return "explicit_error";
+  }
+  if (
+    anomaly.requiresReview ||
+    anomaly.suggestedAction === "review" ||
+    anomaly.severity === "warning" ||
+    anomaly.severity === "high" ||
+    anomaly.severity === "medium"
+  ) {
+    return "manual_review_required";
+  }
+  if (
+    anomaly.suggestedAction === "standardize" ||
+    anomaly.suggestedAction === "candidate_code" ||
+    Boolean(suggestedInputValue(anomaly))
+  ) {
+    return "standardization_needed";
+  }
+  return "standard_usable";
 }
 
 function isIssueAnomaly(anomaly: Anomaly) {
@@ -828,57 +941,110 @@ function AppContent({ onLogout }: { onLogout: () => void }) {
 
   function downloadQualityCsv() {
     if (!analysis) return;
+    const createdAt = new Date().toISOString();
     const headers = [
-      "rowIndex",
-      "column",
-      "ruleType",
+      "taskId",
+      "sourceFileName",
+      "sourceRowNumber",
+      "sourceColumn",
+      "canonicalField",
+      "fieldGroup",
       "classification",
+      "qcCategory",
+      "ruleType",
       "suggestedAction",
       "severity",
       "requiresReview",
       "originalValue",
       "normalizedValue",
       "suggestedValue",
+      "candidateCode",
+      "candidateMeaning",
+      "candidateCodeSystem",
+      "candidateCodeSource",
+      "candidateConfidence",
       "manualValue",
       "finalValue",
+      "reviewStatus",
+      "reviewDecision",
       "reason",
       "evidence",
       "agentReviewReason",
+      "agentConfidence",
       "ruleSource",
+      "ruleKey",
+      "ruleName",
+      "mappingRuleId",
       "confirmedForReplacement",
+      "parentCellRef",
+      "childCellRef",
+      "operationType",
+      "processingStage",
+      "createdAt",
     ];
     const lines = [
       headers.join(","),
-      ...analysis.anomalies.map((anomaly) =>
-        [
-          String(anomaly.rowIndex + 2),
+      ...analysis.anomalies.map((anomaly) => {
+        const candidate = findCandidateMapping(
+          anomaly,
+          analysis.candidateCodeMappings ?? [],
+        );
+        const suggested = suggestedInputValue(anomaly);
+        const currentValue = currentManualValue(anomaly, replacements);
+        const confirmed =
+          selected.has(anomaly.id) && canUserConfirmReplacement(anomaly);
+        const manualValue = currentValue === suggested ? "" : currentValue;
+        const finalValue = confirmed ? currentValue : "";
+        const sourceRowNumber = anomaly.rowIndex + 2;
+        const canonicalField =
+          candidate?.canonicalField ?? anomaly.ruleKey ?? anomaly.column;
+        const parentCellRef = `raw:${analysis.taskId}:row${sourceRowNumber}:${anomaly.column}`;
+        const childCellRef = `qc:${analysis.taskId}:row${sourceRowNumber}:${canonicalField}`;
+        return [
+          analysis.taskId,
+          analysis.fileName,
+          String(sourceRowNumber),
           anomaly.column,
-          ruleTypeText(anomaly.ruleType),
+          canonicalField,
+          anomaly.ruleType ?? "",
           classificationText(anomaly.classification),
+          qcCategory(anomaly),
+          ruleTypeText(anomaly.ruleType),
           actionText(anomaly.suggestedAction),
           severityText(anomaly.severity),
           anomaly.requiresReview ? "yes" : "no",
           anomaly.originalValue ?? anomaly.value,
           anomaly.normalizedValue ?? "",
           suggestedCellValue(anomaly),
-          currentManualValue(anomaly, replacements) ===
-          suggestedInputValue(anomaly)
-            ? ""
-            : currentManualValue(anomaly, replacements),
-          selected.has(anomaly.id) && canUserConfirmReplacement(anomaly)
-            ? currentManualValue(anomaly, replacements)
-            : "",
+          candidate?.candidateCode ?? "",
+          candidate?.normalizedMeaning ?? "",
+          candidate?.codeSystem ?? "",
+          candidate?.sourceName ?? "",
+          candidate?.confidence ?? "",
+          manualValue,
+          finalValue,
+          reviewStatusFor(anomaly, selected),
+          reviewDecisionFor(anomaly, replacements, selected),
           anomaly.reason,
           anomaly.evidence ?? "",
           anomaly.agentReason ?? "",
-          anomaly.ruleSource ?? "",
-          selected.has(anomaly.id) && canUserConfirmReplacement(anomaly)
-            ? "yes"
-            : "no",
+          anomaly.agentConfidence ?? "",
+          anomaly.ruleSource ?? candidate?.sourceName ?? "",
+          anomaly.ruleKey ?? "",
+          anomaly.rule ?? "",
+          candidate
+            ? `${candidate.canonicalField}:${candidate.candidateCode}`
+            : (anomaly.ruleKey ?? ""),
+          confirmed ? "yes" : "no",
+          parentCellRef,
+          childCellRef,
+          operationType(anomaly),
+          anomaly.ruleType ?? "quality_control",
+          createdAt,
         ]
-          .map(escapeCsvCell)
-          .join(","),
-      ),
+          .map((value) => escapeCsvCell(String(value ?? "")))
+          .join(",");
+      }),
     ];
     const blob = new Blob(["\uFEFF", `${lines.join("\r\n")}\r\n`], {
       type: "text/csv;charset=utf-8",
