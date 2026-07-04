@@ -653,15 +653,16 @@ function AppContent({ onLogout }: { onLogout: () => void }) {
   const groupedAnomalies = useMemo(() => {
     const groups = new Map<string, Anomaly[]>();
     const visible = (analysis?.anomalies ?? []).filter((anomaly) => {
-      if (anomaly.ruleType === "lung_cancer_rule") return false;
       if (issueFilter === "all") return true;
       return anomaly.classification === issueFilter;
     });
     for (const anomaly of visible) {
-      groups.set(anomaly.column, [
-        ...(groups.get(anomaly.column) ?? []),
+      const candidate = findCandidateMapping(
         anomaly,
-      ]);
+        analysis?.candidateCodeMappings ?? [],
+      );
+      const groupKey = candidate?.canonicalField ?? anomaly.ruleKey ?? anomaly.column;
+      groups.set(groupKey, [...(groups.get(groupKey) ?? []), anomaly]);
     }
     return [...groups.entries()];
   }, [analysis, issueFilter]);
@@ -1376,83 +1377,144 @@ function AppContent({ onLogout }: { onLogout: () => void }) {
                         </span>
                       </summary>
                       <div className="overflow-x-auto">
-                        <table className="w-full min-w-[880px] text-left text-sm">
+                        <table className="w-full min-w-[1040px] text-left text-sm">
                           <thead className="text-xs text-[#65757f]">
                             <tr>
                               <th className="w-12 pb-3 font-medium">处理</th>
-                              <th className="pb-3 font-medium">位置</th>
-                              <th className="pb-3 font-medium">原值</th>
-                              <th className="w-48 pb-3 font-medium">建议值</th>
-                              <th className="pb-3 font-medium">
-                                {issueFilter === "all" ? "来源" : "问题"}
-                              </th>
+                              <th className="w-24 pb-3 font-medium">位置</th>
+                              <th className="w-48 pb-3 font-medium">字段 / 分类</th>
+                              <th className="pb-3 font-medium">原始值</th>
+                              <th className="w-52 pb-3 font-medium">建议 / 人工值</th>
+                              <th className="w-52 pb-3 font-medium">候选编码</th>
+                              <th className="pb-3 font-medium">质控依据与血缘</th>
                             </tr>
                           </thead>
                           <tbody className="divide-y divide-[#edf1f3]">
-                            {anomalies.map((anomaly) => (
-                              <tr key={anomaly.id}>
-                                <td className="py-3">
-                                  <input
-                                    type="checkbox"
-                                    checked={selected.has(anomaly.id)}
-                                    disabled={
-                                      !canUserConfirmReplacement(anomaly)
-                                    }
-                                    onChange={() => toggleAnomaly(anomaly.id)}
-                                    className="h-4 w-4 accent-[#14766f]"
-                                    aria-label={`处理第 ${anomaly.rowIndex + 2} 行 ${anomaly.column}`}
-                                  />
-                                </td>
-                                <td className="py-3 text-[#65757f]">
-                                  第 {anomaly.rowIndex + 2} 行
-                                </td>
-                                <td className="py-3 font-medium">
-                                  {(anomaly.originalValue ?? anomaly.value) ||
-                                    "空值"}
-                                </td>
-                                <td className="py-3">
-                                  {anomaly.classification === "normal" ? (
-                                    <span className="text-[#8b989f]">-</span>
-                                  ) : (
+                            {anomalies.map((anomaly) => {
+                              const candidate = findCandidateMapping(
+                                anomaly,
+                                analysis.candidateCodeMappings ?? [],
+                              );
+                              const canonicalField =
+                                candidate?.canonicalField ??
+                                anomaly.ruleKey ??
+                                anomaly.column;
+                              const sourceRowNumber = anomaly.rowIndex + 2;
+                              const sourceValue =
+                                anomaly.originalValue ?? anomaly.value;
+                              const auditText =
+                                issueFilter === "all"
+                                  ? sourceText(anomaly)
+                                  : classificationProblemText(anomaly);
+                              const parentCellRef = `raw:${analysis.taskId}:row${sourceRowNumber}:${anomaly.column}`;
+                              const childCellRef = `qc:${analysis.taskId}:row${sourceRowNumber}:${canonicalField}`;
+                              return (
+                                <tr key={anomaly.id} className="align-top">
+                                  <td className="py-3">
                                     <input
-                                      value={currentManualValue(
-                                        anomaly,
-                                        replacements,
-                                      )}
+                                      type="checkbox"
+                                      checked={selected.has(anomaly.id)}
                                       disabled={
                                         !canUserConfirmReplacement(anomaly)
                                       }
-                                      onChange={(event) =>
-                                        setReplacements((current) => ({
-                                          ...current,
-                                          [anomaly.id]: event.target.value,
-                                        }))
-                                      }
-                                      className="h-9 w-full border border-[#cbd6db] bg-white px-3 outline-none focus:border-[#14766f] disabled:bg-[#f1f4f5] disabled:text-[#8b989f]"
+                                      onChange={() => toggleAnomaly(anomaly.id)}
+                                      className="h-4 w-4 accent-[#14766f]"
+                                      aria-label={`处理第 ${sourceRowNumber} 行 ${anomaly.column}`}
                                     />
-                                  )}
-                                </td>
-                                <td className="max-w-md py-3 pr-5 text-[#65757f]">
-                                  <div className="mb-1 flex flex-wrap gap-1.5">
-                                    <span
-                                      className={`inline-block px-1.5 py-0.5 text-xs ${classificationClass(anomaly.classification)}`}
-                                    >
-                                      {classificationText(
-                                        anomaly.classification,
-                                      )}
-                                    </span>
-                                    <span className="inline-block bg-[#eef2f4] px-1.5 py-0.5 text-xs text-[#596a74]">
-                                      {ruleTypeText(anomaly.ruleType)}
-                                    </span>
-                                  </div>
-                                  <p className="whitespace-pre-wrap">
-                                    {issueFilter === "all"
-                                      ? sourceText(anomaly)
-                                      : classificationProblemText(anomaly)}
-                                  </p>
-                                </td>
-                              </tr>
-                            ))}
+                                  </td>
+                                  <td className="py-3 text-[#65757f]">
+                                    <div className="font-medium text-[#17232b]">
+                                      第 {sourceRowNumber} 行
+                                    </div>
+                                    <div className="mt-1 text-xs">
+                                      {anomaly.column}
+                                    </div>
+                                  </td>
+                                  <td className="py-3">
+                                    <div className="font-semibold">
+                                      {canonicalField}
+                                    </div>
+                                    <div className="mt-2 flex flex-wrap gap-1.5">
+                                      <span
+                                        className={`inline-block px-1.5 py-0.5 text-xs ${classificationClass(anomaly.classification)}`}
+                                      >
+                                        {classificationText(
+                                          anomaly.classification,
+                                        )}
+                                      </span>
+                                      <span className="inline-block bg-[#eef2f4] px-1.5 py-0.5 text-xs text-[#596a74]">
+                                        {ruleTypeText(anomaly.ruleType)}
+                                      </span>
+                                      <span className="inline-block bg-[#eef2f4] px-1.5 py-0.5 text-xs text-[#596a74]">
+                                        {actionText(anomaly.suggestedAction)}
+                                      </span>
+                                    </div>
+                                  </td>
+                                  <td className="py-3 font-medium">
+                                    {sourceValue || "空值"}
+                                  </td>
+                                  <td className="py-3">
+                                    {anomaly.classification === "normal" ? (
+                                      <span className="text-[#8b989f]">-</span>
+                                    ) : (
+                                      <input
+                                        value={currentManualValue(
+                                          anomaly,
+                                          replacements,
+                                        )}
+                                        disabled={
+                                          !canUserConfirmReplacement(anomaly)
+                                        }
+                                        onChange={(event) =>
+                                          setReplacements((current) => ({
+                                            ...current,
+                                            [anomaly.id]: event.target.value,
+                                          }))
+                                        }
+                                        className="h-9 w-full border border-[#cbd6db] bg-white px-3 outline-none focus:border-[#14766f] disabled:bg-[#f1f4f5] disabled:text-[#8b989f]"
+                                      />
+                                    )}
+                                    {suggestedInputValue(anomaly) && (
+                                      <p className="mt-1 text-xs text-[#65757f]">
+                                        系统建议：{suggestedInputValue(anomaly)}
+                                      </p>
+                                    )}
+                                  </td>
+                                  <td className="py-3">
+                                    {candidate ? (
+                                      <div>
+                                        <div className="inline-flex min-h-7 items-center border border-[#b9d8d3] bg-[#eef8f6] px-2 font-mono text-sm font-semibold text-[#0d625c]">
+                                          {candidate.candidateCode}
+                                        </div>
+                                        <p className="mt-1 text-xs text-[#596a74]">
+                                          {candidate.normalizedMeaning}
+                                        </p>
+                                        <p className="mt-1 text-xs text-[#87949b]">
+                                          {candidate.sourceName}
+                                        </p>
+                                      </div>
+                                    ) : (
+                                      <span className="text-[#a2adb2]">-</span>
+                                    )}
+                                  </td>
+                                  <td className="max-w-xl py-3 pr-5 text-[#65757f]">
+                                    <p className="whitespace-pre-wrap">
+                                      {auditText}
+                                    </p>
+                                    {anomaly.agentReason && (
+                                      <p className="mt-2 border-l-2 border-[#cbd6db] pl-2 text-xs">
+                                        Agent：{anomaly.agentReason}
+                                      </p>
+                                    )}
+                                    <div className="mt-2 grid gap-1 font-mono text-[11px] text-[#87949b]">
+                                      <span>{parentCellRef}</span>
+                                      <span>{childCellRef}</span>
+                                      <span>{operationType(anomaly)}</span>
+                                    </div>
+                                  </td>
+                                </tr>
+                              );
+                            })}
                           </tbody>
                         </table>
                       </div>
@@ -1463,7 +1525,7 @@ function AppContent({ onLogout }: { onLogout: () => void }) {
 
               <div className="flex flex-col gap-3 border-t border-[#e2e8eb] bg-[#f8fafb] p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
                 <p className="text-sm text-[#65757f]">
-                  将按建议值处理所有错误值、异常值和其他值；正常值保持不变。
+                  页面已直接展示质控依据、候选编码和血缘引用；CSV 仅用于审计留档。
                 </p>
                 <div className="flex flex-col gap-3 sm:flex-row">
                   <button
