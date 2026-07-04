@@ -208,21 +208,25 @@ const RULE_EXPRESSION_ITEMS: {
   key: keyof RuleExpressionFields;
   label: string;
   placeholder: string;
+  rangeKey?: "errorRange" | "exceptionRange" | "normalRange";
 }[] = [
   {
     key: "errorExpression",
     label: "错误值表达式",
     placeholder: "填写用于识别错误值的表达式",
+    rangeKey: "errorRange",
   },
   {
     key: "exceptionExpression",
     label: "异常值表达式",
     placeholder: "填写用于识别异常值的表达式",
+    rangeKey: "exceptionRange",
   },
   {
     key: "normalExpression",
     label: "正常值表达式",
     placeholder: "填写用于识别正常值的表达式",
+    rangeKey: "normalRange",
   },
   {
     key: "suggestionValue",
@@ -1465,23 +1469,44 @@ function RuleExpressionDialog({
   label,
   initialValue,
   placeholder,
+  sourceText,
   saving,
+  generating,
   onCancel,
   onSave,
+  onSmartFormula,
 }: {
   title: string;
   label: string;
   initialValue: string;
   placeholder: string;
+  sourceText?: string;
   saving: boolean;
+  generating: boolean;
   onCancel: () => void;
   onSave: (value: string) => void;
+  onSmartFormula?: (currentValue: string) => Promise<string>;
 }) {
   const [value, setValue] = useState(initialValue);
+  const [formulaError, setFormulaError] = useState("");
 
   useEffect(() => {
     setValue(initialValue);
+    setFormulaError("");
   }, [initialValue]);
+
+  async function generateFormula() {
+    if (!onSmartFormula) return;
+    setFormulaError("");
+    try {
+      const formula = await onSmartFormula(value);
+      setValue(formula);
+    } catch (caught) {
+      setFormulaError(
+        caught instanceof Error ? caught.message : "智能公式生成失败",
+      );
+    }
+  }
 
   return (
     <div className="absolute inset-0 z-10 flex items-center justify-center bg-black/20 p-4">
@@ -1524,10 +1549,30 @@ function RuleExpressionDialog({
               rows={5}
               className="mt-2 w-full resize-y border border-[#cbd6db] bg-white px-3 py-2 font-mono text-sm outline-none focus:border-[#14766f]"
             />
+            {sourceText && (
+              <p className="mt-2 text-xs leading-5 whitespace-pre-wrap text-[#65757f]">
+                来源范围：{sourceText}
+              </p>
+            )}
+            {formulaError && (
+              <p className="mt-2 bg-[#fff3f2] p-2 text-xs text-[#8d2929]">
+                {formulaError}
+              </p>
+            )}
           </label>
         </div>
 
         <footer className="flex justify-end gap-2 border-t border-[#dce4e8] bg-[#f8fafb] p-4">
+          {onSmartFormula && (
+            <button
+              type="button"
+              disabled={saving || generating}
+              onClick={() => void generateFormula()}
+              className="mr-auto h-10 border border-[#14766f] px-4 font-semibold text-[#14766f] disabled:border-[#9aa8af] disabled:text-[#8b989f]"
+            >
+              {generating ? "生成中..." : "智能公式"}
+            </button>
+          )}
           <button
             type="button"
             onClick={onCancel}
@@ -1566,8 +1611,11 @@ function RuleManager() {
     value: string;
     label: string;
     placeholder: string;
+    sourceText?: string;
+    fieldName?: string;
   } | null>(null);
   const [expressionSaving, setExpressionSaving] = useState(false);
+  const [formulaGenerating, setFormulaGenerating] = useState(false);
   const [error, setError] = useState("");
   const [position, setPosition] = useState<{ x: number; y: number } | null>(
     null,
@@ -1732,6 +1780,8 @@ function RuleManager() {
       value: form[key],
       label: item.label,
       placeholder: item.placeholder,
+      sourceText: item.rangeKey ? form[item.rangeKey] : "",
+      fieldName: form.enName,
     });
   }
 
@@ -1747,7 +1797,40 @@ function RuleManager() {
       value: rule[key],
       label: item.label,
       placeholder: item.placeholder,
+      sourceText: item.rangeKey ? (rule[item.rangeKey] ?? "") : "",
+      fieldName: rule.enName,
     });
+  }
+
+  async function generateSmartFormula() {
+    if (!expressionEditor?.sourceText?.trim()) {
+      throw new Error("请先填写对应的范围说明");
+    }
+    if (expressionEditor.key === "suggestionValue") {
+      throw new Error("建议值不支持智能公式");
+    }
+
+    setFormulaGenerating(true);
+    try {
+      const response = await fetch("/api/rules/formula", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          fieldName: expressionEditor.fieldName ?? "",
+          expressionKind: expressionEditor.key,
+          rangeText: expressionEditor.sourceText,
+        }),
+      });
+      const result = await readJsonResponse<{ formula?: string; error?: string }>(
+        response,
+        "智能公式生成失败",
+      );
+      if (!response.ok) throw new Error(result.error ?? "智能公式生成失败");
+      if (!result.formula?.trim()) throw new Error("智能公式生成结果为空");
+      return result.formula.trim();
+    } finally {
+      setFormulaGenerating(false);
+    }
   }
 
   async function saveExpression(value: string) {
@@ -2379,9 +2462,16 @@ function RuleManager() {
                 label={expressionEditor.label}
                 initialValue={expressionEditor.value}
                 placeholder={expressionEditor.placeholder}
+                sourceText={expressionEditor.sourceText}
                 saving={expressionSaving}
+                generating={formulaGenerating}
                 onCancel={() => setExpressionEditor(null)}
                 onSave={(value) => void saveExpression(value)}
+                onSmartFormula={
+                  expressionEditor.key === "suggestionValue"
+                    ? undefined
+                    : generateSmartFormula
+                }
               />
             )}
           </section>
