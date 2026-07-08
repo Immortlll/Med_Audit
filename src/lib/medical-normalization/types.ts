@@ -12,6 +12,18 @@ export type NormalizationAction =
 
 export type NormalizationSeverity = "info" | "low" | "warning" | "error";
 
+export type RuleSourceMetadata = {
+  sourceDocument?: string;
+  sourceSection?: string;
+  codeVersion?: string;
+  mappingRuleId?: string;
+  mappingRuleVersion?: string;
+  valueSet?: string;
+  evidenceReferenceIds?: string[];
+  ruleCategory?: string;
+  severityBasis?: string;
+};
+
 export type DictionaryEntry = {
   code: string;
   meaning: string;
@@ -19,10 +31,11 @@ export type DictionaryEntry = {
   description?: string;
 };
 
-export type FieldDictionary = {
+export type FieldDictionary = RuleSourceMetadata & {
   dictionaryId: string;
   name: string;
   source: string;
+  valueSet?: string;
   entries: DictionaryEntry[];
 };
 
@@ -37,7 +50,12 @@ export type NormalizationFieldSpec = {
     | "symptom"
     | "exposure"
     | "clinical"
-    | "administrative";
+    | "administrative"
+    | "imaging"
+    | "pathology"
+    | "staging"
+    | "treatment"
+    | "follow_up";
   aliases: string[];
   dictionary?: FieldDictionary;
   required?: boolean;
@@ -54,7 +72,7 @@ export type CandidateCodeSystem =
   | "project_extension"
   | "future_rule_table";
 
-export type CandidateCodeMapping = {
+export type CandidateCodeMapping = RuleSourceMetadata & {
   rowIndex: number;
   field: string;
   canonicalField: string;
@@ -78,7 +96,7 @@ export type ExtractedField = {
   dictionaryId?: string;
 };
 
-export type NormalizationFinding = {
+export type NormalizationFinding = RuleSourceMetadata & {
   id: string;
   rowIndex: number;
   column: string;

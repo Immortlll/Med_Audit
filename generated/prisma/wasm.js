@@ -118,6 +118,34 @@ exports.Prisma.FieldGovernanceRuleScalarFieldEnum = {
   updatedAt: 'updatedAt'
 };
 
+exports.Prisma.ReferenceRuleScalarFieldEnum = {
+  id: 'id',
+  ruleId: 'ruleId',
+  domain: 'domain',
+  canonicalField: 'canonicalField',
+  fieldZhName: 'fieldZhName',
+  fieldGroup: 'fieldGroup',
+  ruleCategory: 'ruleCategory',
+  ruleType: 'ruleType',
+  originalValue: 'originalValue',
+  standardValue: 'standardValue',
+  standardMeaning: 'standardMeaning',
+  code: 'code',
+  codeSystem: 'codeSystem',
+  codeVersion: 'codeVersion',
+  sourceName: 'sourceName',
+  sourceDocument: 'sourceDocument',
+  sourceSection: 'sourceSection',
+  severity: 'severity',
+  severityBasis: 'severityBasis',
+  suggestedAction: 'suggestedAction',
+  requiresReview: 'requiresReview',
+  aliases: 'aliases',
+  evidence: 'evidence',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
 exports.Prisma.TravelTaskScalarFieldEnum = {
   id: 'id',
   userInput: 'userInput',
@@ -133,6 +161,42 @@ exports.Prisma.TravelTaskLogScalarFieldEnum = {
   step: 'step',
   logType: 'logType',
   message: 'message',
+  payload: 'payload',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.QualityAuditEventScalarFieldEnum = {
+  id: 'id',
+  taskId: 'taskId',
+  eventType: 'eventType',
+  uploadBatchId: 'uploadBatchId',
+  sourceFileName: 'sourceFileName',
+  sourceSheet: 'sourceSheet',
+  sourceRowNumber: 'sourceRowNumber',
+  sourceRecordId: 'sourceRecordId',
+  originalField: 'originalField',
+  standardField: 'standardField',
+  originalValue: 'originalValue',
+  suggestedValue: 'suggestedValue',
+  finalValue: 'finalValue',
+  originalCode: 'originalCode',
+  standardCode: 'standardCode',
+  codeSystem: 'codeSystem',
+  codeVersion: 'codeVersion',
+  valueSet: 'valueSet',
+  mappingRuleId: 'mappingRuleId',
+  mappingRuleVersion: 'mappingRuleVersion',
+  evidenceReferenceIds: 'evidenceReferenceIds',
+  sourceDocument: 'sourceDocument',
+  sourceSection: 'sourceSection',
+  operationSource: 'operationSource',
+  operationType: 'operationType',
+  reviewStatus: 'reviewStatus',
+  reviewDecision: 'reviewDecision',
+  reviewerId: 'reviewerId',
+  reviewedAt: 'reviewedAt',
+  reviewComment: 'reviewComment',
+  parentEventId: 'parentEventId',
   payload: 'payload',
   createdAt: 'createdAt'
 };
@@ -167,8 +231,10 @@ exports.Prisma.JsonNullValueFilter = {
 exports.Prisma.ModelName = {
   RuleLibrary: 'RuleLibrary',
   FieldGovernanceRule: 'FieldGovernanceRule',
+  ReferenceRule: 'ReferenceRule',
   TravelTask: 'TravelTask',
-  TravelTaskLog: 'TravelTaskLog'
+  TravelTaskLog: 'TravelTaskLog',
+  QualityAuditEvent: 'QualityAuditEvent'
 };
 /**
  * Create the Client
@@ -181,7 +247,7 @@ const config = {
       "value": "prisma-client-js"
     },
     "output": {
-      "value": "/Users/mac/Documents/project/node/yibao/generated/prisma",
+      "value": "G:\\Hackthion\\医疗保险黑客送\\MedicalInsurance-work\\generated\\prisma",
       "fromEnvVar": null
     },
     "config": {
@@ -190,12 +256,16 @@ const config = {
     "binaryTargets": [
       {
         "fromEnvVar": null,
-        "value": "darwin-arm64",
+        "value": "windows",
         "native": true
+      },
+      {
+        "fromEnvVar": null,
+        "value": "windows"
       }
     ],
     "previewFeatures": [],
-    "sourceFilePath": "/Users/mac/Documents/project/node/yibao/prisma/schema.prisma",
+    "sourceFilePath": "G:\\Hackthion\\医疗保险黑客送\\MedicalInsurance-work\\prisma\\schema.prisma",
     "isCustomOutput": true
   },
   "relativeEnvPaths": {
@@ -209,6 +279,7 @@ const config = {
     "db"
   ],
   "activeProvider": "postgresql",
+  "postinstall": false,
   "inlineDatasources": {
     "db": {
       "url": {
@@ -217,13 +288,13 @@ const config = {
       }
     }
   },
-  "inlineSchema": "// This is your Prisma schema file,\n// learn more about it in the docs: https://pris.ly/d/prisma-schema\n\ngenerator client {\n  provider = \"prisma-client-js\"\n  output   = \"../generated/prisma\"\n}\n\ndatasource db {\n  provider = \"postgresql\"\n  url      = env(\"DATABASE_URL\")\n}\n\nmodel RuleLibrary {\n  id        String   @id @default(dbgenerated(\"gen_random_uuid()\")) @db.Uuid\n  key       String   @unique @db.VarChar(255)\n  rule      String\n  explain   String\n  createdAt DateTime @default(now()) @map(\"created_at\") @db.Timestamptz(6)\n\n  @@map(\"rule_library\")\n}\n\nmodel FieldGovernanceRule {\n  id                  Int      @id @default(autoincrement())\n  enName              String   @unique @map(\"en_name\") @db.VarChar(500)\n  zhName              String   @map(\"zh_name\") @db.VarChar(500)\n  significance        String?\n  errorRange          String?  @map(\"error_range\")\n  exceptionRange      String?  @map(\"exception_range\")\n  normalRange         String?  @map(\"normal_range\")\n  suggestion          String?\n  errorExpression     String   @default(\"\") @map(\"error_expression\")\n  exceptionExpression String   @default(\"\") @map(\"exception_expression\")\n  normalExpression    String   @default(\"\") @map(\"normal_expression\")\n  suggestionValue     String   @default(\"\") @map(\"suggestion_value\")\n  createdAt           DateTime @default(now()) @map(\"created_at\") @db.Timestamptz(6)\n  updatedAt           DateTime @default(now()) @updatedAt @map(\"updated_at\") @db.Timestamptz(6)\n\n  @@map(\"field_governance_rules\")\n}\n\nmodel TravelTask {\n  id          String          @id @default(dbgenerated(\"gen_random_uuid()\")) @db.Uuid\n  userInput   String          @map(\"user_input\")\n  status      String          @default(\"pending\") @db.VarChar(20)\n  destination String?         @db.VarChar(255)\n  createdAt   DateTime        @default(now()) @map(\"created_at\") @db.Timestamptz(6)\n  updatedAt   DateTime        @default(now()) @updatedAt @map(\"updated_at\") @db.Timestamptz(6)\n  logs        TravelTaskLog[]\n\n  @@index([status, createdAt(sort: Desc)], map: \"idx_tasks_status\")\n  @@map(\"travel_tasks\")\n}\n\nmodel TravelTaskLog {\n  id        BigInt     @id @default(autoincrement())\n  taskId    String     @map(\"task_id\") @db.Uuid\n  step      Int        @default(0) @db.SmallInt\n  logType   String     @default(\"log\") @map(\"log_type\") @db.VarChar(20)\n  message   String?\n  payload   Json?\n  createdAt DateTime   @default(now()) @map(\"created_at\") @db.Timestamptz(6)\n  task      TravelTask @relation(fields: [taskId], references: [id], onDelete: Cascade)\n\n  @@index([taskId, id(sort: Desc)], map: \"idx_task_logs_latest\")\n  @@map(\"travel_task_logs\")\n}\n",
-  "inlineSchemaHash": "12a250ed90888715325efcadba1be98a61a48dac811d7df4dfc3e16829726319",
+  "inlineSchema": "// This is your Prisma schema file,\n// learn more about it in the docs: https://pris.ly/d/prisma-schema\n\ngenerator client {\n  provider      = \"prisma-client-js\"\n  output        = \"../generated/prisma\"\n  binaryTargets = [\"native\", \"windows\"]\n}\n\ndatasource db {\n  provider = \"postgresql\"\n  url      = env(\"DATABASE_URL\")\n}\n\nmodel RuleLibrary {\n  id        String   @id @default(dbgenerated(\"gen_random_uuid()\")) @db.Uuid\n  key       String   @unique @db.VarChar(255)\n  rule      String\n  explain   String\n  createdAt DateTime @default(now()) @map(\"created_at\") @db.Timestamptz(6)\n\n  @@map(\"rule_library\")\n}\n\nmodel FieldGovernanceRule {\n  id                  Int      @id @default(autoincrement())\n  enName              String   @unique @map(\"en_name\") @db.VarChar(500)\n  zhName              String   @map(\"zh_name\") @db.VarChar(500)\n  significance        String?\n  errorRange          String?  @map(\"error_range\")\n  exceptionRange      String?  @map(\"exception_range\")\n  normalRange         String?  @map(\"normal_range\")\n  suggestion          String?\n  errorExpression     String   @default(\"\") @map(\"error_expression\")\n  exceptionExpression String   @default(\"\") @map(\"exception_expression\")\n  normalExpression    String   @default(\"\") @map(\"normal_expression\")\n  suggestionValue     String   @default(\"\") @map(\"suggestion_value\")\n  createdAt           DateTime @default(now()) @map(\"created_at\") @db.Timestamptz(6)\n  updatedAt           DateTime @default(now()) @updatedAt @map(\"updated_at\") @db.Timestamptz(6)\n\n  @@map(\"field_governance_rules\")\n}\n\nmodel ReferenceRule {\n  id              String   @id @default(dbgenerated(\"gen_random_uuid()\")) @db.Uuid\n  ruleId          String   @unique @map(\"rule_id\") @db.VarChar(120)\n  domain          String   @default(\"lung_cancer\") @db.VarChar(100)\n  canonicalField  String   @map(\"canonical_field\") @db.VarChar(200)\n  fieldZhName     String?  @map(\"field_zh_name\") @db.VarChar(200)\n  fieldGroup      String?  @map(\"field_group\") @db.VarChar(100)\n  ruleCategory    String?  @map(\"rule_category\") @db.VarChar(100)\n  ruleType        String?  @map(\"rule_type\") @db.VarChar(100)\n  originalValue   String?  @map(\"original_value\")\n  standardValue   String?  @map(\"standard_value\")\n  standardMeaning String?  @map(\"standard_meaning\")\n  code            String?  @db.VarChar(120)\n  codeSystem      String?  @map(\"code_system\") @db.VarChar(120)\n  codeVersion     String?  @map(\"code_version\") @db.VarChar(120)\n  sourceName      String   @map(\"source_name\")\n  sourceDocument  String?  @map(\"source_document\")\n  sourceSection   String?  @map(\"source_section\")\n  severity        String?  @db.VarChar(50)\n  severityBasis   String?  @map(\"severity_basis\")\n  suggestedAction String?  @map(\"suggested_action\") @db.VarChar(50)\n  requiresReview  Boolean  @default(false) @map(\"requires_review\")\n  aliases         Json?\n  evidence        String?\n  createdAt       DateTime @default(now()) @map(\"created_at\") @db.Timestamptz(6)\n  updatedAt       DateTime @default(now()) @updatedAt @map(\"updated_at\") @db.Timestamptz(6)\n\n  @@index([domain, canonicalField], map: \"idx_reference_rules_field\")\n  @@index([domain, ruleCategory], map: \"idx_reference_rules_category\")\n  @@map(\"reference_rules\")\n}\n\nmodel TravelTask {\n  id                 String              @id @default(dbgenerated(\"gen_random_uuid()\")) @db.Uuid\n  userInput          String              @map(\"user_input\")\n  status             String              @default(\"pending\") @db.VarChar(20)\n  destination        String?             @db.VarChar(255)\n  createdAt          DateTime            @default(now()) @map(\"created_at\") @db.Timestamptz(6)\n  updatedAt          DateTime            @default(now()) @updatedAt @map(\"updated_at\") @db.Timestamptz(6)\n  logs               TravelTaskLog[]\n  qualityAuditEvents QualityAuditEvent[]\n\n  @@index([status, createdAt(sort: Desc)], map: \"idx_tasks_status\")\n  @@map(\"travel_tasks\")\n}\n\nmodel TravelTaskLog {\n  id        BigInt     @id @default(autoincrement())\n  taskId    String     @map(\"task_id\") @db.Uuid\n  step      Int        @default(0) @db.SmallInt\n  logType   String     @default(\"log\") @map(\"log_type\") @db.VarChar(20)\n  message   String?\n  payload   Json?\n  createdAt DateTime   @default(now()) @map(\"created_at\") @db.Timestamptz(6)\n  task      TravelTask @relation(fields: [taskId], references: [id], onDelete: Cascade)\n\n  @@index([taskId, id(sort: Desc)], map: \"idx_task_logs_latest\")\n  @@map(\"travel_task_logs\")\n}\n\nmodel QualityAuditEvent {\n  id                   String     @id @default(dbgenerated(\"gen_random_uuid()\")) @db.Uuid\n  taskId               String     @map(\"task_id\") @db.Uuid\n  eventType            String     @map(\"event_type\") @db.VarChar(60)\n  uploadBatchId        String?    @map(\"upload_batch_id\") @db.VarChar(120)\n  sourceFileName       String?    @map(\"source_file_name\")\n  sourceSheet          String?    @map(\"source_sheet\") @db.VarChar(255)\n  sourceRowNumber      Int?       @map(\"source_row_number\")\n  sourceRecordId       String?    @map(\"source_record_id\") @db.VarChar(255)\n  originalField        String?    @map(\"original_field\")\n  standardField        String?    @map(\"standard_field\") @db.VarChar(255)\n  originalValue        String?    @map(\"original_value\")\n  suggestedValue       String?    @map(\"suggested_value\")\n  finalValue           String?    @map(\"final_value\")\n  originalCode         String?    @map(\"original_code\") @db.VarChar(120)\n  standardCode         String?    @map(\"standard_code\") @db.VarChar(120)\n  codeSystem           String?    @map(\"code_system\") @db.VarChar(120)\n  codeVersion          String?    @map(\"code_version\") @db.VarChar(120)\n  valueSet             String?    @map(\"value_set\")\n  mappingRuleId        String?    @map(\"mapping_rule_id\") @db.VarChar(255)\n  mappingRuleVersion   String?    @map(\"mapping_rule_version\") @db.VarChar(120)\n  evidenceReferenceIds Json?      @map(\"evidence_reference_ids\")\n  sourceDocument       String?    @map(\"source_document\")\n  sourceSection        String?    @map(\"source_section\")\n  operationSource      String     @default(\"rule_auto_mapping\") @map(\"operation_source\") @db.VarChar(60)\n  operationType        String     @map(\"operation_type\") @db.VarChar(80)\n  reviewStatus         String     @default(\"pending\") @map(\"review_status\") @db.VarChar(40)\n  reviewDecision       String?    @map(\"review_decision\") @db.VarChar(60)\n  reviewerId           String?    @map(\"reviewer_id\") @db.VarChar(120)\n  reviewedAt           DateTime?  @map(\"reviewed_at\") @db.Timestamptz(6)\n  reviewComment        String?    @map(\"review_comment\")\n  parentEventId        String?    @map(\"parent_event_id\") @db.Uuid\n  payload              Json?\n  createdAt            DateTime   @default(now()) @map(\"created_at\") @db.Timestamptz(6)\n  task                 TravelTask @relation(fields: [taskId], references: [id], onDelete: Cascade)\n\n  @@index([taskId, sourceRowNumber], map: \"idx_quality_audit_events_task_row\")\n  @@index([taskId, originalField], map: \"idx_quality_audit_events_task_field\")\n  @@index([mappingRuleId], map: \"idx_quality_audit_events_mapping_rule\")\n  @@map(\"quality_audit_events\")\n}\n",
+  "inlineSchemaHash": "d633c36e14b1e936f94f5025d31775d8792219daaa22aed003beb636c4138fea",
   "copyEngine": true
 }
 config.dirname = '/'
 
-config.runtimeDataModel = JSON.parse("{\"models\":{\"RuleLibrary\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"key\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"rule\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"explain\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\",\"dbName\":\"created_at\"}],\"dbName\":\"rule_library\"},\"FieldGovernanceRule\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"enName\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"en_name\"},{\"name\":\"zhName\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"zh_name\"},{\"name\":\"significance\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"errorRange\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"error_range\"},{\"name\":\"exceptionRange\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"exception_range\"},{\"name\":\"normalRange\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"normal_range\"},{\"name\":\"suggestion\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"errorExpression\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"error_expression\"},{\"name\":\"exceptionExpression\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"exception_expression\"},{\"name\":\"normalExpression\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"normal_expression\"},{\"name\":\"suggestionValue\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"suggestion_value\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\",\"dbName\":\"created_at\"},{\"name\":\"updatedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\",\"dbName\":\"updated_at\"}],\"dbName\":\"field_governance_rules\"},\"TravelTask\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"userInput\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"user_input\"},{\"name\":\"status\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"destination\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\",\"dbName\":\"created_at\"},{\"name\":\"updatedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\",\"dbName\":\"updated_at\"},{\"name\":\"logs\",\"kind\":\"object\",\"type\":\"TravelTaskLog\",\"relationName\":\"TravelTaskToTravelTaskLog\"}],\"dbName\":\"travel_tasks\"},\"TravelTaskLog\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"BigInt\"},{\"name\":\"taskId\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"task_id\"},{\"name\":\"step\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"logType\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"log_type\"},{\"name\":\"message\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"payload\",\"kind\":\"scalar\",\"type\":\"Json\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\",\"dbName\":\"created_at\"},{\"name\":\"task\",\"kind\":\"object\",\"type\":\"TravelTask\",\"relationName\":\"TravelTaskToTravelTaskLog\"}],\"dbName\":\"travel_task_logs\"}},\"enums\":{},\"types\":{}}")
+config.runtimeDataModel = JSON.parse("{\"models\":{\"RuleLibrary\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"key\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"rule\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"explain\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\",\"dbName\":\"created_at\"}],\"dbName\":\"rule_library\"},\"FieldGovernanceRule\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"enName\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"en_name\"},{\"name\":\"zhName\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"zh_name\"},{\"name\":\"significance\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"errorRange\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"error_range\"},{\"name\":\"exceptionRange\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"exception_range\"},{\"name\":\"normalRange\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"normal_range\"},{\"name\":\"suggestion\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"errorExpression\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"error_expression\"},{\"name\":\"exceptionExpression\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"exception_expression\"},{\"name\":\"normalExpression\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"normal_expression\"},{\"name\":\"suggestionValue\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"suggestion_value\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\",\"dbName\":\"created_at\"},{\"name\":\"updatedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\",\"dbName\":\"updated_at\"}],\"dbName\":\"field_governance_rules\"},\"ReferenceRule\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"ruleId\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"rule_id\"},{\"name\":\"domain\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"canonicalField\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"canonical_field\"},{\"name\":\"fieldZhName\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"field_zh_name\"},{\"name\":\"fieldGroup\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"field_group\"},{\"name\":\"ruleCategory\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"rule_category\"},{\"name\":\"ruleType\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"rule_type\"},{\"name\":\"originalValue\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"original_value\"},{\"name\":\"standardValue\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"standard_value\"},{\"name\":\"standardMeaning\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"standard_meaning\"},{\"name\":\"code\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"codeSystem\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"code_system\"},{\"name\":\"codeVersion\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"code_version\"},{\"name\":\"sourceName\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"source_name\"},{\"name\":\"sourceDocument\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"source_document\"},{\"name\":\"sourceSection\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"source_section\"},{\"name\":\"severity\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"severityBasis\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"severity_basis\"},{\"name\":\"suggestedAction\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"suggested_action\"},{\"name\":\"requiresReview\",\"kind\":\"scalar\",\"type\":\"Boolean\",\"dbName\":\"requires_review\"},{\"name\":\"aliases\",\"kind\":\"scalar\",\"type\":\"Json\"},{\"name\":\"evidence\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\",\"dbName\":\"created_at\"},{\"name\":\"updatedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\",\"dbName\":\"updated_at\"}],\"dbName\":\"reference_rules\"},\"TravelTask\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"userInput\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"user_input\"},{\"name\":\"status\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"destination\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\",\"dbName\":\"created_at\"},{\"name\":\"updatedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\",\"dbName\":\"updated_at\"},{\"name\":\"logs\",\"kind\":\"object\",\"type\":\"TravelTaskLog\",\"relationName\":\"TravelTaskToTravelTaskLog\"},{\"name\":\"qualityAuditEvents\",\"kind\":\"object\",\"type\":\"QualityAuditEvent\",\"relationName\":\"QualityAuditEventToTravelTask\"}],\"dbName\":\"travel_tasks\"},\"TravelTaskLog\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"BigInt\"},{\"name\":\"taskId\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"task_id\"},{\"name\":\"step\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"logType\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"log_type\"},{\"name\":\"message\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"payload\",\"kind\":\"scalar\",\"type\":\"Json\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\",\"dbName\":\"created_at\"},{\"name\":\"task\",\"kind\":\"object\",\"type\":\"TravelTask\",\"relationName\":\"TravelTaskToTravelTaskLog\"}],\"dbName\":\"travel_task_logs\"},\"QualityAuditEvent\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"taskId\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"task_id\"},{\"name\":\"eventType\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"event_type\"},{\"name\":\"uploadBatchId\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"upload_batch_id\"},{\"name\":\"sourceFileName\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"source_file_name\"},{\"name\":\"sourceSheet\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"source_sheet\"},{\"name\":\"sourceRowNumber\",\"kind\":\"scalar\",\"type\":\"Int\",\"dbName\":\"source_row_number\"},{\"name\":\"sourceRecordId\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"source_record_id\"},{\"name\":\"originalField\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"original_field\"},{\"name\":\"standardField\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"standard_field\"},{\"name\":\"originalValue\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"original_value\"},{\"name\":\"suggestedValue\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"suggested_value\"},{\"name\":\"finalValue\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"final_value\"},{\"name\":\"originalCode\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"original_code\"},{\"name\":\"standardCode\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"standard_code\"},{\"name\":\"codeSystem\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"code_system\"},{\"name\":\"codeVersion\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"code_version\"},{\"name\":\"valueSet\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"value_set\"},{\"name\":\"mappingRuleId\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"mapping_rule_id\"},{\"name\":\"mappingRuleVersion\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"mapping_rule_version\"},{\"name\":\"evidenceReferenceIds\",\"kind\":\"scalar\",\"type\":\"Json\",\"dbName\":\"evidence_reference_ids\"},{\"name\":\"sourceDocument\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"source_document\"},{\"name\":\"sourceSection\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"source_section\"},{\"name\":\"operationSource\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"operation_source\"},{\"name\":\"operationType\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"operation_type\"},{\"name\":\"reviewStatus\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"review_status\"},{\"name\":\"reviewDecision\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"review_decision\"},{\"name\":\"reviewerId\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"reviewer_id\"},{\"name\":\"reviewedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\",\"dbName\":\"reviewed_at\"},{\"name\":\"reviewComment\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"review_comment\"},{\"name\":\"parentEventId\",\"kind\":\"scalar\",\"type\":\"String\",\"dbName\":\"parent_event_id\"},{\"name\":\"payload\",\"kind\":\"scalar\",\"type\":\"Json\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\",\"dbName\":\"created_at\"},{\"name\":\"task\",\"kind\":\"object\",\"type\":\"TravelTask\",\"relationName\":\"QualityAuditEventToTravelTask\"}],\"dbName\":\"quality_audit_events\"}},\"enums\":{},\"types\":{}}")
 defineDmmfProperty(exports.Prisma, config.runtimeDataModel)
 config.engineWasm = {
   getRuntime: async () => require('./query_engine_bg.js'),

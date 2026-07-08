@@ -26,6 +26,19 @@ export function buildFieldMatcher(specs: NormalizationFieldSpec[]) {
   return matcher;
 }
 
+export function resolveDomainFieldSpec(header: string, domain: MedicalDomain) {
+  const specs = getDomainFieldSpecs(domain);
+  const matcher = buildFieldMatcher(specs);
+  return matcher.get(normalizeHeaderKey(header)) ?? null;
+}
+
+export function canonicalizeDomainHeader(
+  header: string,
+  domain: MedicalDomain = "lung_cancer",
+) {
+  return resolveDomainFieldSpec(header, domain)?.canonical ?? null;
+}
+
 export function extractDomainFields(headers: string[], domain: MedicalDomain) {
   const specs = getDomainFieldSpecs(domain);
   const matcher = buildFieldMatcher(specs);

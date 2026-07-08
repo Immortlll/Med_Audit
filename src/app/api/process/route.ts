@@ -2,7 +2,10 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 
 import { parseCsv, stringifyCsv } from "~/lib/csv";
+import { canonicalizeDomainHeader } from "~/lib/medical-normalization/header";
+import { env } from "~/env";
 import { addTaskLog } from "~/server/analysis-task";
+import { db } from "~/server/db";
 
 export const runtime = "nodejs";
 
@@ -20,6 +23,7 @@ const governanceSourceSchema = z
 
 const requestSchema = z.object({
   taskId: z.string().uuid(),
+  sourceFileName: optionalText,
   csv: z.string().min(1),
   replacements: z.array(
     z.object({
@@ -41,24 +45,20 @@ const requestSchema = z.object({
       originalValue: optionalText,
       normalizedValue: optionalText,
       ruleSource: optionalText,
+      sourceDocument: optionalText,
+      sourceSection: optionalText,
+      codeVersion: optionalText,
+      mappingRuleId: optionalText,
+      mappingRuleVersion: optionalText,
+      valueSet: optionalText,
+      evidenceReferenceIds: z.array(z.string()).optional(),
+      ruleCategory: optionalText,
+      severityBasis: optionalText,
       agentReviewReason: optionalText,
       governanceSource: governanceSourceSchema,
     }),
   ),
 });
-
-const FIELD_ALIASES: Record<string, string> = {
-  LUNG_CANCER: "LUNG_CANCER_RESULT",
-  LUNG_CANCER_RESULT: "LUNG_CANCER_RESULT",
-  RESULT: "LUNG_CANCER_RESULT",
-  CHRONIC_DISEASE: "COPD_OR_CHRONIC_DISEASE",
-  COPD_OR_CHRONIC_DISEASE: "COPD_OR_CHRONIC_DISEASE",
-  ALCOHOL_CONSUMING: "ALCOHOL_CONSUMPTION",
-  ALCOHOL_CONSUMPTION: "ALCOHOL_CONSUMPTION",
-  SHORTNESS_OF_BREATH: "SHORTNESS_OF_BREATH",
-  SWALLOWING_DIFFICULTY: "SWALLOWING_DIFFICULTY",
-  CHEST_PAIN: "CHEST_PAIN",
-};
 
 function normalizeHeader(header: string) {
   return header
@@ -70,8 +70,7 @@ function normalizeHeader(header: string) {
 }
 
 function canonicalHeader(header: string) {
-  const normalized = normalizeHeader(header);
-  return FIELD_ALIASES[normalized] ?? normalized;
+  return canonicalizeDomainHeader(header, "lung_cancer") ?? normalizeHeader(header);
 }
 
 function resolveCsvColumn(headers: string[], requestedColumn: string) {
@@ -105,9 +104,20 @@ export async function POST(request: Request) {
       originalValueForRule?: string;
       normalizedValue?: string;
       ruleSource?: string;
+      sourceDocument?: string;
+      sourceSection?: string;
+      codeVersion?: string;
+      mappingRuleId?: string;
+      ruleCategory?: string;
+      severityBasis?: string;
       suggestedValue?: string;
       manualValue?: string;
       finalValue?: string;
+      sourceRowNumber: number;
+      standardField?: string;
+      mappingRuleVersion?: string;
+      valueSet?: string;
+      evidenceReferenceIds?: string[];
       confirmedForReplacement: boolean;
       agentReviewReason?: string;
       governanceSource?: {
@@ -126,13 +136,21 @@ export async function POST(request: Request) {
       if (!row || !csvColumn) continue;
       const originalValue = row[csvColumn] ?? "";
       const manualValue = replacement.manualValue ?? "";
-      const suggestedValue = replacement.suggestedValue ?? replacement.value ?? "";
+      const suggestedValue =
+        replacement.suggestedValue ?? replacement.value ?? "";
       const finalValue = manualValue.trim() ? manualValue : suggestedValue;
       if (!finalValue.trim()) continue;
       row[csvColumn] = finalValue;
+      const sourceRowNumber = replacement.rowIndex + 2;
+      const standardField =
+        replacement.ruleKey ??
+        canonicalizeDomainHeader(csvColumn, "lung_cancer") ??
+        canonicalHeader(csvColumn);
       changes.push({
         rowIndex: replacement.rowIndex,
         column: csvColumn,
+        sourceRowNumber,
+        standardField,
         originalValue,
         currentValue: finalValue,
         reason: replacement.reason,
@@ -163,13 +181,90 @@ export async function POST(request: Request) {
         ...(replacement.normalizedValue
           ? { normalizedValue: replacement.normalizedValue }
           : {}),
-        ...(replacement.ruleSource ? { ruleSource: replacement.ruleSource } : {}),
+        ...(replacement.ruleSource
+          ? { ruleSource: replacement.ruleSource }
+          : {}),
+        ...(replacement.sourceDocument
+          ? { sourceDocument: replacement.sourceDocument }
+          : {}),
+        ...(replacement.sourceSection
+          ? { sourceSection: replacement.sourceSection }
+          : {}),
+        ...(replacement.codeVersion
+          ? { codeVersion: replacement.codeVersion }
+          : {}),
+        ...(replacement.mappingRuleId
+          ? { mappingRuleId: replacement.mappingRuleId }
+          : {}),
+        ...(replacement.mappingRuleVersion
+          ? { mappingRuleVersion: replacement.mappingRuleVersion }
+          : {}),
+        ...(replacement.valueSet ? { valueSet: replacement.valueSet } : {}),
+        ...(replacement.evidenceReferenceIds
+          ? { evidenceReferenceIds: replacement.evidenceReferenceIds }
+          : {}),
+        ...(replacement.ruleCategory
+          ? { ruleCategory: replacement.ruleCategory }
+          : {}),
+        ...(replacement.severityBasis
+          ? { severityBasis: replacement.severityBasis }
+          : {}),
         ...(replacement.agentReviewReason
           ? { agentReviewReason: replacement.agentReviewReason }
           : {}),
         ...(replacement.governanceSource
           ? { governanceSource: replacement.governanceSource }
           : {}),
+      });
+    }
+
+    if (env.DATABASE_ENABLED && changes.length > 0) {
+      await db.qualityAuditEvent.createMany({
+        data: changes.map((change) => {
+          const reviewDecision =
+            change.manualValue && change.manualValue !== change.suggestedValue
+              ? "modified"
+              : "confirmed";
+          return {
+            taskId: input.taskId,
+            eventType:
+              reviewDecision === "modified"
+                ? "review_modified"
+                : "review_confirmed",
+            sourceFileName: input.sourceFileName ?? null,
+            sourceSheet: null,
+            sourceRowNumber: change.sourceRowNumber,
+            originalField: change.column,
+            standardField: change.standardField ?? null,
+            originalValue: change.originalValue,
+            suggestedValue: change.suggestedValue ?? null,
+            finalValue: change.finalValue ?? change.currentValue,
+            standardCode: change.finalValue ?? change.currentValue,
+            codeVersion: change.codeVersion ?? null,
+            valueSet: change.valueSet ?? null,
+            mappingRuleId: change.mappingRuleId ?? null,
+            mappingRuleVersion: change.mappingRuleVersion ?? null,
+            evidenceReferenceIds: change.evidenceReferenceIds ?? undefined,
+            sourceDocument: change.sourceDocument ?? null,
+            sourceSection: change.sourceSection ?? null,
+            operationSource:
+              change.ruleType === "ai_review" ? "ai_suggestion" : "rule_auto_mapping",
+            operationType: change.suggestedAction ?? "value_standardized",
+            reviewStatus: "reviewed",
+            reviewDecision,
+            reviewerId: "local-user",
+            reviewedAt: new Date(),
+            payload: {
+              reason: change.reason,
+              ruleKey: change.ruleKey,
+              rule: change.rule,
+              ruleExplain: change.ruleExplain,
+              severity: change.severity,
+              requiresReview: change.requiresReview,
+              agentReviewReason: change.agentReviewReason,
+            },
+          };
+        }),
       });
     }
 

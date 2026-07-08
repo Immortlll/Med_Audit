@@ -2,8 +2,9 @@
 // learn more about it in the docs: https://pris.ly/d/prisma-schema
 
 generator client {
-  provider = "prisma-client-js"
-  output   = "../generated/prisma"
+  provider      = "prisma-client-js"
+  output        = "../generated/prisma"
+  binaryTargets = ["native", "windows"]
 }
 
 datasource db {
@@ -40,14 +41,47 @@ model FieldGovernanceRule {
   @@map("field_governance_rules")
 }
 
+model ReferenceRule {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  ruleId          String   @unique @map("rule_id") @db.VarChar(120)
+  domain          String   @default("lung_cancer") @db.VarChar(100)
+  canonicalField  String   @map("canonical_field") @db.VarChar(200)
+  fieldZhName     String?  @map("field_zh_name") @db.VarChar(200)
+  fieldGroup      String?  @map("field_group") @db.VarChar(100)
+  ruleCategory    String?  @map("rule_category") @db.VarChar(100)
+  ruleType        String?  @map("rule_type") @db.VarChar(100)
+  originalValue   String?  @map("original_value")
+  standardValue   String?  @map("standard_value")
+  standardMeaning String?  @map("standard_meaning")
+  code            String?  @db.VarChar(120)
+  codeSystem      String?  @map("code_system") @db.VarChar(120)
+  codeVersion     String?  @map("code_version") @db.VarChar(120)
+  sourceName      String   @map("source_name")
+  sourceDocument  String?  @map("source_document")
+  sourceSection   String?  @map("source_section")
+  severity        String?  @db.VarChar(50)
+  severityBasis   String?  @map("severity_basis")
+  suggestedAction String?  @map("suggested_action") @db.VarChar(50)
+  requiresReview  Boolean  @default(false) @map("requires_review")
+  aliases         Json?
+  evidence        String?
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@index([domain, canonicalField], map: "idx_reference_rules_field")
+  @@index([domain, ruleCategory], map: "idx_reference_rules_category")
+  @@map("reference_rules")
+}
+
 model TravelTask {
-  id          String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  userInput   String          @map("user_input")
-  status      String          @default("pending") @db.VarChar(20)
-  destination String?         @db.VarChar(255)
-  createdAt   DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt   DateTime        @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
-  logs        TravelTaskLog[]
+  id                 String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userInput          String              @map("user_input")
+  status             String              @default("pending") @db.VarChar(20)
+  destination        String?             @db.VarChar(255)
+  createdAt          DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime            @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  logs               TravelTaskLog[]
+  qualityAuditEvents QualityAuditEvent[]
 
   @@index([status, createdAt(sort: Desc)], map: "idx_tasks_status")
   @@map("travel_tasks")
@@ -65,4 +99,46 @@ model TravelTaskLog {
 
   @@index([taskId, id(sort: Desc)], map: "idx_task_logs_latest")
   @@map("travel_task_logs")
+}
+
+model QualityAuditEvent {
+  id                   String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  taskId               String     @map("task_id") @db.Uuid
+  eventType            String     @map("event_type") @db.VarChar(60)
+  uploadBatchId        String?    @map("upload_batch_id") @db.VarChar(120)
+  sourceFileName       String?    @map("source_file_name")
+  sourceSheet          String?    @map("source_sheet") @db.VarChar(255)
+  sourceRowNumber      Int?       @map("source_row_number")
+  sourceRecordId       String?    @map("source_record_id") @db.VarChar(255)
+  originalField        String?    @map("original_field")
+  standardField        String?    @map("standard_field") @db.VarChar(255)
+  originalValue        String?    @map("original_value")
+  suggestedValue       String?    @map("suggested_value")
+  finalValue           String?    @map("final_value")
+  originalCode         String?    @map("original_code") @db.VarChar(120)
+  standardCode         String?    @map("standard_code") @db.VarChar(120)
+  codeSystem           String?    @map("code_system") @db.VarChar(120)
+  codeVersion          String?    @map("code_version") @db.VarChar(120)
+  valueSet             String?    @map("value_set")
+  mappingRuleId        String?    @map("mapping_rule_id") @db.VarChar(255)
+  mappingRuleVersion   String?    @map("mapping_rule_version") @db.VarChar(120)
+  evidenceReferenceIds Json?      @map("evidence_reference_ids")
+  sourceDocument       String?    @map("source_document")
+  sourceSection        String?    @map("source_section")
+  operationSource      String     @default("rule_auto_mapping") @map("operation_source") @db.VarChar(60)
+  operationType        String     @map("operation_type") @db.VarChar(80)
+  reviewStatus         String     @default("pending") @map("review_status") @db.VarChar(40)
+  reviewDecision       String?    @map("review_decision") @db.VarChar(60)
+  reviewerId           String?    @map("reviewer_id") @db.VarChar(120)
+  reviewedAt           DateTime?  @map("reviewed_at") @db.Timestamptz(6)
+  reviewComment        String?    @map("review_comment")
+  parentEventId        String?    @map("parent_event_id") @db.Uuid
+  payload              Json?
+  createdAt            DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  task                 TravelTask @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  @@index([taskId, sourceRowNumber], map: "idx_quality_audit_events_task_row")
+  @@index([taskId, originalField], map: "idx_quality_audit_events_task_field")
+  @@index([mappingRuleId], map: "idx_quality_audit_events_mapping_rule")
+  @@map("quality_audit_events")
 }

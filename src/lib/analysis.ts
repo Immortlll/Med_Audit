@@ -40,6 +40,12 @@ export type Anomaly = {
   originalValue?: string;
   normalizedValue?: string;
   ruleSource?: string;
+  sourceDocument?: string;
+  sourceSection?: string;
+  codeVersion?: string;
+  mappingRuleId?: string;
+  ruleCategory?: string;
+  severityBasis?: string;
   agentAction?: "explain" | "review" | "standardize_confirm" | "block_confirm";
   agentReason?: string;
   agentConfidence?: "low" | "medium" | "high";
@@ -724,7 +730,9 @@ function compareExpressionValues(
   const canCompareNumbers =
     Number.isFinite(numericLeft) && Number.isFinite(numericRight);
   const comparableLeft = canCompareNumbers ? numericLeft : String(left ?? "");
-  const comparableRight = canCompareNumbers ? numericRight : String(right ?? "");
+  const comparableRight = canCompareNumbers
+    ? numericRight
+    : String(right ?? "");
 
   if (operator === ">") return comparableLeft > comparableRight;
   if (operator === ">=") return comparableLeft >= comparableRight;

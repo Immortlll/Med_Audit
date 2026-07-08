@@ -1,7 +1,7 @@
 import { env } from "~/env";
 import { PrismaClient } from "../../generated/prisma";
 
-const PRISMA_CLIENT_SCHEMA_VERSION = "field-governance-expressions-20260703";
+const PRISMA_CLIENT_SCHEMA_VERSION = "quality-audit-events-20260704";
 
 const createPrismaClient = () =>
   new PrismaClient({

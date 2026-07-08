@@ -30,6 +30,12 @@ export type LungCancerFinding = {
   reason: string;
   ruleType: "lung_cancer_rule";
   ruleSource: string;
+  sourceDocument?: string;
+  sourceSection?: string;
+  codeVersion?: string;
+  mappingRuleId?: string;
+  ruleCategory?: string;
+  severityBasis?: string;
   ruleKey: string;
   rule: string;
   ruleExplain: string;
@@ -82,6 +88,7 @@ type NormalizedValue = {
 
 const RULE_SOURCE = "附件《肺癌规则(1).docx》";
 const EVIDENCE = `来自${RULE_SOURCE}的肺癌字段规则`;
+const RULE_CODE_VERSION = "built_in_20260704";
 
 const FIELD_ALIASES: Record<string, CanonicalField> = {
   LUNG_CANCER_RESULT: "LUNG_CANCER_RESULT",
@@ -207,6 +214,12 @@ type AnalysisLikeAnomaly = {
   originalValue?: string;
   normalizedValue?: string;
   ruleSource?: string;
+  sourceDocument?: string;
+  sourceSection?: string;
+  codeVersion?: string;
+  mappingRuleId?: string;
+  ruleCategory?: string;
+  severityBasis?: string;
   ruleKey?: string;
   rule?: string;
   ruleExplain?: string;
@@ -266,11 +279,9 @@ export function runLungCancerQualityControl(data: ParsedCsv) {
   return mergeFindings(findings);
 }
 
-export function prioritizeAnomaliesWithLungCancerRules<T extends AnalysisLikeAnomaly>(
-  data: ParsedCsv,
-  anomalies: T[],
-  lungFindings: LungCancerFinding[],
-) {
+export function prioritizeAnomaliesWithLungCancerRules<
+  T extends AnalysisLikeAnomaly,
+>(data: ParsedCsv, anomalies: T[], lungFindings: LungCancerFinding[]) {
   const standardized = standardizeLungCancerCsv(data);
   const canonicalByHeader = new Map<string, CanonicalField>();
   for (const [canonical, match] of standardized.fieldMap) {
@@ -293,7 +304,11 @@ export function prioritizeAnomaliesWithLungCancerRules<T extends AnalysisLikeAno
       prioritized.push(anomaly);
       continue;
     }
-    if (anomaly.ruleKey || anomaly.ruleType === "custom_rule" || anomaly.ruleType === "ai_review") {
+    if (
+      anomaly.ruleKey ||
+      anomaly.ruleType === "custom_rule" ||
+      anomaly.ruleType === "ai_review"
+    ) {
       prioritized.push({
         ...anomaly,
         ruleType: anomaly.ruleType ?? "custom_rule",
@@ -302,12 +317,14 @@ export function prioritizeAnomaliesWithLungCancerRules<T extends AnalysisLikeAno
     }
 
     const canonical =
-      canonicalByHeader.get(anomaly.column) ?? canonicalizeHeader(anomaly.column);
+      canonicalByHeader.get(anomaly.column) ??
+      canonicalizeHeader(anomaly.column);
     const statistical = {
       ...anomaly,
       ruleType: "statistical" as const,
       originalValue: anomaly.originalValue ?? anomaly.value,
-      evidence: anomaly.evidence ?? "统计分析候选值；肺癌规则和字段字典优先级更高。",
+      evidence:
+        anomaly.evidence ?? "统计分析候选值；肺癌规则和字段字典优先级更高。",
     };
 
     if (!canonical) {
@@ -315,10 +332,12 @@ export function prioritizeAnomaliesWithLungCancerRules<T extends AnalysisLikeAno
       continue;
     }
 
-    const cellFindings = findingsByCell.get(`${anomaly.rowIndex}:${canonical}`) ?? [];
+    const cellFindings =
+      findingsByCell.get(`${anomaly.rowIndex}:${canonical}`) ?? [];
     const hasBlockingRule = cellFindings.some(
       (finding) =>
-        finding.suggestedAction === "block" || finding.suggestedAction === "mask",
+        finding.suggestedAction === "block" ||
+        finding.suggestedAction === "mask",
     );
     const isMissingStatisticalValue = !String(anomaly.value ?? "").trim();
     if (DICTIONARY_FIELDS.has(canonical)) {
@@ -335,7 +354,9 @@ export function prioritizeAnomaliesWithLungCancerRules<T extends AnalysisLikeAno
     }
 
     const retainAgeMissingCandidate =
-      canonical === "AGE" && !String(anomaly.value ?? "").trim() && Boolean(anomaly.suggestedValue);
+      canonical === "AGE" &&
+      !String(anomaly.value ?? "").trim() &&
+      Boolean(anomaly.suggestedValue);
 
     if (hasBlockingRule) {
       continue;
@@ -395,8 +416,7 @@ function addHeaderStandardizationFindings(
           canonical === "PERSON_NAME_COMPONENTS"
             ? "Name/Surname are recognized as privacy identifiers and excluded from lung cancer medical judgement."
             : `Header alias normalized to ${canonical}; original CSV header is kept unchanged.`,
-        suggestedValue:
-          canonical === "PERSON_NAME_COMPONENTS" ? "" : canonical,
+        suggestedValue: canonical === "PERSON_NAME_COMPONENTS" ? "" : canonical,
       }),
     );
   }
@@ -439,7 +459,8 @@ function checkPatientId(
         action: "block",
         severity: "error",
         requiresReview: true,
-        reason: "PATIENT_ID is required for traceability and duplicate/conflict review.",
+        reason:
+          "PATIENT_ID is required for traceability and duplicate/conflict review.",
       }),
     );
     return;
@@ -454,7 +475,8 @@ function checkPatientId(
         action: "block",
         severity: "error",
         requiresReview: true,
-        reason: "PATIENT_ID appears to contain PII such as phone, email, or national ID; replace with anonymous ID before use.",
+        reason:
+          "PATIENT_ID appears to contain PII such as phone, email, or national ID; replace with anonymous ID before use.",
       }),
     );
   } else if (raw.trim().startsWith("-")) {
@@ -483,7 +505,9 @@ function checkPersonName(
     makeFinding({
       rowIndex,
       column: "PERSON_NAME_COMPONENTS",
-      raw: containsSensitiveIdentifier(raw) ? "[REDACTED_PII]" : "[REDACTED_NAME]",
+      raw: containsSensitiveIdentifier(raw)
+        ? "[REDACTED_PII]"
+        : "[REDACTED_NAME]",
       action: "mask",
       severity: "error",
       requiresReview: true,
@@ -509,7 +533,8 @@ function checkAge(
           action: "review",
           severity: "warning",
           requiresReview: true,
-          reason: "AGE is missing while lung cancer result is present; supplement or verify manually.",
+          reason:
+            "AGE is missing while lung cancer result is present; supplement or verify manually.",
         }),
       );
     }
@@ -603,7 +628,8 @@ function checkPackYears(
         action: "block",
         severity: "error",
         requiresReview: true,
-        reason: "PACK_YEARS is above 300 and is implausible without special documentation.",
+        reason:
+          "PACK_YEARS is above 300 and is implausible without special documentation.",
       }),
     );
   } else if (packYears >= 100) {
@@ -616,7 +642,8 @@ function checkPackYears(
         action: "review",
         severity: "warning",
         requiresReview: true,
-        reason: "PACK_YEARS is at least 100 and should be manually reviewed as an extreme exposure value.",
+        reason:
+          "PACK_YEARS is at least 100 and should be manually reviewed as an extreme exposure value.",
       }),
     );
   }
@@ -667,7 +694,8 @@ function checkSmoking(
           action: "review",
           severity: "warning",
           requiresReview: true,
-          reason: "SMOKING daily amount is unusually high and should be manually reviewed.",
+          reason:
+            "SMOKING daily amount is unusually high and should be manually reviewed.",
         }),
       );
     }
@@ -684,7 +712,8 @@ function checkSmoking(
         action: "block",
         severity: "error",
         requiresReview: true,
-        reason: "SMOKING uses an illegal binary code or non-numeric smoking amount.",
+        reason:
+          "SMOKING uses an illegal binary code or non-numeric smoking amount.",
       }),
     );
   } else {
@@ -709,7 +738,8 @@ function checkLungCancerResult(
         action: "block",
         severity: "error",
         requiresReview: true,
-        reason: "LUNG_CANCER_RESULT contains an illegal code; allowed result encodings are Yes/No, 1/0, or positive/negative equivalents.",
+        reason:
+          "LUNG_CANCER_RESULT contains an illegal code; allowed result encodings are Yes/No, 1/0, or positive/negative equivalents.",
       }),
     );
   } else {
@@ -741,7 +771,8 @@ function checkAreaQ(
         action: "block",
         severity: "error",
         requiresReview: true,
-        reason: "AREAQ is treated as a 1-10 score unless a data dictionary says otherwise.",
+        reason:
+          "AREAQ is treated as a 1-10 score unless a data dictionary says otherwise.",
       }),
     );
   }
@@ -762,7 +793,13 @@ function checkAlcohol(
     ["heavy", "Heavy"],
   ]).get(value);
   if (category) {
-    addStandardization(findings, rowIndex, "ALCOHOL_CONSUMPTION", raw, category);
+    addStandardization(
+      findings,
+      rowIndex,
+      "ALCOHOL_CONSUMPTION",
+      raw,
+      category,
+    );
     return;
   }
   const binary = normalizeBinary(raw);
@@ -787,7 +824,8 @@ function checkAlcohol(
         action: "block",
         severity: "error",
         requiresReview: true,
-        reason: "ALCOHOL_CONSUMPTION must be None/Moderate/Heavy, a standard binary code, or a defined 0-8 score.",
+        reason:
+          "ALCOHOL_CONSUMPTION must be None/Moderate/Heavy, a standard binary code, or a defined 0-8 score.",
       }),
     );
   }
@@ -810,7 +848,8 @@ function checkRadon(
         action: "block",
         severity: "error",
         requiresReview: true,
-        reason: "RADON_EXPOSURE must be Low/Medium/High or a standard binary code.",
+        reason:
+          "RADON_EXPOSURE must be Low/Medium/High or a standard binary code.",
       }),
     );
   } else {
@@ -841,11 +880,18 @@ function checkGender(
         action: "block",
         severity: "error",
         requiresReview: true,
-        reason: "GENDER contains an unknown code outside Male/Female, M/F, or documented equivalents.",
+        reason:
+          "GENDER contains an unknown code outside Male/Female, M/F, or documented equivalents.",
       }),
     );
   } else {
-    addStandardization(findings, rowIndex, "GENDER", raw, normalized.normalized);
+    addStandardization(
+      findings,
+      rowIndex,
+      "GENDER",
+      raw,
+      normalized.normalized,
+    );
   }
 }
 
@@ -905,7 +951,8 @@ function addCrossFieldFindings(
         action: "review",
         severity: "warning",
         requiresReview: true,
-        reason: "Lung cancer result is positive while AGE is below 30; this is a cross-field medical anomaly for manual review, not a diagnosis.",
+        reason:
+          "Lung cancer result is positive while AGE is below 30; this is a cross-field medical anomaly for manual review, not a diagnosis.",
       }),
     );
   }
@@ -919,7 +966,8 @@ function addCrossFieldFindings(
         action: "review",
         severity: "warning",
         requiresReview: true,
-        reason: "Lung cancer result is positive but GENDER is missing; verify the source record before downstream cohort analysis.",
+        reason:
+          "Lung cancer result is positive but GENDER is missing; verify the source record before downstream cohort analysis.",
       }),
     );
   }
@@ -949,7 +997,8 @@ function addCrossFieldFindings(
         action: "review",
         severity: "warning",
         requiresReview: true,
-        reason: "SMOKING is No but PACK_YEARS is positive; review unless this means former smoking.",
+        reason:
+          "SMOKING is No but PACK_YEARS is positive; review unless this means former smoking.",
       }),
     );
   }
@@ -976,7 +1025,10 @@ function addCrossFieldFindings(
   if (
     isPositive &&
     availableRiskFields.length + availableMajorSymptomFields.length >= 4 &&
-    allNoOrMissing(row, [...availableRiskFields, ...availableMajorSymptomFields])
+    allNoOrMissing(row, [
+      ...availableRiskFields,
+      ...availableMajorSymptomFields,
+    ])
   ) {
     findings.push(
       makeFinding({
@@ -987,7 +1039,8 @@ function addCrossFieldFindings(
         action: "review",
         severity: "warning",
         requiresReview: true,
-        reason: "Lung cancer result is positive while smoking, exposures, chronic disease, family history, and major symptoms are all No or missing.",
+        reason:
+          "Lung cancer result is positive while smoking, exposures, chronic disease, family history, and major symptoms are all No or missing.",
       }),
     );
   }
@@ -1006,7 +1059,8 @@ function addCrossFieldFindings(
         action: "review",
         severity: "warning",
         requiresReview: true,
-        reason: "Positive lung cancer record is missing several key risk fields; supplement or manually verify.",
+        reason:
+          "Positive lung cancer record is missing several key risk fields; supplement or manually verify.",
       }),
     );
   }
@@ -1020,7 +1074,8 @@ function addCrossFieldFindings(
   ]);
   const symptomScore = countPositive(row, ALL_SYMPTOM_FIELDS);
   const heavySmoking =
-    (packYears !== null && packYears >= 20) || getSmokingAmount(row.SMOKING) >= 20;
+    (packYears !== null && packYears >= 20) ||
+    getSmokingAmount(row.SMOKING) >= 20;
   if (isNegative && heavySmoking && riskScore >= 2 && symptomScore >= 2) {
     findings.push(
       makeFinding({
@@ -1031,11 +1086,11 @@ function addCrossFieldFindings(
         action: "review",
         severity: "warning",
         requiresReview: true,
-        reason: "Lung cancer result is negative while heavy smoking, multiple exposures, and multiple typical symptoms coexist.",
+        reason:
+          "Lung cancer result is negative while heavy smoking, multiple exposures, and multiple typical symptoms coexist.",
       }),
     );
   }
-
 }
 
 function addAliasConflictFindings(
@@ -1048,7 +1103,9 @@ function addAliasConflictFindings(
       const values = match.originalHeaders
         .map((header) => rawRow[header] ?? "")
         .filter((value) => value.trim() !== "");
-      if (new Set(values.map((value) => value.trim().toLowerCase())).size <= 1) {
+      if (
+        new Set(values.map((value) => value.trim().toLowerCase())).size <= 1
+      ) {
         continue;
       }
       findings.push(
@@ -1070,7 +1127,10 @@ function addPatientConflictFindings(
   findings: LungCancerFinding[],
   standardized: StandardizedCsv,
 ) {
-  const byPatient = new Map<string, Array<{ rowIndex: number; row: Partial<Record<CanonicalField, string>> }>>();
+  const byPatient = new Map<
+    string,
+    Array<{ rowIndex: number; row: Partial<Record<CanonicalField, string>> }>
+  >();
   standardized.rows.forEach((row, rowIndex) => {
     const patientId = (row.PATIENT_ID ?? "").trim();
     if (!patientId || containsSensitiveIdentifier(patientId)) return;
@@ -1091,7 +1151,8 @@ function addPatientConflictFindings(
           action: "review",
           severity: "warning",
           requiresReview: true,
-          reason: "The same PATIENT_ID appears in multiple rows; confirm whether these are duplicate records or separate visits before applying patient-level rules.",
+          reason:
+            "The same PATIENT_ID appears in multiple rows; confirm whether these are duplicate records or separate visits before applying patient-level rules.",
         }),
       );
     }
@@ -1135,7 +1196,8 @@ function addPatientConflictFindings(
             action: "review",
             severity: "warning",
             requiresReview: true,
-            reason: "Same PATIENT_ID has an AGE spread greater than 5 years across records.",
+            reason:
+              "Same PATIENT_ID has an AGE spread greater than 5 years across records.",
           }),
         );
       }
@@ -1170,6 +1232,14 @@ function addStandardization(
   );
 }
 
+function categoryForAction(action: LungCancerSuggestedAction) {
+  if (action === "block" || action === "mask") return "explicit_error";
+  if (action === "review") return "manual_review_required";
+  if (action === "standardize") return "value_standardization";
+  if (action === "pass") return "standard_usable";
+  return "quality_control";
+}
+
 function makeFinding(input: {
   rowIndex: number;
   column: CanonicalField;
@@ -1197,6 +1267,12 @@ function makeFinding(input: {
     reason: input.reason,
     ruleType: "lung_cancer_rule",
     ruleSource: RULE_SOURCE,
+    sourceDocument: RULE_SOURCE,
+    sourceSection: "lung cancer quality control rules",
+    codeVersion: RULE_CODE_VERSION,
+    mappingRuleId: `lung_qc:${input.column}:${input.action}`,
+    ruleCategory: categoryForAction(input.action),
+    severityBasis: input.reason,
     ruleKey: input.column,
     rule: "Lung cancer CSV quality control rule library",
     ruleExplain:
@@ -1207,8 +1283,27 @@ function makeFinding(input: {
 function normalizeBinary(raw: string): NormalizedValue {
   const value = raw.trim().toLowerCase();
   if (!value) return { normalized: "", valid: true, standardizable: false };
-  const yes = new Set(["yes", "y", "true", "1", "2", "是", "陽性", "阳性", "positive"]);
-  const no = new Set(["no", "n", "false", "0", "否", "陰性", "阴性", "negative"]);
+  const yes = new Set([
+    "yes",
+    "y",
+    "true",
+    "1",
+    "2",
+    "是",
+    "陽性",
+    "阳性",
+    "positive",
+  ]);
+  const no = new Set([
+    "no",
+    "n",
+    "false",
+    "0",
+    "否",
+    "陰性",
+    "阴性",
+    "negative",
+  ]);
   if (yes.has(value)) {
     return { normalized: "Yes", valid: true, standardizable: raw !== "Yes" };
   }
@@ -1221,8 +1316,26 @@ function normalizeBinary(raw: string): NormalizedValue {
 function normalizeResult(raw: string): NormalizedValue {
   const value = raw.trim().toLowerCase();
   if (!value) return { normalized: "", valid: true, standardizable: false };
-  const positive = new Set(["yes", "y", "true", "1", "是", "陽性", "阳性", "positive"]);
-  const negative = new Set(["no", "n", "false", "0", "否", "陰性", "阴性", "negative"]);
+  const positive = new Set([
+    "yes",
+    "y",
+    "true",
+    "1",
+    "是",
+    "陽性",
+    "阳性",
+    "positive",
+  ]);
+  const negative = new Set([
+    "no",
+    "n",
+    "false",
+    "0",
+    "否",
+    "陰性",
+    "阴性",
+    "negative",
+  ]);
   if (positive.has(value)) {
     return {
       normalized: "Positive",
@@ -1252,7 +1365,11 @@ function normalizeRadon(raw: string): NormalizedValue {
     ["高", "High"],
   ]).get(value);
   if (category) {
-    return { normalized: category, valid: true, standardizable: raw !== category };
+    return {
+      normalized: category,
+      valid: true,
+      standardizable: raw !== category,
+    };
   }
   return normalizeBinary(raw);
 }
@@ -1307,7 +1424,9 @@ function allNoOrMissing(
     if (field === "SMOKING") return getSmokingState(raw) !== "Yes";
     if (field === "RADON_EXPOSURE") {
       const radon = normalizeRadon(raw);
-      return !radon.valid || radon.normalized === "No" || radon.normalized === "Low";
+      return (
+        !radon.valid || radon.normalized === "No" || radon.normalized === "Low"
+      );
     }
     const binary = normalizeBinary(raw);
     return binary.valid && binary.normalized !== "Yes";

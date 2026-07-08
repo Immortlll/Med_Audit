@@ -11,6 +11,13 @@ import {
   useState,
 } from "react";
 import { createPortal } from "react-dom";
+import {
+  sourceForStandardField,
+} from "~/lib/medical-normalization/rule-registry-utils";
+import {
+  escapeQualityCsvCell,
+  SIMPLIFIED_QUALITY_CSV_HEADERS,
+} from "~/lib/quality-csv";
 
 type CsvRow = Record<string, string>;
 
@@ -53,6 +60,15 @@ type Anomaly = {
   originalValue?: string;
   normalizedValue?: string;
   ruleSource?: string;
+  sourceDocument?: string;
+  sourceSection?: string;
+  codeVersion?: string;
+  mappingRuleId?: string;
+  mappingRuleVersion?: string;
+  valueSet?: string;
+  evidenceReferenceIds?: string[];
+  ruleCategory?: string;
+  severityBasis?: string;
   agentAction?: "explain" | "review" | "standardize_confirm" | "block_confirm";
   agentReason?: string;
   agentConfidence?: "low" | "medium" | "high";
@@ -77,6 +93,15 @@ type CandidateCodeMapping = {
   candidateCode: string;
   codeSystem: "national_dictionary" | "project_extension" | "future_rule_table";
   sourceName: string;
+  sourceDocument?: string;
+  sourceSection?: string;
+  codeVersion?: string;
+  mappingRuleId?: string;
+  mappingRuleVersion?: string;
+  valueSet?: string;
+  evidenceReferenceIds?: string[];
+  ruleCategory?: string;
+  severityBasis?: string;
   confidence: "high" | "medium" | "low";
   action: "auto_candidate" | "review_candidate" | "no_candidate";
   reason: string;
@@ -134,8 +159,29 @@ type ProcessChange = {
   originalValueForRule?: string;
   normalizedValue?: string;
   ruleSource?: string;
+  sourceDocument?: string;
+  sourceSection?: string;
+  codeVersion?: string;
+  mappingRuleId?: string;
+  mappingRuleVersion?: string;
+  valueSet?: string;
+  evidenceReferenceIds?: string[];
+  ruleCategory?: string;
+  severityBasis?: string;
   agentReviewReason?: string;
   governanceSource?: Anomaly["governanceSource"];
+};
+
+type SourceMetadataRecord = {
+  sourceDocument?: string;
+  sourceSection?: string;
+  codeVersion?: string;
+  mappingRuleId?: string;
+  mappingRuleVersion?: string;
+  valueSet?: string;
+  evidenceReferenceIds?: string[];
+  ruleCategory?: string;
+  severityBasis?: string;
 };
 
 type ColumnProgress = {
@@ -362,22 +408,60 @@ function classificationClass(classification?: Anomaly["classification"]) {
   return "bg-[#eef2f4] text-[#596a74]";
 }
 
-function classificationProblemText(anomaly: Anomaly) {
+function classificationProblemText(
+  anomaly: Anomaly,
+  candidate?: CandidateCodeMapping,
+) {
+  const metadata = sourceMetadataLines(anomaly, candidate);
+  let problemText = anomaly.reason;
   if (anomaly.classification === "error") {
-    return anomaly.governanceSource?.errorRange || anomaly.reason;
+    problemText = anomaly.governanceSource?.errorRange || anomaly.reason;
+  } else if (anomaly.classification === "exception") {
+    problemText = anomaly.governanceSource?.exceptionRange || anomaly.reason;
+  } else if (anomaly.classification === "normal") {
+    problemText = anomaly.governanceSource?.normalRange || anomaly.reason;
   }
-  if (anomaly.classification === "exception") {
-    return anomaly.governanceSource?.exceptionRange || anomaly.reason;
-  }
-  if (anomaly.classification === "normal") {
-    return anomaly.governanceSource?.normalRange || anomaly.reason;
-  }
-  return anomaly.reason;
+  return [problemText, ...metadata].filter(Boolean).join("\n");
 }
 
-function sourceText(anomaly: Anomaly) {
+function sourceMetadataLines(
+  record: SourceMetadataRecord,
+  fallback?: SourceMetadataRecord,
+) {
+  const sourceDocument = record.sourceDocument ?? fallback?.sourceDocument;
+  const sourceSection = record.sourceSection ?? fallback?.sourceSection;
+  const codeVersion = record.codeVersion ?? fallback?.codeVersion;
+  const mappingRuleId = record.mappingRuleId ?? fallback?.mappingRuleId;
+  const mappingRuleVersion =
+    record.mappingRuleVersion ?? fallback?.mappingRuleVersion;
+  const valueSet = record.valueSet ?? fallback?.valueSet;
+  const ruleCategory = record.ruleCategory ?? fallback?.ruleCategory;
+  const severityBasis = record.severityBasis ?? fallback?.severityBasis;
+  return [
+    sourceDocument ? `来源文档(sourceDocument)：${sourceDocument}` : "",
+    sourceSection ? `来源章节(sourceSection)：${sourceSection}` : "",
+    codeVersion ? `编码版本(codeVersion)：${codeVersion}` : "",
+    mappingRuleId ? `规则ID(mappingRuleId)：${mappingRuleId}` : "",
+    mappingRuleVersion
+      ? `规则版本(mappingRuleVersion)：${mappingRuleVersion}`
+      : "",
+    valueSet ? `值域(valueSet)：${valueSet}` : "",
+    ruleCategory ? `规则分类(ruleCategory)：${ruleCategory}` : "",
+    severityBasis ? `严重性依据(severityBasis)：${severityBasis}` : "",
+  ].filter(Boolean);
+}
+
+function sourceText(anomaly: Anomaly, candidate?: CandidateCodeMapping) {
   const source = anomaly.governanceSource;
-  if (!source) return anomaly.evidence ?? anomaly.ruleSource ?? "-";
+  const metadata = sourceMetadataLines(anomaly, candidate);
+  if (!source) {
+    return [
+      anomaly.evidence ?? anomaly.ruleSource ?? candidate?.sourceName ?? "-",
+      ...metadata,
+    ]
+      .filter(Boolean)
+      .join("\n");
+  }
   return [
     source.zhName ? `中文意思：${source.zhName}` : "",
     source.significance ? `字段意义：${source.significance}` : "",
@@ -385,6 +469,7 @@ function sourceText(anomaly: Anomaly) {
     source.exceptionRange ? `异常值范围：${source.exceptionRange}` : "",
     source.normalRange ? `正常值范围：${source.normalRange}` : "",
     source.suggestion ? `系统审查建议：${source.suggestion}` : "",
+    ...metadata,
   ]
     .filter(Boolean)
     .join("\n");
@@ -427,7 +512,9 @@ function suggestedInputValue(anomaly: Anomaly) {
 }
 
 function suggestedCellValue(anomaly: Anomaly) {
-  return anomaly.classification === "normal" ? "-" : suggestedInputValue(anomaly);
+  return anomaly.classification === "normal"
+    ? "-"
+    : suggestedInputValue(anomaly);
 }
 
 function currentManualValue(
@@ -487,11 +574,14 @@ function reviewDecisionFor(
   }
   const suggested = suggestedInputValue(anomaly);
   const manual = currentManualValue(anomaly, replacements);
-  return manual && manual !== suggested ? "manual_corrected" : "accept_suggestion";
+  return manual && manual !== suggested
+    ? "manual_corrected"
+    : "accept_suggestion";
 }
 
 function operationType(anomaly: Anomaly) {
-  if (anomaly.suggestedAction === "candidate_code") return "candidate_code_generated";
+  if (anomaly.suggestedAction === "candidate_code")
+    return "candidate_code_generated";
   if (anomaly.suggestedAction === "standardize") return "value_standardized";
   if (anomaly.suggestedAction === "review") return "manual_review_required";
   if (anomaly.suggestedAction === "block") return "value_blocked";
@@ -550,12 +640,7 @@ function isStandardizationInfo(anomaly: Anomaly) {
   );
 }
 
-type IssueFilter =
-  | "error"
-  | "exception"
-  | "other"
-  | "normal"
-  | "all";
+type IssueFilter = "error" | "exception" | "other" | "normal" | "all";
 
 function LoginScreen({ onLogin }: { onLogin: () => void }) {
   const [username, setUsername] = useState("");
@@ -661,7 +746,8 @@ function AppContent({ onLogout }: { onLogout: () => void }) {
         anomaly,
         analysis?.candidateCodeMappings ?? [],
       );
-      const groupKey = candidate?.canonicalField ?? anomaly.ruleKey ?? anomaly.column;
+      const groupKey =
+        candidate?.canonicalField ?? anomaly.ruleKey ?? anomaly.column;
       groups.set(groupKey, [...(groups.get(groupKey) ?? []), anomaly]);
     }
     return [...groups.entries()];
@@ -854,7 +940,10 @@ function AppContent({ onLogout }: { onLogout: () => void }) {
 
     try {
       const replacementsToApply = analysis.anomalies
-        .filter(isActionableReplacement)
+        .filter(
+          (anomaly) =>
+            selected.has(anomaly.id) && isActionableReplacement(anomaly),
+        )
         .map((anomaly) => ({
           rowIndex: anomaly.rowIndex,
           column: anomaly.column,
@@ -888,6 +977,29 @@ function AppContent({ onLogout }: { onLogout: () => void }) {
             ? { normalizedValue: anomaly.normalizedValue }
             : {}),
           ...(anomaly.ruleSource ? { ruleSource: anomaly.ruleSource } : {}),
+          ...(anomaly.sourceDocument
+            ? { sourceDocument: anomaly.sourceDocument }
+            : {}),
+          ...(anomaly.sourceSection
+            ? { sourceSection: anomaly.sourceSection }
+            : {}),
+          ...(anomaly.codeVersion ? { codeVersion: anomaly.codeVersion } : {}),
+          ...(anomaly.mappingRuleId
+            ? { mappingRuleId: anomaly.mappingRuleId }
+            : {}),
+          ...(anomaly.mappingRuleVersion
+            ? { mappingRuleVersion: anomaly.mappingRuleVersion }
+            : {}),
+          ...(anomaly.valueSet ? { valueSet: anomaly.valueSet } : {}),
+          ...(anomaly.evidenceReferenceIds
+            ? { evidenceReferenceIds: anomaly.evidenceReferenceIds }
+            : {}),
+          ...(anomaly.ruleCategory
+            ? { ruleCategory: anomaly.ruleCategory }
+            : {}),
+          ...(anomaly.severityBasis
+            ? { severityBasis: anomaly.severityBasis }
+            : {}),
           ...(anomaly.agentReason
             ? { agentReviewReason: anomaly.agentReason }
             : {}),
@@ -900,6 +1012,7 @@ function AppContent({ onLogout }: { onLogout: () => void }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           taskId: analysis.taskId,
+          sourceFileName: analysis.fileName,
           csv: analysis.csv,
           replacements: replacementsToApply,
         }),
@@ -942,47 +1055,7 @@ function AppContent({ onLogout }: { onLogout: () => void }) {
 
   function downloadQualityCsv() {
     if (!analysis) return;
-    const createdAt = new Date().toISOString();
-    const headers = [
-      "taskId",
-      "sourceFileName",
-      "sourceRowNumber",
-      "sourceColumn",
-      "canonicalField",
-      "fieldGroup",
-      "classification",
-      "qcCategory",
-      "ruleType",
-      "suggestedAction",
-      "severity",
-      "requiresReview",
-      "originalValue",
-      "normalizedValue",
-      "suggestedValue",
-      "candidateCode",
-      "candidateMeaning",
-      "candidateCodeSystem",
-      "candidateCodeSource",
-      "candidateConfidence",
-      "manualValue",
-      "finalValue",
-      "reviewStatus",
-      "reviewDecision",
-      "reason",
-      "evidence",
-      "agentReviewReason",
-      "agentConfidence",
-      "ruleSource",
-      "ruleKey",
-      "ruleName",
-      "mappingRuleId",
-      "confirmedForReplacement",
-      "parentCellRef",
-      "childCellRef",
-      "operationType",
-      "processingStage",
-      "createdAt",
-    ];
+    const headers = [...SIMPLIFIED_QUALITY_CSV_HEADERS];
     const lines = [
       headers.join(","),
       ...analysis.anomalies.map((anomaly) => {
@@ -990,60 +1063,46 @@ function AppContent({ onLogout }: { onLogout: () => void }) {
           anomaly,
           analysis.candidateCodeMappings ?? [],
         );
-        const suggested = suggestedInputValue(anomaly);
         const currentValue = currentManualValue(anomaly, replacements);
         const confirmed =
           selected.has(anomaly.id) && canUserConfirmReplacement(anomaly);
-        const manualValue = currentValue === suggested ? "" : currentValue;
-        const finalValue = confirmed ? currentValue : "";
-        const sourceRowNumber = anomaly.rowIndex + 2;
+        const isFieldRename = anomaly.ruleCategory === "field_normalization";
+        const sourceRowNumber = isFieldRename ? "" : String(anomaly.rowIndex + 2);
         const canonicalField =
           candidate?.canonicalField ?? anomaly.ruleKey ?? anomaly.column;
-        const parentCellRef = `raw:${analysis.taskId}:row${sourceRowNumber}:${anomaly.column}`;
-        const childCellRef = `qc:${analysis.taskId}:row${sourceRowNumber}:${canonicalField}`;
+        const suggested = suggestedInputValue(anomaly);
+        const standardValue = isFieldRename
+          ? ""
+          : confirmed
+            ? currentValue
+            : suggestedCellValue(anomaly) === "-"
+              ? ""
+              : suggested;
+        const code =
+          candidate?.candidateCode ??
+          (anomaly.suggestedAction === "candidate_code" ? suggested : "");
+        const source = [
+          sourceForStandardField(canonicalField),
+          anomaly.sourceDocument || candidate?.sourceDocument
+            ? `规则文件=${anomaly.sourceDocument ?? candidate?.sourceDocument}`
+            : "",
+          anomaly.sourceSection || candidate?.sourceSection
+            ? `章节=${anomaly.sourceSection ?? candidate?.sourceSection}`
+            : "",
+        ]
+          .filter(Boolean)
+          .join("；");
         return [
-          analysis.taskId,
-          analysis.fileName,
-          String(sourceRowNumber),
+          sourceRowNumber,
           anomaly.column,
           canonicalField,
-          anomaly.ruleType ?? "",
-          classificationText(anomaly.classification),
-          qcCategory(anomaly),
-          ruleTypeText(anomaly.ruleType),
-          actionText(anomaly.suggestedAction),
-          severityText(anomaly.severity),
-          anomaly.requiresReview ? "yes" : "no",
-          anomaly.originalValue ?? anomaly.value,
-          anomaly.normalizedValue ?? "",
-          suggestedCellValue(anomaly),
-          candidate?.candidateCode ?? "",
-          candidate?.normalizedMeaning ?? "",
-          candidate?.codeSystem ?? "",
-          candidate?.sourceName ?? "",
-          candidate?.confidence ?? "",
-          manualValue,
-          finalValue,
-          reviewStatusFor(anomaly, selected),
-          reviewDecisionFor(anomaly, replacements, selected),
-          anomaly.reason,
-          anomaly.evidence ?? "",
-          anomaly.agentReason ?? "",
-          anomaly.agentConfidence ?? "",
-          anomaly.ruleSource ?? candidate?.sourceName ?? "",
-          anomaly.ruleKey ?? "",
-          anomaly.rule ?? "",
-          candidate
-            ? `${candidate.canonicalField}:${candidate.candidateCode}`
-            : (anomaly.ruleKey ?? ""),
-          confirmed ? "yes" : "no",
-          parentCellRef,
-          childCellRef,
-          operationType(anomaly),
-          anomaly.ruleType ?? "quality_control",
-          createdAt,
+          isFieldRename ? "" : (anomaly.originalValue ?? anomaly.value),
+          standardValue,
+          code,
+          source || "规则库未声明，待人工确认",
+          confirmed ? "人工复查" : "AI填充",
         ]
-          .map((value) => escapeCsvCell(String(value ?? "")))
+          .map((value) => escapeQualityCsvCell(String(value ?? "")))
           .join(",");
       }),
     ];
@@ -1300,7 +1359,9 @@ function AppContent({ onLogout }: { onLogout: () => void }) {
                 />
                 <Metric
                   label="可处理项"
-                  value={analysis.anomalies.filter(isActionableReplacement).length}
+                  value={
+                    analysis.anomalies.filter(isActionableReplacement).length
+                  }
                 />
               </div>
             </section>
@@ -1382,11 +1443,19 @@ function AppContent({ onLogout }: { onLogout: () => void }) {
                             <tr>
                               <th className="w-12 pb-3 font-medium">处理</th>
                               <th className="w-24 pb-3 font-medium">位置</th>
-                              <th className="w-48 pb-3 font-medium">字段 / 分类</th>
+                              <th className="w-48 pb-3 font-medium">
+                                字段 / 分类
+                              </th>
                               <th className="pb-3 font-medium">原始值</th>
-                              <th className="w-52 pb-3 font-medium">建议 / 人工值</th>
-                              <th className="w-52 pb-3 font-medium">候选编码</th>
-                              <th className="pb-3 font-medium">质控依据与血缘</th>
+                              <th className="w-52 pb-3 font-medium">
+                                建议 / 人工值
+                              </th>
+                              <th className="w-52 pb-3 font-medium">
+                                候选编码
+                              </th>
+                              <th className="pb-3 font-medium">
+                                质控依据与血缘
+                              </th>
                             </tr>
                           </thead>
                           <tbody className="divide-y divide-[#edf1f3]">
@@ -1404,8 +1473,11 @@ function AppContent({ onLogout }: { onLogout: () => void }) {
                                 anomaly.originalValue ?? anomaly.value;
                               const auditText =
                                 issueFilter === "all"
-                                  ? sourceText(anomaly)
-                                  : classificationProblemText(anomaly);
+                                  ? sourceText(anomaly, candidate)
+                                  : classificationProblemText(
+                                      anomaly,
+                                      candidate,
+                                    );
                               const parentCellRef = `raw:${analysis.taskId}:row${sourceRowNumber}:${anomaly.column}`;
                               const childCellRef = `qc:${analysis.taskId}:row${sourceRowNumber}:${canonicalField}`;
                               return (
@@ -1525,7 +1597,8 @@ function AppContent({ onLogout }: { onLogout: () => void }) {
 
               <div className="flex flex-col gap-3 border-t border-[#e2e8eb] bg-[#f8fafb] p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
                 <p className="text-sm text-[#65757f]">
-                  页面已直接展示质控依据、候选编码和血缘引用；CSV 仅用于审计留档。
+                  页面已直接展示质控依据、候选编码和血缘引用；CSV
+                  仅用于审计留档。
                 </p>
                 <div className="flex flex-col gap-3 sm:flex-row">
                   <button
@@ -2049,10 +2122,10 @@ function RuleManager() {
           rangeText: expressionEditor.sourceText,
         }),
       });
-      const result = await readJsonResponse<{ formula?: string; error?: string }>(
-        response,
-        "智能公式生成失败",
-      );
+      const result = await readJsonResponse<{
+        formula?: string;
+        error?: string;
+      }>(response, "智能公式生成失败");
       if (!response.ok) throw new Error(result.error ?? "智能公式生成失败");
       if (!result.formula?.trim()) throw new Error("智能公式生成结果为空");
       return result.formula.trim();
@@ -2953,6 +3026,8 @@ function ChangeHelp({ change }: { change: ProcessChange }) {
 }
 
 function ChangeDetails({ change }: { change: ProcessChange }) {
+  const metadata = sourceMetadataLines(change);
+
   return (
     <>
       <strong className="block text-[#17232b]">原值和现值</strong>
@@ -3006,13 +3081,16 @@ function ChangeDetails({ change }: { change: ProcessChange }) {
       {change.ruleExplain && (
         <>
           <strong className="mt-3 block text-[#17232b]">规则说明</strong>
-          <span className="block whitespace-pre-wrap">{change.ruleExplain}</span>
+          <span className="block whitespace-pre-wrap">
+            {change.ruleExplain}
+          </span>
         </>
       )}
       {(change.suggestedAction !== undefined ||
         change.normalizedValue !== undefined ||
         change.evidence !== undefined ||
-        change.requiresReview !== undefined) && (
+        change.requiresReview !== undefined ||
+        metadata.length > 0) && (
         <>
           <strong className="mt-3 block text-[#17232b]">质控留痕</strong>
           {change.suggestedAction && (
@@ -3032,6 +3110,11 @@ function ChangeDetails({ change }: { change: ProcessChange }) {
           {change.evidence && (
             <span className="block">依据来源：{change.evidence}</span>
           )}
+          {metadata.map((line) => (
+            <span key={line} className="block font-mono text-xs">
+              {line}
+            </span>
+          ))}
         </>
       )}
     </>

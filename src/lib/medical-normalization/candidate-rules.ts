@@ -1,6 +1,9 @@
-import { type CandidateCodeSystem } from "~/lib/medical-normalization/types";
+import {
+  type CandidateCodeSystem,
+  type RuleSourceMetadata,
+} from "~/lib/medical-normalization/types";
 
-export type CandidateRuleEntry = {
+export type CandidateRuleEntry = RuleSourceMetadata & {
   canonicalField: string;
   originalValue: string;
   normalizedMeaning: string;
@@ -13,8 +16,8 @@ export type CandidateRuleEntry = {
 };
 
 export const CORE_CANDIDATE_FIELDS = new Set([
-  "GENDER",
-  "LUNG_CANCER_RESULT",
+  "SEX_CODE",
+  "LUNG_CANCER_DIAGNOSIS_STATUS",
   "SYMPTOM_CODE",
   "DIAGNOSIS_BASIS",
   "DIAGNOSIS_TYPE",
@@ -32,27 +35,33 @@ export function normalizeCandidateText(value: string) {
     .toLowerCase();
 }
 
+const CANDIDATE_RULE_SOURCE_DOCUMENT =
+  "肺癌医学数据标准化与质控规则_含权威编码映射_审查稿.docx";
+const CANDIDATE_RULE_CODE_VERSION = "2026-07-03-coding-review";
+
 // First-version built-ins. Later, replace/merge this return value with the
 // uploaded rule table without changing the pipeline contract.
 export function getCandidateRuleTable(): CandidateRuleEntry[] {
-  return [
+  const rules: CandidateRuleEntry[] = [
     {
-      canonicalField: "LUNG_CANCER_RESULT",
+      canonicalField: "LUNG_CANCER_DIAGNOSIS_STATUS",
       originalValue: "positive",
-      normalizedMeaning: "阳性",
+      normalizedMeaning: "是",
       candidateCode: "1",
-      codeSystem: "project_extension",
-      sourceName: "肺癌项目候选编码规则",
+      codeSystem: "national_dictionary",
+      sourceName: "CT01.00.002 是否代码",
       aliases: ["阳性", "是", "yes", "true", "确诊", "患病", "肺癌"],
+      valueSet: "CT01.00.002 是否代码：1=是，2=否",
     },
     {
-      canonicalField: "LUNG_CANCER_RESULT",
+      canonicalField: "LUNG_CANCER_DIAGNOSIS_STATUS",
       originalValue: "negative",
-      normalizedMeaning: "阴性",
-      candidateCode: "0",
-      codeSystem: "project_extension",
-      sourceName: "肺癌项目候选编码规则",
-      aliases: ["阴性", "否", "no", "false", "未患病", "未见肺癌"],
+      normalizedMeaning: "否",
+      candidateCode: "2",
+      codeSystem: "national_dictionary",
+      sourceName: "CT01.00.002 是否代码",
+      aliases: ["阴性", "否", "no", "false", "未确诊", "未患病", "未见肺癌"],
+      valueSet: "CT01.00.002 是否代码：1=是，2=否",
     },
     {
       canonicalField: "DIAGNOSIS_BASIS",
@@ -181,6 +190,22 @@ export function getCandidateRuleTable(): CandidateRuleEntry[] {
       aliases: ["不符合"],
     },
   ];
+
+  return rules.map((rule, index) => ({
+    ...rule,
+    sourceDocument: rule.sourceDocument ?? CANDIDATE_RULE_SOURCE_DOCUMENT,
+    sourceSection: rule.sourceSection ?? rule.sourceName,
+    codeVersion: rule.codeVersion ?? CANDIDATE_RULE_CODE_VERSION,
+    mappingRuleId:
+      rule.mappingRuleId ??
+      `candidate:${rule.canonicalField}:${rule.candidateCode}:${index + 1}`,
+    ruleCategory: rule.ruleCategory ?? "candidate_code_mapping",
+    severityBasis:
+      rule.severityBasis ??
+      (rule.requiresReview
+        ? "Candidate mapping requires manual review by rule metadata."
+        : "Candidate mapping is generated from the built-in candidate rule table."),
+  }));
 }
 
 export function findCandidateRule(

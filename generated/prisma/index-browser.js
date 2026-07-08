@@ -146,6 +146,34 @@ exports.Prisma.FieldGovernanceRuleScalarFieldEnum = {
   updatedAt: 'updatedAt'
 };
 
+exports.Prisma.ReferenceRuleScalarFieldEnum = {
+  id: 'id',
+  ruleId: 'ruleId',
+  domain: 'domain',
+  canonicalField: 'canonicalField',
+  fieldZhName: 'fieldZhName',
+  fieldGroup: 'fieldGroup',
+  ruleCategory: 'ruleCategory',
+  ruleType: 'ruleType',
+  originalValue: 'originalValue',
+  standardValue: 'standardValue',
+  standardMeaning: 'standardMeaning',
+  code: 'code',
+  codeSystem: 'codeSystem',
+  codeVersion: 'codeVersion',
+  sourceName: 'sourceName',
+  sourceDocument: 'sourceDocument',
+  sourceSection: 'sourceSection',
+  severity: 'severity',
+  severityBasis: 'severityBasis',
+  suggestedAction: 'suggestedAction',
+  requiresReview: 'requiresReview',
+  aliases: 'aliases',
+  evidence: 'evidence',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
 exports.Prisma.TravelTaskScalarFieldEnum = {
   id: 'id',
   userInput: 'userInput',
@@ -161,6 +189,42 @@ exports.Prisma.TravelTaskLogScalarFieldEnum = {
   step: 'step',
   logType: 'logType',
   message: 'message',
+  payload: 'payload',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.QualityAuditEventScalarFieldEnum = {
+  id: 'id',
+  taskId: 'taskId',
+  eventType: 'eventType',
+  uploadBatchId: 'uploadBatchId',
+  sourceFileName: 'sourceFileName',
+  sourceSheet: 'sourceSheet',
+  sourceRowNumber: 'sourceRowNumber',
+  sourceRecordId: 'sourceRecordId',
+  originalField: 'originalField',
+  standardField: 'standardField',
+  originalValue: 'originalValue',
+  suggestedValue: 'suggestedValue',
+  finalValue: 'finalValue',
+  originalCode: 'originalCode',
+  standardCode: 'standardCode',
+  codeSystem: 'codeSystem',
+  codeVersion: 'codeVersion',
+  valueSet: 'valueSet',
+  mappingRuleId: 'mappingRuleId',
+  mappingRuleVersion: 'mappingRuleVersion',
+  evidenceReferenceIds: 'evidenceReferenceIds',
+  sourceDocument: 'sourceDocument',
+  sourceSection: 'sourceSection',
+  operationSource: 'operationSource',
+  operationType: 'operationType',
+  reviewStatus: 'reviewStatus',
+  reviewDecision: 'reviewDecision',
+  reviewerId: 'reviewerId',
+  reviewedAt: 'reviewedAt',
+  reviewComment: 'reviewComment',
+  parentEventId: 'parentEventId',
   payload: 'payload',
   createdAt: 'createdAt'
 };
@@ -195,8 +259,10 @@ exports.Prisma.JsonNullValueFilter = {
 exports.Prisma.ModelName = {
   RuleLibrary: 'RuleLibrary',
   FieldGovernanceRule: 'FieldGovernanceRule',
+  ReferenceRule: 'ReferenceRule',
   TravelTask: 'TravelTask',
-  TravelTaskLog: 'TravelTaskLog'
+  TravelTaskLog: 'TravelTaskLog',
+  QualityAuditEvent: 'QualityAuditEvent'
 };
 
 /**

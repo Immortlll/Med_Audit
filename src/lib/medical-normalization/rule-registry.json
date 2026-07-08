@@ -1,0 +1,1576 @@
+{
+  "sourceDocument": "G:\\Hackthion\\医疗保险黑客送\\数据库\\肺癌医学数据标准化与质控规则_含权威编码映射_审查稿.docx",
+  "generatedAt": "2026-07-04T09:16:35.604Z",
+  "ruleVersion": "2026-07-03-coding-review",
+  "fields": [
+    {
+      "order": 1,
+      "standardField": "LUNG_CANCER_DIAGNOSIS_STATUS",
+      "aliases": [
+        "lung_cancer",
+        "LUNG_CANCER",
+        "diagnosis_status"
+      ],
+      "zhName": "肺癌诊断状态",
+      "significance": "用于标识是否已由临床、细胞学或组织病理学确认肺癌。该字段不等同于生存、进展或死亡等临床结局。",
+      "explicitErrorRange": "使用未定义编码；将“疑似”“待排”直接编码为确诊；同一就诊记录同时为阳性和阴性；无来源或诊断依据却标记为病理确诊。",
+      "manualReviewRange": "诊断状态为确诊但诊断名称、编码、日期或依据缺失；不同来源的诊断状态不一致；治疗记录先于确诊记录且无多学科讨论或特殊说明。",
+      "standardizationRange": "将Yes/No、阳性/阴性、确诊/未确诊等映射到机构声明的标准代码；“疑似”“待排”“既往史”应保留为独立状态，不应强行二值化。",
+      "codingRule": "全国通用医院字典未规定“肺癌确诊状态”的统一专病代码。若目标系统采用二分类，可按CT01.00.002映射“是/确诊/阳性/Yes/True→1（是）”，“否/未确诊/阴性/No/False→2（否）”；“疑似、待排、既往史、不详”不得强制并入1或2，应保留独立原值或采用目标系统经备案的扩展代码。",
+      "standardUsableRange": "代码属于已声明值域，且与诊断名称、编码、日期和诊断依据一致。",
+      "suggestion": "非法或相互矛盾的状态拦截；来源间不一致进入人工复核；不得根据症状或危险因素自动推断确诊状态。",
+      "evidenceReferenceIds": [
+        "[R2]",
+        "[R3]",
+        "[R5]"
+      ]
+    },
+    {
+      "order": 2,
+      "standardField": "AGE",
+      "aliases": [
+        "age",
+        "Age",
+        "AGE"
+      ],
+      "zhName": "年龄或诊断时年龄",
+      "significance": "年龄用于人群描述、高风险筛查和治疗评估。筛查年龄范围不能被误用为肺癌病例的合法年龄范围。",
+      "explicitErrorRange": "非数字；年龄<0或>120；将出生年份直接当年龄；年龄与出生日期、诊断日期计算结果明显不一致。",
+      "manualReviewRange": "年龄缺失；同一患者不同记录年龄倒退或变化与时间间隔不符；年龄<30岁肺癌确诊仅作为低优先级核查，不判定错误。",
+      "standardizationRange": "将“岁”“years”等单位去除并转换为整数；优先由出生日期和事件日期计算诊断时年龄。",
+      "codingRule": "无分类代码。标准化为数值型年龄，并同时保存计量单位；满1周岁通常以“年”为单位，不满1周岁可按专病数据集记录“天”。优先由出生日期和事件日期计算，不得把出生年份直接作为年龄。",
+      "standardUsableRange": "0—120岁且与出生日期及事件日期一致；筛查高风险判定另按方案规则执行。",
+      "suggestion": "明确不可能年龄拦截；日期推算不一致复核；不得将50—74岁以外病例判为错误。",
+      "evidenceReferenceIds": [
+        "[R1]",
+        "[R3]",
+        "[R4]"
+      ]
+    },
+    {
+      "order": 3,
+      "standardField": "SEX_CODE",
+      "aliases": [
+        "gender",
+        "sex",
+        "GENDER"
+      ],
+      "zhName": "生理性别代码",
+      "significance": "用于人口学分层、病案一致性校验和部分治疗评估，但不能单独判断肺癌风险或诊断。",
+      "explicitErrorRange": "值不属于声明的性别代码集；同一患者稳定身份记录跨表冲突且无更正记录。",
+      "manualReviewRange": "必填场景缺失；未知或未说明代码比例异常；性别与其他病案信息冲突。",
+      "standardizationRange": "M/F、Male/Female、男/女等应映射至目标字典；保留“未知”和“未说明”类别，不得强制改成男或女。",
+      "codingRule": "按GB/T 2261.1及《全国医院数据上报管理方案—医疗数据字典》映射：未知的性别/Unknown→0，男/M/Male/男性→1，女/F/Female/女性→2，未说明/Not stated→9。0和9是合法类别，不得强制改为1或2。",
+      "standardUsableRange": "符合GB/T 2261.1或机构声明字典，并与跨表人口学信息一致。",
+      "suggestion": "非法编码拦截；未知和未说明不等同于错误；跨表冲突人工核查。",
+      "evidenceReferenceIds": [
+        "[R4]"
+      ]
+    },
+    {
+      "order": 4,
+      "standardField": "SMOKING_STATUS",
+      "aliases": [
+        "SMOKING",
+        "Smokes",
+        "smoking_status"
+      ],
+      "zhName": "吸烟状态",
+      "significance": "吸烟是肺癌重要危险因素。应区分从不吸烟、既往吸烟、当前吸烟和不详，不能仅用是/否表达全部吸烟史。",
+      "explicitErrorRange": "未定义编码；把缺失或不详直接写成不吸烟；状态与原始文本完全相反。",
+      "manualReviewRange": "当前吸烟但吸烟年数或每日支数缺失；既往吸烟但戒烟年数缺失；从不吸烟但包年数明显大于0。",
+      "standardizationRange": "将current/former/never/unknown及中文同义词映射为标准四分类；只有来源字典明确时才转换1/2或0/1。",
+      "codingRule": "未查到国家医院上报字典针对“当前/既往/从不吸烟”的统一四分类代码。应保留“当前吸烟、既往吸烟、从不吸烟、不详”四类语义，使用项目或机构已声明代码；不得直接套用CT01.00.002的1/2二分类后丢失既往吸烟信息。",
+      "standardUsableRange": "标准四分类代码，且与每日支数、吸烟年数、戒烟年数和包年数基本一致。",
+      "suggestion": "非法编码拦截；字段间矛盾复核；不得因从不吸烟而质疑肺癌诊断。",
+      "evidenceReferenceIds": [
+        "[R1]",
+        "[R2]",
+        "[R3]"
+      ]
+    },
+    {
+      "order": 5,
+      "standardField": "CIGARETTES_PER_DAY",
+      "aliases": [
+        "cigarettes_per_day",
+        "daily_cigarettes"
+      ],
+      "zhName": "每日吸烟支数",
+      "significance": "用于计算累计吸烟暴露和包年数。",
+      "explicitErrorRange": "负数；非数字；单位混用未转换；极端值且无原始记录支持。",
+      "manualReviewRange": "当前吸烟但为空；从不吸烟却为正数；与包年数计算结果明显不一致。",
+      "standardizationRange": "将“包/日”按每包20支转换为支/日，并保留原始单位和换算过程。",
+      "codingRule": "无分类代码。统一为数值型“支/日”；“包/日”按1包=20支换算，并保留原始值、原始单位和换算规则。",
+      "standardUsableRange": "非负数，单位为支/日，与吸烟状态及包年数一致。",
+      "suggestion": "负数和无法解析的单位拦截；极端值或计算不一致人工核查。",
+      "evidenceReferenceIds": [
+        "[R1]"
+      ]
+    },
+    {
+      "order": 6,
+      "standardField": "SMOKING_YEARS",
+      "aliases": [
+        "smoking_years"
+      ],
+      "zhName": "累计吸烟年数",
+      "significance": "用于计算包年数和高风险筛查条件。",
+      "explicitErrorRange": "负数；非数字；超过年龄或超过可合理吸烟年限。",
+      "manualReviewRange": "当前或既往吸烟但为空；吸烟年数大于年龄减去合理起始年龄；与包年数明显不一致。",
+      "standardizationRange": "统一为年；月数可换算为小数年并保留原值。",
+      "codingRule": "无分类代码。统一为数值型“年”；月数可换算为小数年并保留原始单位。",
+      "standardUsableRange": "非负数，且不超过年龄及记录的开始、停止吸烟时间跨度。",
+      "suggestion": "明显超过年龄者拦截；缺失或计算冲突复核。",
+      "evidenceReferenceIds": [
+        "[R1]",
+        "[R3]"
+      ]
+    },
+    {
+      "order": 7,
+      "standardField": "QUIT_SMOKING_YEARS",
+      "aliases": [
+        "quit_smoking_years",
+        "years_since_quitting"
+      ],
+      "zhName": "戒烟年数",
+      "significance": "戒烟不足15年是高风险筛查判定的重要条件之一。",
+      "explicitErrorRange": "负数；非数字；戒烟年数大于年龄；当前吸烟者记录为正戒烟年数且无复吸说明。",
+      "manualReviewRange": "既往吸烟但缺失；戒烟日期与诊断或筛查日期逻辑不一致。",
+      "standardizationRange": "统一为年；由戒烟日期与筛查/诊断日期计算时保留计算日期。",
+      "codingRule": "无分类代码。统一为数值型“年”，或由戒烟日期与筛查/诊断日期计算；应保存计算基准日期。",
+      "standardUsableRange": "非负数，与吸烟状态和时间线一致。",
+      "suggestion": "非法时间值拦截；既往吸烟缺失或时间矛盾复核。",
+      "evidenceReferenceIds": [
+        "[R1]",
+        "[R3]"
+      ]
+    },
+    {
+      "order": 8,
+      "standardField": "PACK_YEARS",
+      "aliases": [
+        "pack_years"
+      ],
+      "zhName": "包年吸烟量",
+      "significance": "包年数=每日吸烟包数×吸烟年数，是肺癌高风险筛查的重要指标。",
+      "explicitErrorRange": "负数；非数字；单位错误；计算字段与每日支数、吸烟年数完全不符且无说明。",
+      "manualReviewRange": "从不吸烟但大于0；当前或既往吸烟但为0或缺失；极端高值需回查。",
+      "standardizationRange": "将每日支数除以20后乘吸烟年数；若原始数据直接给出包年数，应保留计算来源。",
+      "codingRule": "无分类代码。按包年数=（每日吸烟支数÷20）×吸烟年数计算；保存数值、单位及是否为原始值/衍生值。",
+      "standardUsableRange": "非负数，且与每日支数、吸烟年数及吸烟状态一致。",
+      "suggestion": "负数拦截；高值不自动判错；与构成字段冲突时人工复核。",
+      "evidenceReferenceIds": [
+        "[R1]",
+        "[R2]"
+      ]
+    },
+    {
+      "order": 9,
+      "standardField": "SECONDHAND_SMOKE_EXPOSURE_YEARS",
+      "aliases": [
+        "secondhand_smoke_exposure",
+        "passive_smoke_years"
+      ],
+      "zhName": "二手烟暴露年数",
+      "significance": "与吸烟者共同生活或同室工作达到一定年限属于肺癌高风险因素。",
+      "explicitErrorRange": "负数；非数字；二分类值与年数字段混用；暴露年数超过年龄。",
+      "manualReviewRange": "从不吸烟者该字段缺失但研究方案要求风险评估；暴露为是但年数或场景缺失。",
+      "standardizationRange": "将有/无暴露与暴露年数拆分；年数统一为年，家庭和职业暴露可分别保留。",
+      "codingRule": "无统一国家分类代码。暴露状态如需二分类，可按CT01.00.002映射“有/是/Yes→1，无/否/No→2”；暴露年数另存数值型“年”，未知不得编码成“否”。",
+      "standardUsableRange": "非负数，与年龄和暴露状态一致。",
+      "suggestion": "非法值拦截；缺失上下文或跨表矛盾复核。",
+      "evidenceReferenceIds": [
+        "[R1]",
+        "[R2]",
+        "[R3]"
+      ]
+    },
+    {
+      "order": 10,
+      "standardField": "COPD_STATUS",
+      "aliases": [
+        "copd_diagnosis",
+        "COPD",
+        "CHRONIC_DISEASE"
+      ],
+      "zhName": "慢性阻塞性肺疾病状态",
+      "significance": "COPD是肺癌高风险因素之一，也影响呼吸症状和肺功能解释。",
+      "explicitErrorRange": "将“慢性病”直接等同COPD；诊断代码与名称不匹配；未定义编码。",
+      "manualReviewRange": "COPD为是但诊断来源、日期或编码缺失；与肺功能或病案诊断记录冲突。",
+      "standardizationRange": "将COPD与其他慢性肺病拆分，按诊断名称和疾病编码统一。",
+      "codingRule": "疾病诊断应使用国家疾病分类与代码/医保疾病诊断标准编码；单独的有无状态如需二分类，按CT01.00.002映射“有/是→1，无/否→2”。“慢性病”不得直接映射为COPD。",
+      "standardUsableRange": "状态及诊断代码符合目标字典，且与病案记录一致。",
+      "suggestion": "非法映射拦截；来源不足或跨表冲突复核；无COPD不影响肺癌诊断。",
+      "evidenceReferenceIds": [
+        "[R1]",
+        "[R2]",
+        "[R3]"
+      ]
+    },
+    {
+      "order": 11,
+      "standardField": "OCCUPATIONAL_EXPOSURE_TYPE",
+      "aliases": [
+        "occupational_exposure_type",
+        "asbestos_exposure",
+        "radon_exposure"
+      ],
+      "zhName": "职业或环境致癌暴露类型",
+      "significance": "肺癌高风险职业暴露包括石棉、氡、铍、铬、镉、镍、硅、煤烟和煤烟尘等。",
+      "explicitErrorRange": "使用未定义类别；将空气质量评分直接等同某种职业暴露；多种暴露被覆盖为单一二分类值。",
+      "manualReviewRange": "暴露为是但缺少具体类型、职业或来源；不同记录暴露类型冲突。",
+      "standardizationRange": "将石棉、氡及其他暴露映射到标准多选代码；“其他”必须保留原始文本。",
+      "codingRule": "全国医院通用字典未提供肺癌职业致癌暴露统一值域。应建立受控多选词表，至少保留石棉、氡、铍、铬、镉、镍、硅、煤烟、煤烟尘及其他；“其他”须保留原始文本。代码应标明词表来源与版本，不得自行用1/2代表具体暴露种类。",
+      "standardUsableRange": "暴露类型属于声明字典，并可与暴露来源和年数关联。",
+      "suggestion": "非法类别拦截；缺少来源或类型时复核；不得仅凭暴露推断肺癌。",
+      "evidenceReferenceIds": [
+        "[R1]",
+        "[R2]",
+        "[R3]"
+      ]
+    },
+    {
+      "order": 12,
+      "standardField": "OCCUPATIONAL_EXPOSURE_YEARS",
+      "aliases": [
+        "occupational_exposure_years"
+      ],
+      "zhName": "职业或环境暴露年数",
+      "significance": "职业暴露至少1年可用于高风险人群识别，应与暴露类型和职业史关联。",
+      "explicitErrorRange": "负数；非数字；暴露年数超过年龄或工作年限。",
+      "manualReviewRange": "暴露类型为是但年数缺失；年数与任职时间明显冲突。",
+      "standardizationRange": "统一为年；不同暴露类型可分别记录，不能简单相加后失去类型信息。",
+      "codingRule": "无分类代码。统一为数值型“年”，按每一种暴露分别记录；不得把多种暴露年数合并为一个无法追溯的总值。",
+      "standardUsableRange": "非负数且与年龄、职业时间线一致。",
+      "suggestion": "不可能年数拦截；缺失或冲突人工复核。",
+      "evidenceReferenceIds": [
+        "[R1]",
+        "[R3]"
+      ]
+    },
+    {
+      "order": 13,
+      "standardField": "FIRST_DEGREE_FAMILY_HISTORY",
+      "aliases": [
+        "family_history",
+        "first_degree_family_history"
+      ],
+      "zhName": "一级亲属肺癌家族史",
+      "significance": "一级亲属肺癌家族史属于肺癌高风险因素。一级亲属通常包括父母、子女和兄弟姐妹。",
+      "explicitErrorRange": "将任意肿瘤家族史直接等同肺癌家族史；未定义编码；亲属关系无法解析。",
+      "manualReviewRange": "家族史为是但缺少亲属关系或癌种；同一患者不同记录矛盾。",
+      "standardizationRange": "将“肿瘤家族史”和“一级亲属肺癌史”拆分；亲属关系和癌种分别编码。",
+      "codingRule": "是否存在一级亲属肺癌史可按CT01.00.002映射“是→1、否→2”；亲属关系另按GB/T 4761家庭关系代码记录，癌种按疾病分类与代码记录；不详不得自动编码为2。",
+      "standardUsableRange": "标准状态值，且癌种及亲属关系信息可追溯。",
+      "suggestion": "非法编码拦截；信息不全复核；家族史阴性不影响肺癌诊断。",
+      "evidenceReferenceIds": [
+        "[R1]",
+        "[R2]",
+        "[R3]"
+      ]
+    },
+    {
+      "order": 14,
+      "standardField": "COUGH",
+      "aliases": [
+        "COUGHING",
+        "cough"
+      ],
+      "zhName": "咳嗽",
+      "significance": "肺癌常见但非特异性症状，可用于症状记录完整性和时间线核查。",
+      "explicitErrorRange": "未定义编码；把空值自动当作无症状；同时存在互斥取值；症状日期晚于数据截止日期。",
+      "manualReviewRange": "症状为是但缺少发生时间、持续时间或严重程度；同一时间点跨表记录冲突；症状与诊疗记录时间线不一致。",
+      "standardizationRange": "将Yes/No、是/否及症状文本映射到标准状态；建议同时保存起始日期、持续时间和严重程度。",
+      "codingRule": "症状名称可按CV5101.27症状代码映射“咳嗽→0106”；健康体检/慢病场景的“慢性咳嗽→0407”。症状有无若单独记录，可按CT01.00.002映射是1、否2；必须同时保存所用症状代码表版本。",
+      "standardUsableRange": "状态编码合法；若有症状，时间和程度信息可解释；无症状同样可以是标准可用值。",
+      "suggestion": "非法编码拦截；跨表冲突复核；不得因症状缺失或阴性否定肺癌，也不得根据症状自动确诊。",
+      "evidenceReferenceIds": [
+        "[R2]",
+        "[R3]",
+        "[R4]"
+      ]
+    },
+    {
+      "order": 15,
+      "standardField": "HEMOPTYSIS",
+      "aliases": [
+        "hemoptysis",
+        "blood_in_sputum"
+      ],
+      "zhName": "咯血或痰中带血",
+      "significance": "咯血是较有提示性的肺癌症状之一，但仍不能单独确诊。",
+      "explicitErrorRange": "未定义编码；把空值自动当作无症状；同时存在互斥取值；症状日期晚于数据截止日期。",
+      "manualReviewRange": "症状为是但缺少发生时间、持续时间或严重程度；同一时间点跨表记录冲突；症状与诊疗记录时间线不一致。",
+      "standardizationRange": "将Yes/No、是/否及症状文本映射到标准状态；建议同时保存起始日期、持续时间和严重程度。",
+      "codingRule": "《全国医院数据上报管理方案—医疗数据字典》的通用症状值域中未在当前抽取表确认独立咯血代码；应优先采用目标医院/电子病历症状字典或国家卫生信息症状代码的正式版本。未确认代码前保留原文，不得自造代码。症状有无可按CT01.00.002编码。",
+      "standardUsableRange": "状态编码合法；若有症状，时间和程度信息可解释；无症状同样可以是标准可用值。",
+      "suggestion": "非法编码拦截；跨表冲突复核；不得因症状缺失或阴性否定肺癌，也不得根据症状自动确诊。",
+      "evidenceReferenceIds": [
+        "[R2]",
+        "[R3]",
+        "[R4]"
+      ]
+    },
+    {
+      "order": 16,
+      "standardField": "SPUTUM",
+      "aliases": [
+        "sputum",
+        "expectoration"
+      ],
+      "zhName": "咳痰",
+      "significance": "咳痰为呼吸系统常见症状，可支持病案完整性和鉴别诊断。",
+      "explicitErrorRange": "未定义编码；把空值自动当作无症状；同时存在互斥取值；症状日期晚于数据截止日期。",
+      "manualReviewRange": "症状为是但缺少发生时间、持续时间或严重程度；同一时间点跨表记录冲突；症状与诊疗记录时间线不一致。",
+      "standardizationRange": "将Yes/No、是/否及症状文本映射到标准状态；建议同时保存起始日期、持续时间和严重程度。",
+      "codingRule": "按CV5101.27症状代码映射“咳痰→0107”；慢病/体检场景“咳痰→0408”。有无状态可按CT01.00.002映射是1、否2。",
+      "standardUsableRange": "状态编码合法；若有症状，时间和程度信息可解释；无症状同样可以是标准可用值。",
+      "suggestion": "非法编码拦截；跨表冲突复核；不得因症状缺失或阴性否定肺癌，也不得根据症状自动确诊。",
+      "evidenceReferenceIds": [
+        "[R2]",
+        "[R3]",
+        "[R4]"
+      ]
+    },
+    {
+      "order": 17,
+      "standardField": "CHEST_PAIN",
+      "aliases": [
+        "CHEST PAIN",
+        "chest_pain"
+      ],
+      "zhName": "胸痛",
+      "significance": "胸痛可见于肺癌及多种心肺疾病，主要用于症状记录和时间线核查。",
+      "explicitErrorRange": "未定义编码；把空值自动当作无症状；同时存在互斥取值；症状日期晚于数据截止日期。",
+      "manualReviewRange": "症状为是但缺少发生时间、持续时间或严重程度；同一时间点跨表记录冲突；症状与诊疗记录时间线不一致。",
+      "standardizationRange": "将Yes/No、是/否及症状文本映射到标准状态；建议同时保存起始日期、持续时间和严重程度。",
+      "codingRule": "按CV5101.27症状代码映射“胸痛→0105”；慢病/体检场景“胸痛→0406”。有无状态可按CT01.00.002映射是1、否2。",
+      "standardUsableRange": "状态编码合法；若有症状，时间和程度信息可解释；无症状同样可以是标准可用值。",
+      "suggestion": "非法编码拦截；跨表冲突复核；不得因症状缺失或阴性否定肺癌，也不得根据症状自动确诊。",
+      "evidenceReferenceIds": [
+        "[R2]",
+        "[R3]",
+        "[R4]"
+      ]
+    },
+    {
+      "order": 18,
+      "standardField": "DYSPNEA",
+      "aliases": [
+        "SHORTNESS OF BREATH",
+        "dyspnea"
+      ],
+      "zhName": "气短或呼吸困难",
+      "significance": "呼吸困难可由肿瘤、胸腔积液、COPD等多种原因引起。",
+      "explicitErrorRange": "未定义编码；把空值自动当作无症状；同时存在互斥取值；症状日期晚于数据截止日期。",
+      "manualReviewRange": "症状为是但缺少发生时间、持续时间或严重程度；同一时间点跨表记录冲突；症状与诊疗记录时间线不一致。",
+      "standardizationRange": "将Yes/No、是/否及症状文本映射到标准状态；建议同时保存起始日期、持续时间和严重程度。",
+      "codingRule": "按CV5101.27症状代码映射“呼吸困难→0108”；体检/慢病场景可映射0205或0409，必须依据来源表选择，不得跨表混用。有无状态可按CT01.00.002编码。",
+      "standardUsableRange": "状态编码合法；若有症状，时间和程度信息可解释；无症状同样可以是标准可用值。",
+      "suggestion": "非法编码拦截；跨表冲突复核；不得因症状缺失或阴性否定肺癌，也不得根据症状自动确诊。",
+      "evidenceReferenceIds": [
+        "[R2]",
+        "[R3]",
+        "[R4]"
+      ]
+    },
+    {
+      "order": 19,
+      "standardField": "HOARSENESS",
+      "aliases": [
+        "hoarseness"
+      ],
+      "zhName": "声音嘶哑",
+      "significance": "声音嘶哑可能提示喉返神经受累，但并非肺癌特异表现。",
+      "explicitErrorRange": "未定义编码；把空值自动当作无症状；同时存在互斥取值；症状日期晚于数据截止日期。",
+      "manualReviewRange": "症状为是但缺少发生时间、持续时间或严重程度；同一时间点跨表记录冲突；症状与诊疗记录时间线不一致。",
+      "standardizationRange": "将Yes/No、是/否及症状文本映射到标准状态；建议同时保存起始日期、持续时间和严重程度。",
+      "codingRule": "当前通用字典抽取未确认独立“声音嘶哑”代码。应使用医院症状字典或目标系统正式值域；未确认前保留标准中文术语和原文，不得自造数字代码。",
+      "standardUsableRange": "状态编码合法；若有症状，时间和程度信息可解释；无症状同样可以是标准可用值。",
+      "suggestion": "非法编码拦截；跨表冲突复核；不得因症状缺失或阴性否定肺癌，也不得根据症状自动确诊。",
+      "evidenceReferenceIds": [
+        "[R2]",
+        "[R3]",
+        "[R4]"
+      ]
+    },
+    {
+      "order": 20,
+      "standardField": "WEIGHT_LOSS",
+      "aliases": [
+        "weight_loss",
+        "emaciation"
+      ],
+      "zhName": "体重下降或消瘦",
+      "significance": "非意愿性体重下降是肿瘤相关警示症状之一，需要记录时间和程度。",
+      "explicitErrorRange": "未定义编码；把空值自动当作无症状；同时存在互斥取值；症状日期晚于数据截止日期。",
+      "manualReviewRange": "症状为是但缺少发生时间、持续时间或严重程度；同一时间点跨表记录冲突；症状与诊疗记录时间线不一致。",
+      "standardizationRange": "将Yes/No、是/否及症状文本映射到标准状态；建议同时保存起始日期、持续时间和严重程度。",
+      "codingRule": "按CV5101.27症状代码映射“体重下降→0111”“消瘦→0116”；慢病/体检场景“体重下降→0412”。应区分体重下降和消瘦，不得合并后丢失原义。",
+      "standardUsableRange": "状态编码合法；若有症状，时间和程度信息可解释；无症状同样可以是标准可用值。",
+      "suggestion": "非法编码拦截；跨表冲突复核；不得因症状缺失或阴性否定肺癌，也不得根据症状自动确诊。",
+      "evidenceReferenceIds": [
+        "[R2]",
+        "[R3]",
+        "[R4]"
+      ]
+    },
+    {
+      "order": 21,
+      "standardField": "FEVER",
+      "aliases": [
+        "fever"
+      ],
+      "zhName": "发热",
+      "significance": "发热可由感染、肿瘤或治疗相关反应引起，需要结合时间和其他证据。",
+      "explicitErrorRange": "未定义编码；把空值自动当作无症状；同时存在互斥取值；症状日期晚于数据截止日期。",
+      "manualReviewRange": "症状为是但缺少发生时间、持续时间或严重程度；同一时间点跨表记录冲突；症状与诊疗记录时间线不一致。",
+      "standardizationRange": "将Yes/No、是/否及症状文本映射到标准状态；建议同时保存起始日期、持续时间和严重程度。",
+      "codingRule": "按CV5101.27症状代码映射“发热→0123”；有无状态可按CT01.00.002映射是1、否2。",
+      "standardUsableRange": "状态编码合法；若有症状，时间和程度信息可解释；无症状同样可以是标准可用值。",
+      "suggestion": "非法编码拦截；跨表冲突复核；不得因症状缺失或阴性否定肺癌，也不得根据症状自动确诊。",
+      "evidenceReferenceIds": [
+        "[R2]",
+        "[R3]",
+        "[R4]"
+      ]
+    },
+    {
+      "order": 22,
+      "standardField": "FATIGUE",
+      "aliases": [
+        "FATIGUE",
+        "fatigue"
+      ],
+      "zhName": "乏力或疲劳",
+      "significance": "乏力常见但特异性低，主要用于患者状态和疗效/不良反应评估。",
+      "explicitErrorRange": "未定义编码；把空值自动当作无症状；同时存在互斥取值；症状日期晚于数据截止日期。",
+      "manualReviewRange": "症状为是但缺少发生时间、持续时间或严重程度；同一时间点跨表记录冲突；症状与诊疗记录时间线不一致。",
+      "standardizationRange": "将Yes/No、是/否及症状文本映射到标准状态；建议同时保存起始日期、持续时间和严重程度。",
+      "codingRule": "按CV5101.27症状代码映射“乏力→0112”；慢病/体检场景“乏力→0413”。有无状态可按CT01.00.002编码。",
+      "standardUsableRange": "状态编码合法；若有症状，时间和程度信息可解释；无症状同样可以是标准可用值。",
+      "suggestion": "非法编码拦截；跨表冲突复核；不得因症状缺失或阴性否定肺癌，也不得根据症状自动确诊。",
+      "evidenceReferenceIds": [
+        "[R2]",
+        "[R3]",
+        "[R4]"
+      ]
+    },
+    {
+      "order": 23,
+      "standardField": "DIAGNOSIS_NAME",
+      "aliases": [
+        "diagnosis_name",
+        "disease_name"
+      ],
+      "zhName": "诊断名称",
+      "significance": "用于描述原发性肺癌、病理类型及相关诊断，应与诊断编码和诊断类型一致。",
+      "explicitErrorRange": "名称为空但诊断编码存在且业务规定必填；明显乱码或非医学文本；名称与编码指向不同疾病。",
+      "manualReviewRange": "名称过于笼统，如仅写“肿瘤”或“肺占位”；不同来源名称不一致；主诊断与病理结论不一致。",
+      "standardizationRange": "统一同义词、全半角和常见缩写，保留原始名称并映射到标准诊断术语。",
+      "codingRule": "无数字归一代码，保留规范中文诊断名称；应与DIAGNOSIS_CODE成对存储，不得只保存名称。",
+      "standardUsableRange": "名称完整、可解释，并与诊断编码、诊断类型和来源一致。",
+      "suggestion": "名称—编码不匹配拦截；不够具体或跨来源不一致复核。",
+      "evidenceReferenceIds": [
+        "[R2]",
+        "[R3]",
+        "[R4]"
+      ]
+    },
+    {
+      "order": 24,
+      "standardField": "DIAGNOSIS_CODE",
+      "aliases": [
+        "diagnosis_code",
+        "ICD_CODE"
+      ],
+      "zhName": "疾病诊断编码",
+      "significance": "用于标准识别肺癌病例及亚部位，应使用声明版本的疾病分类与代码。",
+      "explicitErrorRange": "编码格式非法；代码不存在；名称与代码不匹配；将转移癌编码误当原发肺癌。",
+      "manualReviewRange": "编码层级过粗；不同来源代码冲突；编码版本未声明。",
+      "standardizationRange": "按目标版本映射旧版或地方代码，保留原始代码、标准代码和版本。",
+      "codingRule": "按GB/T 14396《疾病分类与代码》或医保部门现行疾病诊断编码填写；肺和支气管恶性肿瘤通常归入C34.-，气管恶性肿瘤归入C33.-。必须保存编码体系、版本、原始代码及标准代码，禁止仅凭关键词自造代码。",
+      "standardUsableRange": "代码属于声明字典，且与诊断名称、原发/转移属性一致。",
+      "suggestion": "非法代码或名称不匹配拦截；版本差异和跨表冲突复核。",
+      "evidenceReferenceIds": [
+        "[R3]",
+        "[R4]"
+      ]
+    },
+    {
+      "order": 25,
+      "standardField": "DIAGNOSIS_DATE",
+      "aliases": [
+        "diagnosis_date"
+      ],
+      "zhName": "本次诊断日期",
+      "significance": "用于构建诊疗时间线和判断检查、病理及治疗先后关系。",
+      "explicitErrorRange": "无效日期；晚于当前数据截止日期；早于出生日期；与就诊时间完全不相容。",
+      "manualReviewRange": "治疗早于诊断日期；多个来源日期差异较大；日期仅精确到月或年但未标注精度。",
+      "standardizationRange": "统一为ISO日期格式，并保存日期精度和来源。",
+      "codingRule": "无分类代码。采用完整公历日期，建议ISO 8601格式YYYY-MM-DD；未知日/月不得用虚假日期补齐，应分别记录日期精度或缺失。",
+      "standardUsableRange": "日期合法，与就诊、病理和治疗时间线可解释。",
+      "suggestion": "不可能日期拦截；来源差异或治疗先于诊断时复核。",
+      "evidenceReferenceIds": [
+        "[R2]",
+        "[R3]"
+      ]
+    },
+    {
+      "order": 26,
+      "standardField": "DIAGNOSIS_BASIS",
+      "aliases": [
+        "diagnosis_basis",
+        "evidence_type"
+      ],
+      "zhName": "诊断依据",
+      "significance": "区分临床、影像、细胞学、组织病理学、分子病理学等诊断证据。",
+      "explicitErrorRange": "未定义代码；将症状或风险因素作为病理确诊依据；诊断依据与报告类型明显不符。",
+      "manualReviewRange": "确诊状态为病理确诊但无病理报告；首次非手术治疗前缺少病理依据且无例外说明。",
+      "standardizationRange": "将CT、病理、细胞学、内镜、核医学等映射至标准诊断依据代码。",
+      "codingRule": "按CT05.01.001诊断依据代码映射：问询1、物理2、计算机X线断层摄影201、核磁共振202、普通X光204、特殊X光205、超声206、病理207、内镜208、核医学209、其他检查299、实验室3、临检301、血生化302、免疫303、微生物304、血液学305。可多选，保留原始证据来源。",
+      "standardUsableRange": "依据代码合法，并能关联对应检查或报告。",
+      "suggestion": "非法依据拦截；病理治疗前证据缺失复核；特殊无法取材病例需保留会诊说明。",
+      "evidenceReferenceIds": [
+        "[R2]",
+        "[R3]",
+        "[R4]",
+        "[R5]",
+        "[R6]"
+      ]
+    },
+    {
+      "order": 27,
+      "standardField": "DISCOVERY_METHOD",
+      "aliases": [
+        "discovery_method"
+      ],
+      "zhName": "发现方式",
+      "significance": "区分体检/筛查发现、因症状就诊、其他疾病检查偶然发现等。",
+      "explicitErrorRange": "未定义类别；把诊断依据误填为发现方式。",
+      "manualReviewRange": "发现方式与就诊类型或筛查记录冲突；筛查发现但无LDCT或筛查日期。",
+      "standardizationRange": "统一为筛查发现、症状就诊发现、偶然发现、复查发现、其他/不详。",
+      "codingRule": "全国通用医院数据字典未给出“体检发现/因症状就诊/偶然发现”等肺癌发现方式统一代码。应使用项目声明的受控词表，并保存词表版本；不得自行套用业务活动类别代码代替发现方式。",
+      "standardUsableRange": "类别合法，且与筛查、就诊和影像记录一致。",
+      "suggestion": "非法类别拦截；缺少支撑记录或跨表冲突复核。",
+      "evidenceReferenceIds": [
+        "[R1]",
+        "[R2]",
+        "[R3]"
+      ]
+    },
+    {
+      "order": 28,
+      "standardField": "PRIMARY_TUMOR_SITE",
+      "aliases": [
+        "primary_tumor_site"
+      ],
+      "zhName": "原发肿瘤部位",
+      "significance": "用于区分原发肺癌部位和转移部位，是诊断、手术和分期的重要基础。",
+      "explicitErrorRange": "部位不属于声明解剖字典；将转移灶部位填为原发部位；与病理或手术记录完全冲突。",
+      "manualReviewRange": "部位仅写“肺”而缺少侧别/肺叶；多灶病例部位不清；不同来源不一致。",
+      "standardizationRange": "将自由文本映射到标准解剖部位代码，同时保留原始描述。",
+      "codingRule": "优先按DB11/T 2275.3—2024 CA000006肺癌位置代码表映射，如右主支气管01、右肺上叶02、右肺中叶03、右肺下叶04、左主支气管11、左肺上叶12、左肺下叶13等；同时保留ICD疾病部位编码和原始描述。",
+      "standardUsableRange": "部位代码合法，与侧别、肺叶、影像和病理记录一致。",
+      "suggestion": "非法部位拦截；粒度不足或跨来源冲突复核。",
+      "evidenceReferenceIds": [
+        "[R2]",
+        "[R3]"
+      ]
+    },
+    {
+      "order": 29,
+      "standardField": "LATERALITY",
+      "aliases": [
+        "laterality"
+      ],
+      "zhName": "肿瘤侧别",
+      "significance": "用于记录左肺、右肺、双侧或不详，并与影像、病理和手术部位核对。",
+      "explicitErrorRange": "未定义编码；左/右与报告明确相反；单侧部位同时编码为双侧且无多灶说明。",
+      "manualReviewRange": "侧别缺失；不同来源冲突；双侧病灶未说明是否多原发或转移。",
+      "standardizationRange": "L/R、left/right、左/右映射为标准侧别代码；保留双侧和不详。",
+      "codingRule": "若目标系统无专门侧别代码，应标准化为“右、左、双侧、不详”受控词表，并通过PRIMARY_TUMOR_SITE推导时标记为衍生值。不得把不详强制改为左或右。",
+      "standardUsableRange": "侧别合法，并与肺叶、影像、手术和病理一致。",
+      "suggestion": "非法或明确相反的侧别拦截；双侧性质不明时复核。",
+      "evidenceReferenceIds": [
+        "[R2]",
+        "[R3]"
+      ]
+    },
+    {
+      "order": 30,
+      "standardField": "LUNG_LOBE",
+      "aliases": [
+        "lung_lobe"
+      ],
+      "zhName": "肺叶部位",
+      "significance": "用于精确记录原发灶所在肺叶，并支持手术和影像一致性检查。",
+      "explicitErrorRange": "不存在的肺叶组合；右中叶误用于左肺；与侧别或手术切除部位明显矛盾。",
+      "manualReviewRange": "肺癌确诊但肺叶缺失；多灶病例只记录一个部位；影像与病理不一致。",
+      "standardizationRange": "将上叶/中叶/下叶/肺门/主支气管等自由文本映射为标准部位。",
+      "codingRule": "优先使用DB11/T 2275.3—2024 CA000006肺癌位置代码表中的肺叶/支气管部位代码；不得仅用1/2/3表示上中下叶而不声明字典。",
+      "standardUsableRange": "肺叶和侧别组合解剖合理，且与影像、病理、手术记录一致。",
+      "suggestion": "解剖不可能组合拦截；缺失或跨来源冲突复核。",
+      "evidenceReferenceIds": [
+        "[R2]",
+        "[R3]"
+      ]
+    },
+    {
+      "order": 31,
+      "standardField": "IMAGING_RECORD",
+      "aliases": [
+        "imaging_date",
+        "imaging_modality",
+        "report_id"
+      ],
+      "zhName": "影像检查记录",
+      "significance": "肺癌筛查、诊断和分期依赖胸部LDCT、增强CT、PET/CT、MRI等影像记录。",
+      "explicitErrorRange": "检查日期无效；检查方式未定义；报告ID重复指向不同患者；影像部位与记录不符。",
+      "manualReviewRange": "有诊断或分期但缺少相应影像记录；检查日期晚于引用该检查的诊断或治疗决策。",
+      "standardizationRange": "统一检查方式、部位、日期和报告标识；DICOM、报告文本和结构化结果应通过同一检查ID关联。",
+      "codingRule": "检查方式优先使用CT05.01.001诊断依据代码：CT 201、MRI 202、普通X线204、超声206、核医学209等；检查日期按ISO日期，影像文件格式另按PACS/DICOM规范管理，不用本医学字段编码代替文件格式。",
+      "standardUsableRange": "日期、方式、部位、报告ID均合法且可关联。",
+      "suggestion": "结构错误拦截；诊疗时间线缺口或报告关联异常复核。",
+      "evidenceReferenceIds": [
+        "[R1]",
+        "[R2]",
+        "[R3]",
+        "[R4]"
+      ]
+    },
+    {
+      "order": 32,
+      "standardField": "NODULE_COUNT",
+      "aliases": [
+        "nodule_count"
+      ],
+      "zhName": "肺结节数量",
+      "significance": "用于描述单发或多发肺结节，并支持随访和多原发判断。",
+      "explicitErrorRange": "负数；非整数；结节数量与结构化结节明细数完全不符。",
+      "manualReviewRange": "记录为多发但无结节明细；不同检查数量变化大且未说明新发/消失。",
+      "standardizationRange": "统一为非负整数；建议每个结节建立独立ID。",
+      "codingRule": "无分类代码。保存非负整数；多发无法准确计数时使用目标系统声明的“多发/不详”扩展状态，并保留原文。",
+      "standardUsableRange": "非负整数，与结节明细和影像结论一致。",
+      "suggestion": "非法数量拦截；与明细或随访差异复核。",
+      "evidenceReferenceIds": [
+        "[R1]",
+        "[R3]"
+      ]
+    },
+    {
+      "order": 33,
+      "standardField": "NODULE_TYPE",
+      "aliases": [
+        "nodule_type",
+        "density_type"
+      ],
+      "zhName": "结节密度类型",
+      "significance": "筛查随访需要区分实性、部分实性和非实性/纯磨玻璃结节。",
+      "explicitErrorRange": "未定义类别；同一结节同一检查同时记录互斥类型。",
+      "manualReviewRange": "类型缺失但已给出随访建议；跨检查类型变化未注明。",
+      "standardizationRange": "将solid、part-solid、non-solid、GGN等映射到标准类型。",
+      "codingRule": "国家医院通用字典未给出肺结节密度类型统一代码。应使用受控词表“实性、部分实性、非实性/纯磨玻璃、不详”，代码来源需标注为肺癌筛查方案或机构专病字典，不得自造无版本代码。",
+      "standardUsableRange": "类别合法，与实性成分和影像描述一致。",
+      "suggestion": "非法类别拦截；缺失或随访变化复核。",
+      "evidenceReferenceIds": [
+        "[R1]",
+        "[R3]"
+      ]
+    },
+    {
+      "order": 34,
+      "standardField": "NODULE_SIZE_MM",
+      "aliases": [
+        "nodule_size_mm",
+        "maximum_diameter"
+      ],
+      "zhName": "结节最大径（毫米）",
+      "significance": "结节大小是筛查随访和进一步评估的重要依据。",
+      "explicitErrorRange": "负数；非数字；单位未转换；毫米与厘米混淆导致数量级错误。",
+      "manualReviewRange": "结节存在但尺寸缺失；尺寸短期变化异常；与报告文本明显不一致。",
+      "standardizationRange": "统一为毫米，记录测量方法和检查日期。",
+      "codingRule": "无分类代码。统一为毫米（mm）数值；厘米乘10换算，分别记录长径、短径或最大径的测量定义。",
+      "standardUsableRange": "非负数，单位明确，与影像报告一致。",
+      "suggestion": "负数和单位错误拦截；异常变化或文本不一致复核。",
+      "evidenceReferenceIds": [
+        "[R1]",
+        "[R3]"
+      ]
+    },
+    {
+      "order": 35,
+      "standardField": "SOLID_COMPONENT_SIZE_MM",
+      "aliases": [
+        "solid_component_size_mm"
+      ],
+      "zhName": "部分实性结节实性成分最大径（毫米）",
+      "significance": "部分实性结节的实性成分大小影响筛查随访和进一步评估。",
+      "explicitErrorRange": "负数；大于同一结节总径且无测量解释；单位错误。",
+      "manualReviewRange": "部分实性结节未记录实性成分；跨检查变化异常。",
+      "standardizationRange": "统一为毫米并绑定结节ID和检查日期。",
+      "codingRule": "无分类代码。统一为毫米（mm）数值，并标明测量层面和方法；仅适用于部分实性结节。",
+      "standardUsableRange": "非负数且不大于总径，或存在可解释的测量差异。",
+      "suggestion": "不可能关系拦截；缺失或异常变化复核。",
+      "evidenceReferenceIds": [
+        "[R1]",
+        "[R3]"
+      ]
+    },
+    {
+      "order": 36,
+      "standardField": "NODULE_LOCATION",
+      "aliases": [
+        "nodule_location"
+      ],
+      "zhName": "结节位置",
+      "significance": "用于绑定侧别、肺叶、肺段和胸膜关系，并支持随访对照。",
+      "explicitErrorRange": "解剖部位非法；侧别与肺叶组合不可能；同一结节ID位置跨检查突变且无重新编号说明。",
+      "manualReviewRange": "位置过于笼统；多结节未逐一绑定位置。",
+      "standardizationRange": "自由文本映射到标准侧别、肺叶及肺段字段。",
+      "codingRule": "可采用DB11/T 2275.3—2024 CA000006肺癌位置代码表；若记录肺段等更细部位，应使用机构影像词表并同时保留标准肺叶代码。",
+      "standardUsableRange": "位置结构合法，可与结节ID和影像记录关联。",
+      "suggestion": "解剖不可能组合拦截；位置粒度不足或ID混乱复核。",
+      "evidenceReferenceIds": [
+        "[R1]",
+        "[R3]"
+      ]
+    },
+    {
+      "order": 37,
+      "standardField": "NODULE_GROWTH_STATUS",
+      "aliases": [
+        "nodule_growth_status"
+      ],
+      "zhName": "结节生长状态",
+      "significance": "用于随访判断结节稳定、增大、缩小、新发或消失。",
+      "explicitErrorRange": "未定义类别；无前次检查却标记增长或缩小。",
+      "manualReviewRange": "生长状态与两次尺寸记录不符；比较检查间隔缺失。",
+      "standardizationRange": "统一为stable/increased/decreased/new/resolved/unknown等标准类别，并记录参照检查ID。",
+      "codingRule": "未查到国家统一肺结节生长状态代码。建议受控词表“增大、稳定、缩小、新发、无法比较、不详”，并保留比较日期和测量值。",
+      "standardUsableRange": "类别合法，有可追溯的前次检查和测量依据。",
+      "suggestion": "无参照检查的生长结论复核；明显矛盾时拦截或退回。",
+      "evidenceReferenceIds": [
+        "[R1]",
+        "[R3]"
+      ]
+    },
+    {
+      "order": 38,
+      "standardField": "MEDIASTINAL_LYMPH_NODE_FINDING",
+      "aliases": [
+        "mediastinal_lymph_node_finding"
+      ],
+      "zhName": "纵隔或肺门淋巴结影像表现",
+      "significance": "淋巴结状态影响临床N分期和治疗计划。",
+      "explicitErrorRange": "未定义编码；将影像可疑直接等同病理阳性；部位描述无法解析。",
+      "manualReviewRange": "影像提示异常但临床N分期缺失；影像与病理淋巴结结果冲突。",
+      "standardizationRange": "将正常、增大、代谢增高、可疑等映射为影像状态，病理结果另行记录。",
+      "codingRule": "若仅记录有无异常，可按CT01.00.002编码是1、否2；具体淋巴结分区应使用声明的肺癌分期/淋巴结分区标准，不能仅用1/2代替站位。",
+      "standardUsableRange": "状态和部位合法，并与临床分期来源相符。",
+      "suggestion": "影像与病理概念混用拦截；分期缺失或来源冲突复核。",
+      "evidenceReferenceIds": [
+        "[R2]",
+        "[R3]"
+      ]
+    },
+    {
+      "order": 39,
+      "standardField": "PLEURAL_EFFUSION_STATUS",
+      "aliases": [
+        "pleural_effusion_status"
+      ],
+      "zhName": "胸腔积液状态",
+      "significance": "胸腔积液可能影响分期和症状解释，恶性与非恶性必须区分。",
+      "explicitErrorRange": "未定义编码；仅凭影像有积液直接标记恶性；与细胞学结果相反。",
+      "manualReviewRange": "有积液但未记录是否行细胞学评估；恶性状态与M分期不一致。",
+      "standardizationRange": "将有无积液与良恶性证据拆分；保存细胞学或病理来源。",
+      "codingRule": "有无胸腔积液可按CT01.00.002编码是1、否2；积液性质、侧别和细胞学结果应分字段记录，未知不得编码为否。",
+      "standardUsableRange": "状态合法，恶性判断有细胞学/病理或明确临床依据。",
+      "suggestion": "无依据的恶性标记复核；与分期冲突复核。",
+      "evidenceReferenceIds": [
+        "[R2]",
+        "[R3]"
+      ]
+    },
+    {
+      "order": 40,
+      "standardField": "IMAGING_IMPRESSION",
+      "aliases": [
+        "imaging_impression"
+      ],
+      "zhName": "影像学结论",
+      "significance": "汇总影像对原发灶、淋巴结、转移及随访建议的判断。",
+      "explicitErrorRange": "乱码、空白占位或与报告正文完全不一致；将影像可疑直接编码为病理确诊。",
+      "manualReviewRange": "结论与结构化结节信息、诊断或分期不一致；关键结论缺失。",
+      "standardizationRange": "保留原文，同时抽取标准术语、结节ID、可疑程度和分期相关信息。",
+      "codingRule": "无统一数字代码。保留标准化结构化结论和原始报告文本；诊断倾向如肺癌、转移、炎症等应链接相应诊断编码，而不是从自由文本直接生成未审核代码。",
+      "standardUsableRange": "结论可读、来源明确，与结构化字段一致。",
+      "suggestion": "不可解析内容退回；影像和诊断概念混用或跨字段冲突复核。",
+      "evidenceReferenceIds": [
+        "[R1]",
+        "[R2]",
+        "[R3]"
+      ]
+    },
+    {
+      "order": 41,
+      "standardField": "FOLLOW_UP_RECOMMENDATION",
+      "aliases": [
+        "follow_up_recommendation"
+      ],
+      "zhName": "影像随访建议",
+      "significance": "筛查方案依据结节类型和大小安排复查或进一步诊疗。",
+      "explicitErrorRange": "未定义文本；建议日期早于检查日期；与结节记录无关联。",
+      "manualReviewRange": "建议与结节类型/大小明显不一致；高风险结节无后续建议。",
+      "standardizationRange": "统一为定期LDCT复查、进一步增强CT/PET-CT、专科评估、活检等类别，并保留原文。",
+      "codingRule": "国家筛查方案规定复查周期，但未给出统一数字代码。建议记录“无需复查、3个月、6个月、12个月、年度复查、进一步诊断、其他”及推荐日期；同时保留依据版本。",
+      "standardUsableRange": "建议类别和时间可解释，符合结节特征及临床语境。",
+      "suggestion": "时间逻辑错误拦截；与结节特征不一致时人工复核。",
+      "evidenceReferenceIds": [
+        "[R1]",
+        "[R3]"
+      ]
+    },
+    {
+      "order": 42,
+      "standardField": "NEXT_IMAGING_DATE",
+      "aliases": [
+        "next_imaging_date"
+      ],
+      "zhName": "计划复查影像日期",
+      "significance": "用于检查随访计划是否形成闭环。",
+      "explicitErrorRange": "无效日期；早于本次检查日期；与随访间隔字段矛盾。",
+      "manualReviewRange": "有复查建议但日期缺失；日期与方案推荐间隔明显不一致。",
+      "standardizationRange": "统一ISO日期；可由检查日期和推荐间隔计算，并保留计算依据。",
+      "codingRule": "无分类代码。使用ISO 8601日期YYYY-MM-DD；由复查间隔计算的日期应标记为衍生值。",
+      "standardUsableRange": "日期合法，晚于本次检查且与随访建议一致。",
+      "suggestion": "不可能日期拦截；缺失或间隔异常复核。",
+      "evidenceReferenceIds": [
+        "[R1]",
+        "[R3]"
+      ]
+    },
+    {
+      "order": 43,
+      "standardField": "PATHOLOGY_STATUS",
+      "aliases": [
+        "pathology_status"
+      ],
+      "zhName": "病理确诊状态",
+      "significance": "组织学或细胞学病理是肺癌确诊和多数非手术抗肿瘤治疗的重要依据。",
+      "explicitErrorRange": "未定义状态；无病理报告却标记病理确诊；将影像诊断填为病理诊断。",
+      "manualReviewRange": "首次非手术治疗前未完成病理诊断且无例外说明；病理与临床诊断不一致。",
+      "standardizationRange": "统一为未检查、待结果、阴性、可疑、细胞学确诊、组织学确诊、不详等。",
+      "codingRule": "是否完成/是否有病理可按CT01.00.002映射是1、否2；“标本不足、检测失败、待报告、不详”必须使用目标病理系统扩展状态，不得并入2。",
+      "standardUsableRange": "状态代码合法，并可关联病理报告或例外说明。",
+      "suggestion": "无报告的病理确诊拦截；治疗前缺失或来源冲突复核。",
+      "evidenceReferenceIds": [
+        "[R2]",
+        "[R3]",
+        "[R5]",
+        "[R6]"
+      ]
+    },
+    {
+      "order": 44,
+      "standardField": "PATHOLOGY_REPORT_DATE",
+      "aliases": [
+        "pathology_report_date"
+      ],
+      "zhName": "病理报告日期",
+      "significance": "用于判断病理结果是否在治疗决策前可用。",
+      "explicitErrorRange": "无效日期；早于取材日期；晚于数据截止日期。",
+      "manualReviewRange": "首次非手术治疗早于报告日期；报告日期与病理状态不一致。",
+      "standardizationRange": "统一ISO日期，另保留取材日期和审核日期。",
+      "codingRule": "无分类代码。使用ISO 8601日期YYYY-MM-DD；与取材日期分开记录。",
+      "standardUsableRange": "日期合法且不早于取材日期，时间线可解释。",
+      "suggestion": "不可能日期拦截；治疗先于病理报告时复核。",
+      "evidenceReferenceIds": [
+        "[R2]",
+        "[R3]",
+        "[R5]"
+      ]
+    },
+    {
+      "order": 45,
+      "standardField": "SPECIMEN_TYPE_AND_SITE",
+      "aliases": [
+        "specimen_type",
+        "specimen_site"
+      ],
+      "zhName": "病理标本类型及取材部位",
+      "significance": "标本类型和部位决定病理结果的适用范围，包括活检、细胞学和手术切除标本。",
+      "explicitErrorRange": "未定义标本类型；取材部位与患者或手术记录不符；将转移灶标本误记为原发肺标本。",
+      "manualReviewRange": "病理确诊但标本类型或部位缺失；原发与转移标本未区分。",
+      "standardizationRange": "标本类型、取材部位、原发/转移属性分别编码并关联同一标本ID。",
+      "codingRule": "病理活检层级可按DB11/T 2275.3—2024 CA000007映射：原发肿瘤01、区域淋巴结02、远处转移03、不详09；具体部位按CA000008映射，如肺11、气管12、淋巴结19、肾上腺21、骨22、其他23。标本类型（活检/切除/细胞学等）另用机构病理字典。",
+      "standardUsableRange": "类型和部位合法，与手术/穿刺记录和诊断一致。",
+      "suggestion": "非法或明显冲突拦截；信息不全人工复核。",
+      "evidenceReferenceIds": [
+        "[R2]",
+        "[R3]"
+      ]
+    },
+    {
+      "order": 46,
+      "standardField": "HISTOLOGICAL_TYPE",
+      "aliases": [
+        "histological_type"
+      ],
+      "zhName": "肺癌组织学类型",
+      "significance": "组织学类型决定肺癌分类、分期解释和治疗选择，应区分非小细胞肺癌和小细胞肺癌及其主要类型。",
+      "explicitErrorRange": "未定义分类；病理报告与结构化类型完全不符；将“肺癌”直接当作具体组织学类型。",
+      "manualReviewRange": "类型过于笼统；混合型或未分化病例缺少说明；不同病理标本结论冲突。",
+      "standardizationRange": "将腺癌、鳞癌、小细胞癌等名称映射至声明版本的组织学分类和编码。",
+      "codingRule": "优先按DB11/T 2275.3—2024 CA000014肺癌术后病理类型代码表映射，如原位腺癌01、微浸润腺癌02、浸润性鳞癌10、小细胞癌12、大细胞癌13、典型类癌14、不典型类癌15、腺鳞癌16等；同时保留病理原文和所用WHO/ICD-O版本。",
+      "standardUsableRange": "类型代码合法，且与病理原文、标本和分子检测语境一致。",
+      "suggestion": "名称—代码不匹配拦截；粒度不足或多标本冲突复核。",
+      "evidenceReferenceIds": [
+        "[R2]",
+        "[R3]"
+      ]
+    },
+    {
+      "order": 47,
+      "standardField": "DIFFERENTIATION_GRADE",
+      "aliases": [
+        "differentiation_grade"
+      ],
+      "zhName": "肿瘤分化程度",
+      "significance": "分化程度属于病理报告的重要结构化内容。",
+      "explicitErrorRange": "未定义等级；非病理来源填写确定分级；同一标本存在互斥等级。",
+      "manualReviewRange": "切除标本应记录但缺失；原文描述与结构化等级不一致。",
+      "standardizationRange": "将高、中、低分化、未分化及无法评估映射到标准等级。",
+      "codingRule": "按DB11/T 2275.3—2024 CA000015映射：Gx→01、G1→02、G2→03、G3→04、不详→05。若病理报告使用“高/中/低分化”，需由病理规则明确映射并保留原文，不能无依据直接推断G级。",
+      "standardUsableRange": "等级合法，来源于对应病理标本。",
+      "suggestion": "非法等级拦截；缺失或原文不一致复核。",
+      "evidenceReferenceIds": [
+        "[R2]",
+        "[R3]",
+        "[R4]"
+      ]
+    },
+    {
+      "order": 48,
+      "standardField": "TUMOR_SIZE_PATHOLOGY_MM",
+      "aliases": [
+        "pathologic_tumor_size_mm"
+      ],
+      "zhName": "病理肿瘤最大径（毫米）",
+      "significance": "切除标本肿瘤大小参与病理T分期和术后评估。",
+      "explicitErrorRange": "负数；非数字；厘米/毫米单位错误；病理尺寸大于标本尺寸且无解释。",
+      "manualReviewRange": "切除标本有肿瘤但尺寸缺失；与影像或pT分期明显冲突。",
+      "standardizationRange": "统一为毫米，保存三维尺寸时明确最大径。",
+      "codingRule": "无分类代码。统一为毫米（mm）数值；注明最大径、测量方法及是否为浸润径。",
+      "standardUsableRange": "非负数，单位明确，与病理原文和pT分期可解释。",
+      "suggestion": "单位或不可能关系拦截；分期不一致复核。",
+      "evidenceReferenceIds": [
+        "[R2]",
+        "[R3]"
+      ]
+    },
+    {
+      "order": 49,
+      "standardField": "PLEURAL_INVASION",
+      "aliases": [
+        "pleural_invasion"
+      ],
+      "zhName": "胸膜侵犯",
+      "significance": "胸膜侵犯属于病理分期和预后相关信息。",
+      "explicitErrorRange": "未定义编码；无病理来源却标记确定阳性；同一标本同时为阳性和阴性。",
+      "manualReviewRange": "切除标本报告应记录但缺失；结构化值与病理原文不一致；不同标本结果冲突。",
+      "standardizationRange": "将有、无、无法评估、不详映射到标准代码，并绑定标本ID。",
+      "codingRule": "未查到本通用医院字典的统一肺癌胸膜侵犯代码。应使用现行病理报告规范/机构病理词表（如PL分级）并保存版本；若仅有有无标志，可按CT01.00.002编码。",
+      "standardUsableRange": "状态代码合法，来源明确，与病理原文一致。",
+      "suggestion": "无来源或互斥取值拦截；缺失或跨标本冲突复核。",
+      "evidenceReferenceIds": [
+        "[R2]",
+        "[R3]"
+      ]
+    },
+    {
+      "order": 50,
+      "standardField": "LYMPHOVASCULAR_INVASION",
+      "aliases": [
+        "lymphovascular_invasion"
+      ],
+      "zhName": "脉管侵犯",
+      "significance": "脉管侵犯是病理报告和预后评估的重要内容。",
+      "explicitErrorRange": "未定义编码；无病理来源却标记确定阳性；同一标本同时为阳性和阴性。",
+      "manualReviewRange": "切除标本报告应记录但缺失；结构化值与病理原文不一致；不同标本结果冲突。",
+      "standardizationRange": "将有、无、无法评估、不详映射到标准代码，并绑定标本ID。",
+      "codingRule": "有无脉管侵犯可按CT01.00.002编码是1、否2；“可疑、不详、无法评估”应保留扩展状态，不得强制二值化。",
+      "standardUsableRange": "状态代码合法，来源明确，与病理原文一致。",
+      "suggestion": "无来源或互斥取值拦截；缺失或跨标本冲突复核。",
+      "evidenceReferenceIds": [
+        "[R2]",
+        "[R3]"
+      ]
+    },
+    {
+      "order": 51,
+      "standardField": "PERINEURAL_INVASION",
+      "aliases": [
+        "perineural_invasion"
+      ],
+      "zhName": "神经侵犯",
+      "significance": "神经侵犯可作为病理风险特征记录。",
+      "explicitErrorRange": "未定义编码；无病理来源却标记确定阳性；同一标本同时为阳性和阴性。",
+      "manualReviewRange": "切除标本报告应记录但缺失；结构化值与病理原文不一致；不同标本结果冲突。",
+      "standardizationRange": "将有、无、无法评估、不详映射到标准代码，并绑定标本ID。",
+      "codingRule": "有无神经侵犯可按CT01.00.002编码是1、否2；“可疑、不详、无法评估”应保留扩展状态。",
+      "standardUsableRange": "状态代码合法，来源明确，与病理原文一致。",
+      "suggestion": "无来源或互斥取值拦截；缺失或跨标本冲突复核。",
+      "evidenceReferenceIds": [
+        "[R2]",
+        "[R3]"
+      ]
+    },
+    {
+      "order": 52,
+      "standardField": "STAS_STATUS",
+      "aliases": [
+        "stAS",
+        "spread_through_air_spaces"
+      ],
+      "zhName": "经气腔播散状态",
+      "significance": "STAS是肺癌病理学扩展特征，应仅依据病理报告记录。",
+      "explicitErrorRange": "未定义编码；无病理来源却标记确定阳性；同一标本同时为阳性和阴性。",
+      "manualReviewRange": "切除标本报告应记录但缺失；结构化值与病理原文不一致；不同标本结果冲突。",
+      "standardizationRange": "将有、无、无法评估、不详映射到标准代码，并绑定标本ID。",
+      "codingRule": "STAS有无可按CT01.00.002编码是1、否2；“无法评估/不详”使用目标病理系统扩展代码，不得编码为否。",
+      "standardUsableRange": "状态代码合法，来源明确，与病理原文一致。",
+      "suggestion": "无来源或互斥取值拦截；缺失或跨标本冲突复核。",
+      "evidenceReferenceIds": [
+        "[R2]",
+        "[R3]"
+      ]
+    },
+    {
+      "order": 53,
+      "standardField": "SURGICAL_MARGIN_STATUS",
+      "aliases": [
+        "surgical_margin_status"
+      ],
+      "zhName": "手术切缘状态",
+      "significance": "切缘状态是肺癌切除标本病理报告的核心内容之一。",
+      "explicitErrorRange": "未定义状态；非手术标本却标记切缘阴性；结构化结果与病理原文相反。",
+      "manualReviewRange": "切除手术后切缘状态缺失；阳性切缘未记录部位。",
+      "standardizationRange": "统一为R0/R1/R2或阴性/显微镜阳性/肉眼阳性，并保留切缘部位。",
+      "codingRule": "全国医院通用字典未给出肺癌切缘状态统一代码。建议受控词表“R0、R1、R2、无法评估、不详”，并保留各切缘部位原文；不得用是否代码替代完整R分类。",
+      "standardUsableRange": "状态合法，与手术类型和病理报告一致。",
+      "suggestion": "不适用场景误填或结果相反时拦截；缺失或阳性部位不明复核。",
+      "evidenceReferenceIds": [
+        "[R2]",
+        "[R3]"
+      ]
+    },
+    {
+      "order": 54,
+      "standardField": "LYMPH_NODE_EXAMINED_COUNT",
+      "aliases": [
+        "lymph_node_examined_count"
+      ],
+      "zhName": "送检淋巴结数量",
+      "significance": "淋巴结送检数量用于病理N分期和手术质量评价。",
+      "explicitErrorRange": "负数；非整数；阳性数量大于送检数量。",
+      "manualReviewRange": "接受淋巴结清扫但数量缺失或为0；与病理原文不一致。",
+      "standardizationRange": "统一为非负整数，按病理报告统计并保留站组信息。",
+      "codingRule": "无分类代码。记录非负整数，按患者/手术/淋巴结站分别保存；“未送检”和“未知”不可统一写0。",
+      "standardUsableRange": "非负整数，且不小于阳性数量。",
+      "suggestion": "负数或阳性数大于送检数拦截；手术记录与病理不一致复核。",
+      "evidenceReferenceIds": [
+        "[R2]",
+        "[R3]",
+        "[R5]"
+      ]
+    },
+    {
+      "order": 55,
+      "standardField": "LYMPH_NODE_POSITIVE_COUNT",
+      "aliases": [
+        "lymph_node_positive_count"
+      ],
+      "zhName": "阳性淋巴结数量",
+      "significance": "用于病理N分期和预后评估。",
+      "explicitErrorRange": "负数；非整数；大于送检数量。",
+      "manualReviewRange": "病理N阳性但数量为0或缺失；不同病理汇总结果不一致。",
+      "standardizationRange": "统一为非负整数，必要时按站组记录。",
+      "codingRule": "无分类代码。记录非负整数且不得大于送检数；未知不得写0。",
+      "standardUsableRange": "非负整数，不大于送检数量，并与pN分期可解释。",
+      "suggestion": "逻辑不可能值拦截；与pN分期或病理原文冲突复核。",
+      "evidenceReferenceIds": [
+        "[R2]",
+        "[R3]"
+      ]
+    },
+    {
+      "order": 56,
+      "standardField": "CLINICAL_TNM_STAGE",
+      "aliases": [
+        "clinical_t_stage",
+        "clinical_n_stage",
+        "clinical_m_stage",
+        "clinical_stage_group"
+      ],
+      "zhName": "临床TNM分期",
+      "significance": "首次治疗前临床分期是肺癌规范诊疗和质量控制的重要字段，应记录T、N、M及总分期。",
+      "explicitErrorRange": "代码不属于声明的TNM版本；T/N/M与总分期组合不可能；分期日期晚于首次治疗且标记为治疗前分期。",
+      "manualReviewRange": "首次治疗前分期缺失；分期来源影像或检查不足；不同来源结论冲突。",
+      "standardizationRange": "T、N、M和总分期分别结构化，并绑定分期版本、日期和依据。",
+      "codingRule": "按DB11/T 2275.3—2024代码表记录：T分期CA000009（如Tx 01、T0 02、Tis 03、T1mi 04、T1a 05、T1b 06、T1c 07、T2a 08、T2b 09、T3 10、T4 11）；N分期CA000010（Nx 01、N0 02、N1 03、N2 04、N3 05、不详06）；总分期CA000011（0期01、原位腺癌02、IA1 03、IA2 04、IA3 05、IB 06、IIA 07、IIB 08、IIIA 09、IIIB 10、IIIC 11、IVA 12、IVB 13）。M分期需按所采用TNM版本单独记录，不得从总分期反推。",
+      "standardUsableRange": "代码符合声明版本，组合合理，完成时间早于首次治疗。",
+      "suggestion": "非法组合拦截；治疗前缺失或依据不足复核。",
+      "evidenceReferenceIds": [
+        "[R2]",
+        "[R3]",
+        "[R5]"
+      ]
+    },
+    {
+      "order": 57,
+      "standardField": "PATHOLOGICAL_TNM_STAGE",
+      "aliases": [
+        "pathologic_t_stage",
+        "pathologic_n_stage",
+        "pathologic_m_stage",
+        "pathologic_stage_group"
+      ],
+      "zhName": "病理TNM分期",
+      "significance": "术后病理TNM分期是肺癌手术病例质量控制的重要字段。",
+      "explicitErrorRange": "无手术切除/充分病理依据却填写确定pT或pN；代码不属于声明版本；组合不可能。",
+      "manualReviewRange": "手术病例术后病理分期缺失；pT/pN与肿瘤大小、侵犯或淋巴结结果冲突。",
+      "standardizationRange": "分别记录pT、pN、pM和总分期，绑定病理报告、分期版本和日期。",
+      "codingRule": "病理T/N及总分期可采用DB11/T 2275.3—2024 CA000009、CA000010、CA000011对应代码；字段必须带pT/pN/pM或病理分期标识，不能与临床cTNM混存。",
+      "standardUsableRange": "分期代码合法，且与病理肿瘤大小、侵犯和淋巴结结果一致。",
+      "suggestion": "无依据或非法组合拦截；术后缺失或病理不一致复核。",
+      "evidenceReferenceIds": [
+        "[R2]",
+        "[R3]",
+        "[R5]"
+      ]
+    },
+    {
+      "order": 58,
+      "standardField": "STAGE_DATE",
+      "aliases": [
+        "stage_date"
+      ],
+      "zhName": "分期评估日期",
+      "significance": "用于区分初诊分期、治疗后再分期和复发进展期分期。",
+      "explicitErrorRange": "无效日期；早于出生日期；晚于数据截止日期。",
+      "manualReviewRange": "临床分期日期晚于首次治疗；病理分期日期早于手术或病理报告。",
+      "standardizationRange": "统一ISO日期，并与分期类型及事件阶段绑定。",
+      "codingRule": "无分类代码。使用ISO 8601日期YYYY-MM-DD，并标明该日期对应临床分期、病理分期还是再分期。",
+      "standardUsableRange": "日期合法，与检查、手术、病理和治疗时间线一致。",
+      "suggestion": "不可能日期拦截；时间顺序异常复核。",
+      "evidenceReferenceIds": [
+        "[R3]",
+        "[R5]"
+      ]
+    },
+    {
+      "order": 59,
+      "standardField": "STAGE_SYSTEM_VERSION",
+      "aliases": [
+        "stage_system_version"
+      ],
+      "zhName": "TNM分期系统版本",
+      "significance": "不同TNM版本的分期定义可能不同，必须保存所用版本。",
+      "explicitErrorRange": "版本为空但已记录分期；版本名称无法识别；同一分期记录混用不同版本代码。",
+      "manualReviewRange": "同一患者不同时间使用不同版本但未说明；历史分期迁移后未保留原版本。",
+      "standardizationRange": "统一版本名称，保留原始版本和转换后的目标版本。",
+      "codingRule": "无固定值域代码。保存明确版本文本，如“UICC/AJCC第8版”；未知版本不得默认补为当前版本。",
+      "standardUsableRange": "版本明确，且分期代码与该版本一致。",
+      "suggestion": "版本缺失或混用时复核；禁止无依据自动跨版本换算。",
+      "evidenceReferenceIds": [
+        "[R2]",
+        "[R3]"
+      ]
+    },
+    {
+      "order": 60,
+      "standardField": "METASTASIS_SITE",
+      "aliases": [
+        "metastasis_site"
+      ],
+      "zhName": "远处转移部位",
+      "significance": "远处转移部位影响M分期、治疗选择和随访评估。",
+      "explicitErrorRange": "部位代码非法；将原发肺部位误填为转移部位；同一记录同时有无转移且无时间区分。",
+      "manualReviewRange": "M1但转移部位缺失；转移部位与影像/病理证据冲突；多部位仅保留一个。",
+      "standardizationRange": "使用可多选的标准解剖部位代码，记录证据类型和确认日期。",
+      "codingRule": "按DB11/T 2275.3—2024 CA000013远处转移部位代码表多选映射，如肝01、骨02、脑03、肾上腺04、对侧肺07、锁骨上淋巴结27、其他30等；多部位必须逐条记录，不得合并成单一文本。",
+      "standardUsableRange": "部位合法，与M分期及证据记录一致。",
+      "suggestion": "非法或互斥记录拦截；M1无部位或证据冲突复核。",
+      "evidenceReferenceIds": [
+        "[R2]",
+        "[R3]"
+      ]
+    },
+    {
+      "order": 61,
+      "standardField": "MOLECULAR_TEST_RECORD",
+      "aliases": [
+        "molecular_test_date",
+        "specimen",
+        "method",
+        "gene",
+        "variant",
+        "result"
+      ],
+      "zhName": "分子病理检测记录",
+      "significance": "靶向或免疫治疗前的分子病理检测是肺癌规范治疗的重要依据。记录应包括日期、标本、方法、基因、变异和结果。",
+      "explicitErrorRange": "检测方法、基因或结果无法解析；无标本却记录确定结果；同一检测ID指向不同患者。",
+      "manualReviewRange": "首次靶向/免疫治疗前缺少相应检测；检测失败但被当作阴性；组织和液体结果冲突未解释。",
+      "standardizationRange": "基因名、变异命名和结果类别标准化，保留检测平台、灵敏度和原始报告。",
+      "codingRule": "全国通用医院上报字典未规定所有肺癌分子标志物的统一结果代码。应拆分基因、变异、检测方法、样本、结果和日期；基因名称采用HGNC认可符号，变异采用HGVS规范，结果至少区分阳性、阴性、未检出、检测失败、不详，并保存实验室原文和版本。",
+      "standardUsableRange": "检测记录要素完整，结果与标本、方法和治疗靶点可追溯。",
+      "suggestion": "结构错误拦截；治疗前检测缺失、失败误作阴性或多标本冲突复核。",
+      "evidenceReferenceIds": [
+        "[R2]",
+        "[R3]",
+        "[R5]",
+        "[R6]"
+      ]
+    },
+    {
+      "order": 62,
+      "standardField": "PD_L1_TPS",
+      "aliases": [
+        "pd_l1_tps",
+        "PD-L1 TPS"
+      ],
+      "zhName": "PD-L1肿瘤比例评分（%）",
+      "significance": "PD-L1结果可影响部分免疫治疗方案选择，应记录检测抗体、标本和日期。",
+      "explicitErrorRange": "非数字；<0或>100；把其他评分体系直接填入TPS。",
+      "manualReviewRange": "结果存在但抗体克隆、标本或检测日期缺失；不同标本结果差异大。",
+      "standardizationRange": "统一为0—100的百分数，其他评分体系应独立字段保存。",
+      "codingRule": "无分类代码。记录0—100的百分比数值及抗体克隆、平台、样本类型和检测日期；“<1%”不得直接改为0，应保留原始表达并可另存标准数值区间。",
+      "standardUsableRange": "0—100%，且检测方法、标本和日期可追溯。",
+      "suggestion": "越界值拦截；方法信息缺失或结果冲突复核。",
+      "evidenceReferenceIds": [
+        "[R2]",
+        "[R3]",
+        "[R6]"
+      ]
+    },
+    {
+      "order": 63,
+      "standardField": "KI67_PERCENT",
+      "aliases": [
+        "ki67_percent",
+        "Ki-67"
+      ],
+      "zhName": "Ki-67增殖指数（%）",
+      "significance": "Ki-67可作为部分肺癌病理类型的增殖信息，需结合病理语境解释。",
+      "explicitErrorRange": "非数字；<0或>100；无病理来源。",
+      "manualReviewRange": "检测结果有但方法、标本或病理类型缺失；不同标本差异大。",
+      "standardizationRange": "统一为0—100的百分数，并绑定标本及报告。",
+      "codingRule": "无分类代码。记录0—100的百分比数值及检测方法、计数区域和病理报告日期；范围值保留上下限。",
+      "standardUsableRange": "0—100%，来源明确，与病理报告一致。",
+      "suggestion": "越界或无来源拦截；方法缺失或多标本冲突复核。",
+      "evidenceReferenceIds": [
+        "[R2]",
+        "[R3]"
+      ]
+    },
+    {
+      "order": 64,
+      "standardField": "ECOG_SCORE",
+      "aliases": [
+        "ECOG",
+        "performance_status"
+      ],
+      "zhName": "ECOG体力状态评分",
+      "significance": "ECOG评分用于评估患者一般状态和治疗耐受性。",
+      "explicitErrorRange": "非整数；不在0—5范围；与评分体系名称不匹配。",
+      "manualReviewRange": "治疗记录存在但ECOG缺失；同日评分差异大；评分时间晚于相关治疗决策。",
+      "standardizationRange": "将文本描述映射到0—5标准分值，并保留评估日期。",
+      "codingRule": "按DB11/T 2275.3—2024 CA000002映射：正常活动01、症状轻且可轻体力活动02、生活自理且卧床≤50% 03、卧床>50%但可起床及部分自理04、病重卧床不起05、死亡06。若来源直接使用ECOG 0—5，应保留原始0—5，并记录与CA000002的映射关系，避免把代码01误当ECOG 1分。",
+      "standardUsableRange": "0—5整数，日期和评估者信息可追溯。",
+      "suggestion": "越界拦截；治疗前缺失或同日冲突复核。",
+      "evidenceReferenceIds": [
+        "[R2]",
+        "[R3]"
+      ]
+    },
+    {
+      "order": 65,
+      "standardField": "KPS_SCORE",
+      "aliases": [
+        "KPS",
+        "Karnofsky"
+      ],
+      "zhName": "Karnofsky功能状态评分",
+      "significance": "KPS用于评价日常活动能力和治疗耐受性。",
+      "explicitErrorRange": "非数字；<0或>100；非10分递增且无原始量表支持。",
+      "manualReviewRange": "治疗前缺失；与ECOG或病程记录明显冲突。",
+      "standardizationRange": "统一为0—100分，通常按10分级记录，并保留评估日期。",
+      "codingRule": "按DB11/T 2275.3—2024 CA000003记录100、90、80、70、60、50、40、30、20、10、0分；应保存数值分数，不把“100分”等文本当作独立类别。",
+      "standardUsableRange": "0—100且量表版本明确。",
+      "suggestion": "越界拦截；与其他功能状态冲突复核。",
+      "evidenceReferenceIds": [
+        "[R2]",
+        "[R3]"
+      ]
+    },
+    {
+      "order": 66,
+      "standardField": "PULMONARY_FUNCTION_RECORD",
+      "aliases": [
+        "pulmonary_function_date",
+        "FEV1",
+        "FVC",
+        "DLCO"
+      ],
+      "zhName": "肺功能检查记录",
+      "significance": "肺功能对手术评估、放疗计划和呼吸症状解释具有重要作用。",
+      "explicitErrorRange": "日期无效；数值为负；单位缺失导致无法解释；预测百分比与绝对值字段混用。",
+      "manualReviewRange": "计划肺切除但缺少肺功能记录；同日指标相互矛盾；结果与报告结论不一致。",
+      "standardizationRange": "统一检查日期、指标名称、绝对值、预测百分比和单位，保存原始报告。",
+      "codingRule": "无统一分类代码。检查项目名称应使用医院检验/检查项目标准代码；FEV1、FVC、DLCO等结果采用数值+单位+参考范围+异常标识，异常标识可按CT01.00.006映射正常1、异常2、偏高21、偏低22、无法识别23。",
+      "standardUsableRange": "日期、指标、数值和单位完整且可解释。",
+      "suggestion": "负值或单位错误拦截；手术前缺失或报告不一致复核。",
+      "evidenceReferenceIds": [
+        "[R2]",
+        "[R3]"
+      ]
+    },
+    {
+      "order": 67,
+      "standardField": "LABORATORY_TEST_RECORD",
+      "aliases": [
+        "lab_test_name",
+        "result",
+        "unit",
+        "reference_range"
+      ],
+      "zhName": "实验室检查记录",
+      "significance": "血常规、肝肾功能等用于治疗前评估和不良反应监测。",
+      "explicitErrorRange": "检验项目、结果或单位无法解析；患者/标本ID错误；日期无效。",
+      "manualReviewRange": "治疗前关键检验缺失；数值与异常标志或参考范围冲突；单位变化未转换。",
+      "standardizationRange": "采用项目代码、结果值、单位、参考范围、异常标志和采样日期的长表结构。",
+      "codingRule": "项目代码使用CT04.50.003或目标检验系统正式代码；结果保存数值/文本、单位、参考范围和日期；异常标识按CT01.00.006映射正常1、异常2、偏高21、偏低22、无法识别23。不得跨实验室直接比较未统一单位的结果。",
+      "standardUsableRange": "记录要素完整，单位和参考范围来自同一实验室或声明字典。",
+      "suggestion": "结构错误拦截；单位、参考范围或异常标志冲突复核。",
+      "evidenceReferenceIds": [
+        "[R2]",
+        "[R3]",
+        "[R4]",
+        "[R6]"
+      ]
+    },
+    {
+      "order": 68,
+      "standardField": "TUMOR_MARKER_RECORD",
+      "aliases": [
+        "CEA",
+        "CYFRA21-1",
+        "NSE",
+        "ProGRP",
+        "SCC"
+      ],
+      "zhName": "肿瘤标志物记录",
+      "significance": "肿瘤标志物可用于辅助评估和动态观察，但不能单独用于确诊肺癌。",
+      "explicitErrorRange": "项目名称无法识别；结果或单位无法解析；将升高直接编码为肺癌确诊。",
+      "manualReviewRange": "单位或参考范围缺失；跨实验室直接比较未注明；变化趋势与日期顺序不符。",
+      "standardizationRange": "统一项目名称、结果、单位、参考范围和检测日期，保留实验室来源。",
+      "codingRule": "项目名称和代码采用目标检验项目字典；结果保存数值、单位、参考范围、方法和日期；异常标识按CT01.00.006编码。国家文件未规定CEA、CYFRA21-1等统一结果代码，不得自行把阳性/阴性替代原始数值。",
+      "standardUsableRange": "记录完整且不将单项标志物替代病理或临床诊断。",
+      "suggestion": "结构错误拦截；单位不一致或不当诊断推断复核。",
+      "evidenceReferenceIds": [
+        "[R2]",
+        "[R3]"
+      ]
+    },
+    {
+      "order": 69,
+      "standardField": "SURGERY_RECORD",
+      "aliases": [
+        "surgery_date",
+        "surgery_name",
+        "surgery_code",
+        "approach",
+        "extent"
+      ],
+      "zhName": "肺癌手术记录",
+      "significance": "手术记录应包含日期、名称、编码、入路、切除范围、淋巴结处理和并发症等。",
+      "explicitErrorRange": "手术日期不在住院期间；名称与代码明显不匹配；手术侧别与肿瘤部位相反；同一手术ID重复冲突。",
+      "manualReviewRange": "有手术但缺少具体术式或切除范围；手术与主要诊断、病理标本不对应；术后病理分期缺失。",
+      "standardizationRange": "统一手术名称和代码，分拆入路、切除范围和淋巴结处理，保留原始手术记录。",
+      "codingRule": "手术/操作名称和代码应使用国家手术操作分类与代码或医保手术操作标准编码；肺癌专病属性可按DB11/T 2275.3—2024 CA000025手术入路和CA000026手术类型映射。必须同时保存名称、代码、日期、入路、切除范围和版本。",
+      "standardUsableRange": "时间、名称、代码、部位和病理记录一致。",
+      "suggestion": "时间或部位不可能关系拦截；记录不完整或跨表不一致复核。",
+      "evidenceReferenceIds": [
+        "[R2]",
+        "[R3]",
+        "[R4]",
+        "[R5]"
+      ]
+    },
+    {
+      "order": 70,
+      "standardField": "RADIOTHERAPY_RECORD",
+      "aliases": [
+        "radiotherapy_start",
+        "end",
+        "site",
+        "technique",
+        "dose",
+        "fractions"
+      ],
+      "zhName": "放射治疗记录",
+      "significance": "放疗记录应包含起止日期、照射部位、技术、总剂量、分次剂量、分次数和治疗目的。",
+      "explicitErrorRange": "结束日期早于开始日期；剂量为负；总剂量与分次剂量×分次数严重不符且无调整说明；部位无法解析。",
+      "manualReviewRange": "放疗标记为是但缺少剂量或部位；计划与实际执行差异未记录；治疗目的缺失。",
+      "standardizationRange": "统一剂量为Gy，分开记录计划与实际剂量、治疗部位和技术。",
+      "codingRule": "按DB11/T 2275.3—2024映射：治疗目的CA000016（根治性01、姑息性02、新辅助03、辅助04、其他09）；射线CA000017（X线01、电子线02、质子03、重离子04、其他09）；技术CA000018（二维01、CRT 02、IMRT 03、VMAT 04、TOMO 05、其他09）；部位CA000019（肺11、纵隔淋巴结19、锁骨上淋巴结20、骨23、肾上腺24、其他25等）。剂量统一为Gy。",
+      "standardUsableRange": "日期、部位、技术和剂量字段完整，内部计算关系可解释。",
+      "suggestion": "不可能日期或负剂量拦截；缺失关键参数或计算不一致复核。",
+      "evidenceReferenceIds": [
+        "[R2]",
+        "[R3]"
+      ]
+    },
+    {
+      "order": 71,
+      "standardField": "SYSTEMIC_THERAPY_RECORD",
+      "aliases": [
+        "treatment_line",
+        "intent",
+        "regimen",
+        "drug",
+        "dose",
+        "route",
+        "cycle"
+      ],
+      "zhName": "系统性抗肿瘤治疗记录",
+      "significance": "化疗、靶向、免疫和抗血管生成治疗应记录线次、目的、方案、药物、剂量、途径、周期及起止日期。",
+      "explicitErrorRange": "药物名称/代码无法识别；剂量为负；结束日期早于开始日期；靶向药与检测靶点完全不符且无例外依据。",
+      "manualReviewRange": "首次非手术治疗前缺少病理；首次靶向/免疫治疗前缺少必要分子病理信息；方案、剂量或停药原因缺失。",
+      "standardizationRange": "标准化药物通用名、类别、剂量单位、给药途径和方案名称，保留实际调整记录。",
+      "codingRule": "药物类型按DB11/T 2275.3—2024 CA000022映射：化疗01、靶向治疗02、免疫治疗03、内分泌治疗04、其他09；停药原因按CA000021映射：完成治疗01、疾病进展02、不可耐受毒性03、拒绝继续04、其他05、未知09。具体药物应使用通用名和医保/药品标准代码，不能仅保存治疗大类。",
+      "standardUsableRange": "治疗记录要素完整，与病理、分期、分子检测和时间线一致。",
+      "suggestion": "结构错误拦截；治疗依据不足、记录不全或跨字段冲突复核。",
+      "evidenceReferenceIds": [
+        "[R2]",
+        "[R3]",
+        "[R5]",
+        "[R6]"
+      ]
+    },
+    {
+      "order": 72,
+      "standardField": "RESPONSE_ASSESSMENT_RECORD",
+      "aliases": [
+        "response_date",
+        "criteria",
+        "overall_response"
+      ],
+      "zhName": "疗效评价记录",
+      "significance": "疗效评价用于记录完全缓解、部分缓解、稳定、进展或无法评价，并应注明评价标准和日期。",
+      "explicitErrorRange": "未定义反应类别；评价日期早于治疗开始；无检查依据却记录确定疗效。",
+      "manualReviewRange": "治疗后未进行规定时间点评价；评价标准缺失；结论与影像或病程记录冲突。",
+      "standardizationRange": "统一评价标准、评价日期、靶病灶/非靶病灶和总体疗效类别。",
+      "codingRule": "按DB11/T 2275.3—2024 CA000020映射：CR 01、PR 02、SD 03、Non-CR/Non-PD 04、PD 05、NE 06、iUPD 07、iCPD 08、不详09；必须同时记录评价标准版本和评价日期。",
+      "standardUsableRange": "评价类别合法，日期、标准和证据可追溯。",
+      "suggestion": "时间或类别错误拦截；缺失标准或证据冲突复核。",
+      "evidenceReferenceIds": [
+        "[R2]",
+        "[R3]"
+      ]
+    },
+    {
+      "order": 73,
+      "standardField": "ADVERSE_EVENT_RECORD",
+      "aliases": [
+        "adverse_event_name",
+        "grade",
+        "start",
+        "end",
+        "outcome",
+        "relation"
+      ],
+      "zhName": "不良事件记录",
+      "significance": "用于治疗安全性监测，应记录名称、发生时间、分级、严重性、转归、与治疗关系及处理措施。",
+      "explicitErrorRange": "事件日期无效；结束早于开始；等级不属于声明分级体系；同一记录同时标记严重和非严重且无说明。",
+      "manualReviewRange": "事件名称有但等级、转归或关联性缺失；停药/减量但无对应不良事件；实验室严重异常无评估记录。",
+      "standardizationRange": "统一事件术语和分级体系，保留版本、处理措施及治疗调整。",
+      "codingRule": "不良事件名称优先采用MedDRA或目标机构正式术语库；分级应记录所用CTCAE版本。DB11/T 2275.3—2024提供CA000031不良事件转归、CA000032不良事件分级、CA000033与干预关系、CA000034严重不良事件类型等值域，应按对应表映射并保存版本。",
+      "standardUsableRange": "事件名称、日期、等级、转归和关联性完整。",
+      "suggestion": "时间或等级错误拦截；信息不全或治疗调整无依据复核。",
+      "evidenceReferenceIds": [
+        "[R3]",
+        "[R6]"
+      ]
+    },
+    {
+      "order": 74,
+      "standardField": "FOLLOW_UP_AND_SURVIVAL_RECORD",
+      "aliases": [
+        "follow_up_date",
+        "vital_status",
+        "death_date",
+        "recurrence",
+        "progression"
+      ],
+      "zhName": "随访、生存、复发和进展记录",
+      "significance": "随访记录用于描述生存状态、死亡、复发、进展及后续治疗，是结局分析的基础。",
+      "explicitErrorRange": "随访日期无效；死亡日期早于出生或诊断；生存状态为生存同时存在更早死亡日期；复发/进展日期早于初诊。",
+      "manualReviewRange": "末次随访日期缺失；死亡但死因不详；复发/进展状态为是但日期或部位缺失；不同来源死亡信息冲突。",
+      "standardizationRange": "统一随访日期、方式、生存状态、死亡日期/原因、复发和进展日期/部位，并保留来源优先级。",
+      "codingRule": "随访日期使用ISO 8601；生存状态、复发、进展等若仅有有无标志，可按CT01.00.002编码是1、否2，但死亡/复发/进展必须同时保存日期和来源。远处转移部位可按DB11/T CA000037治疗后转移部位代码表映射；死亡原因按疾病分类与代码记录。",
+      "standardUsableRange": "时间线合法，状态、日期、部位和来源一致。",
+      "suggestion": "不可能时间或互斥状态拦截；来源冲突或结局信息不全复核；OS/PFS应由可追溯日期衍生，不能凭空填补。",
+      "evidenceReferenceIds": [
+        "[R2]",
+        "[R3]"
+      ]
+    }
+  ],
+  "references": {
+    "[R1]": {
+      "referenceId": "[R1]",
+      "title": "国家卫生健康委办公厅关于印发《肺癌筛查与早诊早治方案（2024年版）》的通知"
+    },
+    "[R2]": {
+      "referenceId": "[R2]",
+      "title": "国家卫生健康委《原发性肺癌诊疗指南（2022年版）》"
+    },
+    "[R3]": {
+      "referenceId": "[R3]",
+      "title": "北京市地方标准DB11/T 2275.3—2024《恶性肿瘤临床研究数据集 第3部分：肺癌》"
+    },
+    "[R4]": {
+      "referenceId": "[R4]",
+      "title": "国家卫生健康委《全国医院数据上报管理方案—医疗数据字典（试行）》"
+    },
+    "[R5]": {
+      "referenceId": "[R5]",
+      "title": "国家卫生健康委肿瘤专业医疗质量控制指标（2023年版，国家公立医院绩效考核操作手册相关章节）"
+    },
+    "[R6]": {
+      "referenceId": "[R6]",
+      "title": "国家卫生健康委《新型抗肿瘤药物临床应用指导原则（2025年版）》"
+    },
+    "[R7]": {
+      "referenceId": "[R7]",
+      "title": "GB/T 2261.1 人的性别代码（由《全国医院数据上报管理方案—医疗数据字典》引用）：0未知、1男性、2女性、9未说明。"
+    },
+    "[R8]": {
+      "referenceId": "[R8]",
+      "title": "CT01.00.002 是否代码（《全国医院数据上报管理方案—医疗数据字典》）：1是、2否。"
+    },
+    "[R9]": {
+      "referenceId": "[R9]",
+      "title": "GB/T 14396 疾病分类与代码及国家医保疾病诊断/手术操作编码：用于诊断和手术操作标准化。"
+    },
+    "[R10]": {
+      "referenceId": "[R10]",
+      "title": "DB11/T 2275.3—2024第8章数据元值域代码表：用于肺癌部位、病理、TNM、放疗、系统治疗、疗效和不良事件等专病值域。"
+    }
+  }
+}

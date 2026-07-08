@@ -15,24 +15,34 @@ export type PrismaPromise<T> = $Public.PrismaPromise<T>
 
 /**
  * Model RuleLibrary
- * 
+ *
  */
 export type RuleLibrary = $Result.DefaultSelection<Prisma.$RuleLibraryPayload>
 /**
  * Model FieldGovernanceRule
- * 
+ *
  */
 export type FieldGovernanceRule = $Result.DefaultSelection<Prisma.$FieldGovernanceRulePayload>
 /**
+ * Model ReferenceRule
+ *
+ */
+export type ReferenceRule = $Result.DefaultSelection<Prisma.$ReferenceRulePayload>
+/**
  * Model TravelTask
- * 
+ *
  */
 export type TravelTask = $Result.DefaultSelection<Prisma.$TravelTaskPayload>
 /**
  * Model TravelTaskLog
- * 
+ *
  */
 export type TravelTaskLog = $Result.DefaultSelection<Prisma.$TravelTaskLogPayload>
+/**
+ * Model QualityAuditEvent
+ *
+ */
+export type QualityAuditEvent = $Result.DefaultSelection<Prisma.$QualityAuditEventPayload>
 
 /**
  * ##  Prisma Client ʲˢ
@@ -140,7 +150,7 @@ export class PrismaClient<
    *   prisma.user.create({ data: { name: 'Alice' } }),
    * ])
    * ```
-   * 
+   *
    * Read more in our [docs](https://www.prisma.io/docs/concepts/components/prisma-client/transactions).
    */
   $transaction<P extends Prisma.PrismaPromise<any>[]>(arg: [...P], options?: { isolationLevel?: Prisma.TransactionIsolationLevel }): $Utils.JsPromise<runtime.Types.Utils.UnwrapTuple<P>>
@@ -173,6 +183,16 @@ export class PrismaClient<
   get fieldGovernanceRule(): Prisma.FieldGovernanceRuleDelegate<ExtArgs, ClientOptions>;
 
   /**
+   * `prisma.referenceRule`: Exposes CRUD operations for the **ReferenceRule** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more ReferenceRules
+    * const referenceRules = await prisma.referenceRule.findMany()
+    * ```
+    */
+  get referenceRule(): Prisma.ReferenceRuleDelegate<ExtArgs, ClientOptions>;
+
+  /**
    * `prisma.travelTask`: Exposes CRUD operations for the **TravelTask** model.
     * Example usage:
     * ```ts
@@ -191,6 +211,16 @@ export class PrismaClient<
     * ```
     */
   get travelTaskLog(): Prisma.TravelTaskLogDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.qualityAuditEvent`: Exposes CRUD operations for the **QualityAuditEvent** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more QualityAuditEvents
+    * const qualityAuditEvents = await prisma.qualityAuditEvent.findMany()
+    * ```
+    */
+  get qualityAuditEvent(): Prisma.QualityAuditEventDelegate<ExtArgs, ClientOptions>;
 }
 
 export namespace Prisma {
@@ -634,8 +664,10 @@ export namespace Prisma {
   export const ModelName: {
     RuleLibrary: 'RuleLibrary',
     FieldGovernanceRule: 'FieldGovernanceRule',
+    ReferenceRule: 'ReferenceRule',
     TravelTask: 'TravelTask',
-    TravelTaskLog: 'TravelTaskLog'
+    TravelTaskLog: 'TravelTaskLog',
+    QualityAuditEvent: 'QualityAuditEvent'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -654,7 +686,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "ruleLibrary" | "fieldGovernanceRule" | "travelTask" | "travelTaskLog"
+      modelProps: "ruleLibrary" | "fieldGovernanceRule" | "referenceRule" | "travelTask" | "travelTaskLog" | "qualityAuditEvent"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -806,6 +838,80 @@ export namespace Prisma {
           }
         }
       }
+      ReferenceRule: {
+        payload: Prisma.$ReferenceRulePayload<ExtArgs>
+        fields: Prisma.ReferenceRuleFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.ReferenceRuleFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ReferenceRulePayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.ReferenceRuleFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ReferenceRulePayload>
+          }
+          findFirst: {
+            args: Prisma.ReferenceRuleFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ReferenceRulePayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.ReferenceRuleFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ReferenceRulePayload>
+          }
+          findMany: {
+            args: Prisma.ReferenceRuleFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ReferenceRulePayload>[]
+          }
+          create: {
+            args: Prisma.ReferenceRuleCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ReferenceRulePayload>
+          }
+          createMany: {
+            args: Prisma.ReferenceRuleCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.ReferenceRuleCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ReferenceRulePayload>[]
+          }
+          delete: {
+            args: Prisma.ReferenceRuleDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ReferenceRulePayload>
+          }
+          update: {
+            args: Prisma.ReferenceRuleUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ReferenceRulePayload>
+          }
+          deleteMany: {
+            args: Prisma.ReferenceRuleDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.ReferenceRuleUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.ReferenceRuleUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ReferenceRulePayload>[]
+          }
+          upsert: {
+            args: Prisma.ReferenceRuleUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ReferenceRulePayload>
+          }
+          aggregate: {
+            args: Prisma.ReferenceRuleAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateReferenceRule>
+          }
+          groupBy: {
+            args: Prisma.ReferenceRuleGroupByArgs<ExtArgs>
+            result: $Utils.Optional<ReferenceRuleGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.ReferenceRuleCountArgs<ExtArgs>
+            result: $Utils.Optional<ReferenceRuleCountAggregateOutputType> | number
+          }
+        }
+      }
       TravelTask: {
         payload: Prisma.$TravelTaskPayload<ExtArgs>
         fields: Prisma.TravelTaskFieldRefs
@@ -954,6 +1060,80 @@ export namespace Prisma {
           }
         }
       }
+      QualityAuditEvent: {
+        payload: Prisma.$QualityAuditEventPayload<ExtArgs>
+        fields: Prisma.QualityAuditEventFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.QualityAuditEventFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$QualityAuditEventPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.QualityAuditEventFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$QualityAuditEventPayload>
+          }
+          findFirst: {
+            args: Prisma.QualityAuditEventFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$QualityAuditEventPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.QualityAuditEventFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$QualityAuditEventPayload>
+          }
+          findMany: {
+            args: Prisma.QualityAuditEventFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$QualityAuditEventPayload>[]
+          }
+          create: {
+            args: Prisma.QualityAuditEventCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$QualityAuditEventPayload>
+          }
+          createMany: {
+            args: Prisma.QualityAuditEventCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.QualityAuditEventCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$QualityAuditEventPayload>[]
+          }
+          delete: {
+            args: Prisma.QualityAuditEventDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$QualityAuditEventPayload>
+          }
+          update: {
+            args: Prisma.QualityAuditEventUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$QualityAuditEventPayload>
+          }
+          deleteMany: {
+            args: Prisma.QualityAuditEventDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.QualityAuditEventUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.QualityAuditEventUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$QualityAuditEventPayload>[]
+          }
+          upsert: {
+            args: Prisma.QualityAuditEventUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$QualityAuditEventPayload>
+          }
+          aggregate: {
+            args: Prisma.QualityAuditEventAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateQualityAuditEvent>
+          }
+          groupBy: {
+            args: Prisma.QualityAuditEventGroupByArgs<ExtArgs>
+            result: $Utils.Optional<QualityAuditEventGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.QualityAuditEventCountArgs<ExtArgs>
+            result: $Utils.Optional<QualityAuditEventCountAggregateOutputType> | number
+          }
+        }
+      }
     }
   } & {
     other: {
@@ -999,7 +1179,7 @@ export namespace Prisma {
      * ```
      * // Shorthand for `emit: 'stdout'`
      * log: ['query', 'info', 'warn', 'error']
-     * 
+     *
      * // Emit as events only
      * log: [
      *   { emit: 'event', level: 'query' },
@@ -1007,14 +1187,14 @@ export namespace Prisma {
      *   { emit: 'event', level: 'warn' }
      *   { emit: 'event', level: 'error' }
      * ]
-     * 
+     *
      * / Emit as events and log to stdout
      * og: [
      *  { emit: 'stdout', level: 'query' },
      *  { emit: 'stdout', level: 'info' },
      *  { emit: 'stdout', level: 'warn' }
      *  { emit: 'stdout', level: 'error' }
-     * 
+     *
      * ```
      * Read more in our [docs](https://www.prisma.io/docs/reference/tools-and-interfaces/prisma-client/logging#the-log-option).
      */
@@ -1035,7 +1215,7 @@ export namespace Prisma {
     adapter?: runtime.SqlDriverAdapterFactory | null
     /**
      * Global configuration for omitting model fields by default.
-     * 
+     *
      * @example
      * ```
      * const prisma = new PrismaClient({
@@ -1052,8 +1232,10 @@ export namespace Prisma {
   export type GlobalOmitConfig = {
     ruleLibrary?: RuleLibraryOmit
     fieldGovernanceRule?: FieldGovernanceRuleOmit
+    referenceRule?: ReferenceRuleOmit
     travelTask?: TravelTaskOmit
     travelTaskLog?: TravelTaskLogOmit
+    qualityAuditEvent?: QualityAuditEventOmit
   }
 
   /* Types for Logging */
@@ -1135,10 +1317,12 @@ export namespace Prisma {
 
   export type TravelTaskCountOutputType = {
     logs: number
+    qualityAuditEvents: number
   }
 
   export type TravelTaskCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     logs?: boolean | TravelTaskCountOutputTypeCountLogsArgs
+    qualityAuditEvents?: boolean | TravelTaskCountOutputTypeCountQualityAuditEventsArgs
   }
 
   // Custom InputTypes
@@ -1157,6 +1341,13 @@ export namespace Prisma {
    */
   export type TravelTaskCountOutputTypeCountLogsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: TravelTaskLogWhereInput
+  }
+
+  /**
+   * TravelTaskCountOutputType without action
+   */
+  export type TravelTaskCountOutputTypeCountQualityAuditEventsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: QualityAuditEventWhereInput
   }
 
 
@@ -1232,43 +1423,43 @@ export namespace Prisma {
     where?: RuleLibraryWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     * 
+     *
      * Determine the order of RuleLibraries to fetch.
      */
     orderBy?: RuleLibraryOrderByWithRelationInput | RuleLibraryOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     * 
+     *
      * Sets the start position
      */
     cursor?: RuleLibraryWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
+     *
      * Take `±n` RuleLibraries from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
+     *
      * Skip the first `n` RuleLibraries.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     * 
+     *
      * Count returned RuleLibraries
     **/
     _count?: true | RuleLibraryCountAggregateInputType
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     * 
+     *
      * Select which fields to find the minimum value
     **/
     _min?: RuleLibraryMinAggregateInputType
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     * 
+     *
      * Select which fields to find the maximum value
     **/
     _max?: RuleLibraryMaxAggregateInputType
@@ -1444,13 +1635,13 @@ export namespace Prisma {
      * @example
      * // Get all RuleLibraries
      * const ruleLibraries = await prisma.ruleLibrary.findMany()
-     * 
+     *
      * // Get first 10 RuleLibraries
      * const ruleLibraries = await prisma.ruleLibrary.findMany({ take: 10 })
-     * 
+     *
      * // Only select the `id`
      * const ruleLibraryWithIdOnly = await prisma.ruleLibrary.findMany({ select: { id: true } })
-     * 
+     *
      */
     findMany<T extends RuleLibraryFindManyArgs>(args?: SelectSubset<T, RuleLibraryFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$RuleLibraryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
 
@@ -1464,7 +1655,7 @@ export namespace Prisma {
      *     // ... data to create a RuleLibrary
      *   }
      * })
-     * 
+     *
      */
     create<T extends RuleLibraryCreateArgs>(args: SelectSubset<T, RuleLibraryCreateArgs<ExtArgs>>): Prisma__RuleLibraryClient<$Result.GetResult<Prisma.$RuleLibraryPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
@@ -1478,7 +1669,7 @@ export namespace Prisma {
      *     // ... provide data here
      *   ]
      * })
-     *     
+     *
      */
     createMany<T extends RuleLibraryCreateManyArgs>(args?: SelectSubset<T, RuleLibraryCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
 
@@ -1492,7 +1683,7 @@ export namespace Prisma {
      *     // ... provide data here
      *   ]
      * })
-     * 
+     *
      * // Create many RuleLibraries and only return the `id`
      * const ruleLibraryWithIdOnly = await prisma.ruleLibrary.createManyAndReturn({
      *   select: { id: true },
@@ -1502,7 +1693,7 @@ export namespace Prisma {
      * })
      * Note, that providing `undefined` is treated as the value not being there.
      * Read more here: https://pris.ly/d/null-undefined
-     * 
+     *
      */
     createManyAndReturn<T extends RuleLibraryCreateManyAndReturnArgs>(args?: SelectSubset<T, RuleLibraryCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$RuleLibraryPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
 
@@ -1516,7 +1707,7 @@ export namespace Prisma {
      *     // ... filter to delete one RuleLibrary
      *   }
      * })
-     * 
+     *
      */
     delete<T extends RuleLibraryDeleteArgs>(args: SelectSubset<T, RuleLibraryDeleteArgs<ExtArgs>>): Prisma__RuleLibraryClient<$Result.GetResult<Prisma.$RuleLibraryPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
@@ -1533,7 +1724,7 @@ export namespace Prisma {
      *     // ... provide data here
      *   }
      * })
-     * 
+     *
      */
     update<T extends RuleLibraryUpdateArgs>(args: SelectSubset<T, RuleLibraryUpdateArgs<ExtArgs>>): Prisma__RuleLibraryClient<$Result.GetResult<Prisma.$RuleLibraryPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
@@ -1547,7 +1738,7 @@ export namespace Prisma {
      *     // ... provide filter here
      *   }
      * })
-     * 
+     *
      */
     deleteMany<T extends RuleLibraryDeleteManyArgs>(args?: SelectSubset<T, RuleLibraryDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
 
@@ -1566,7 +1757,7 @@ export namespace Prisma {
      *     // ... provide data here
      *   }
      * })
-     * 
+     *
      */
     updateMany<T extends RuleLibraryUpdateManyArgs>(args: SelectSubset<T, RuleLibraryUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
 
@@ -1583,7 +1774,7 @@ export namespace Prisma {
      *     // ... provide data here
      *   ]
      * })
-     * 
+     *
      * // Update zero or more RuleLibraries and only return the `id`
      * const ruleLibraryWithIdOnly = await prisma.ruleLibrary.updateManyAndReturn({
      *   select: { id: true },
@@ -1596,7 +1787,7 @@ export namespace Prisma {
      * })
      * Note, that providing `undefined` is treated as the value not being there.
      * Read more here: https://pris.ly/d/null-undefined
-     * 
+     *
      */
     updateManyAndReturn<T extends RuleLibraryUpdateManyAndReturnArgs>(args: SelectSubset<T, RuleLibraryUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$RuleLibraryPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
@@ -1685,7 +1876,7 @@ export namespace Prisma {
      *     _all: true
      *   },
      * })
-     * 
+     *
     **/
     groupBy<
       T extends RuleLibraryGroupByArgs,
@@ -1794,7 +1985,7 @@ export namespace Prisma {
     readonly explain: FieldRef<"RuleLibrary", 'String'>
     readonly createdAt: FieldRef<"RuleLibrary", 'DateTime'>
   }
-    
+
 
   // Custom InputTypes
   /**
@@ -1851,31 +2042,31 @@ export namespace Prisma {
     where?: RuleLibraryWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     * 
+     *
      * Determine the order of RuleLibraries to fetch.
      */
     orderBy?: RuleLibraryOrderByWithRelationInput | RuleLibraryOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     * 
+     *
      * Sets the position for searching for RuleLibraries.
      */
     cursor?: RuleLibraryWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
+     *
      * Take `±n` RuleLibraries from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
+     *
      * Skip the first `n` RuleLibraries.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     * 
+     *
      * Filter by unique combinations of RuleLibraries.
      */
     distinct?: RuleLibraryScalarFieldEnum | RuleLibraryScalarFieldEnum[]
@@ -1899,31 +2090,31 @@ export namespace Prisma {
     where?: RuleLibraryWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     * 
+     *
      * Determine the order of RuleLibraries to fetch.
      */
     orderBy?: RuleLibraryOrderByWithRelationInput | RuleLibraryOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     * 
+     *
      * Sets the position for searching for RuleLibraries.
      */
     cursor?: RuleLibraryWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
+     *
      * Take `±n` RuleLibraries from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
+     *
      * Skip the first `n` RuleLibraries.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     * 
+     *
      * Filter by unique combinations of RuleLibraries.
      */
     distinct?: RuleLibraryScalarFieldEnum | RuleLibraryScalarFieldEnum[]
@@ -1947,25 +2138,25 @@ export namespace Prisma {
     where?: RuleLibraryWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     * 
+     *
      * Determine the order of RuleLibraries to fetch.
      */
     orderBy?: RuleLibraryOrderByWithRelationInput | RuleLibraryOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     * 
+     *
      * Sets the position for listing RuleLibraries.
      */
     cursor?: RuleLibraryWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
+     *
      * Take `±n` RuleLibraries from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
+     *
      * Skip the first `n` RuleLibraries.
      */
     skip?: number
@@ -2299,55 +2490,55 @@ export namespace Prisma {
     where?: FieldGovernanceRuleWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     * 
+     *
      * Determine the order of FieldGovernanceRules to fetch.
      */
     orderBy?: FieldGovernanceRuleOrderByWithRelationInput | FieldGovernanceRuleOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     * 
+     *
      * Sets the start position
      */
     cursor?: FieldGovernanceRuleWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
+     *
      * Take `±n` FieldGovernanceRules from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
+     *
      * Skip the first `n` FieldGovernanceRules.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     * 
+     *
      * Count returned FieldGovernanceRules
     **/
     _count?: true | FieldGovernanceRuleCountAggregateInputType
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     * 
+     *
      * Select which fields to average
     **/
     _avg?: FieldGovernanceRuleAvgAggregateInputType
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     * 
+     *
      * Select which fields to sum
     **/
     _sum?: FieldGovernanceRuleSumAggregateInputType
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     * 
+     *
      * Select which fields to find the minimum value
     **/
     _min?: FieldGovernanceRuleMinAggregateInputType
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     * 
+     *
      * Select which fields to find the maximum value
     **/
     _max?: FieldGovernanceRuleMaxAggregateInputType
@@ -2581,13 +2772,13 @@ export namespace Prisma {
      * @example
      * // Get all FieldGovernanceRules
      * const fieldGovernanceRules = await prisma.fieldGovernanceRule.findMany()
-     * 
+     *
      * // Get first 10 FieldGovernanceRules
      * const fieldGovernanceRules = await prisma.fieldGovernanceRule.findMany({ take: 10 })
-     * 
+     *
      * // Only select the `id`
      * const fieldGovernanceRuleWithIdOnly = await prisma.fieldGovernanceRule.findMany({ select: { id: true } })
-     * 
+     *
      */
     findMany<T extends FieldGovernanceRuleFindManyArgs>(args?: SelectSubset<T, FieldGovernanceRuleFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FieldGovernanceRulePayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
 
@@ -2601,7 +2792,7 @@ export namespace Prisma {
      *     // ... data to create a FieldGovernanceRule
      *   }
      * })
-     * 
+     *
      */
     create<T extends FieldGovernanceRuleCreateArgs>(args: SelectSubset<T, FieldGovernanceRuleCreateArgs<ExtArgs>>): Prisma__FieldGovernanceRuleClient<$Result.GetResult<Prisma.$FieldGovernanceRulePayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
@@ -2615,7 +2806,7 @@ export namespace Prisma {
      *     // ... provide data here
      *   ]
      * })
-     *     
+     *
      */
     createMany<T extends FieldGovernanceRuleCreateManyArgs>(args?: SelectSubset<T, FieldGovernanceRuleCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
 
@@ -2629,7 +2820,7 @@ export namespace Prisma {
      *     // ... provide data here
      *   ]
      * })
-     * 
+     *
      * // Create many FieldGovernanceRules and only return the `id`
      * const fieldGovernanceRuleWithIdOnly = await prisma.fieldGovernanceRule.createManyAndReturn({
      *   select: { id: true },
@@ -2639,7 +2830,7 @@ export namespace Prisma {
      * })
      * Note, that providing `undefined` is treated as the value not being there.
      * Read more here: https://pris.ly/d/null-undefined
-     * 
+     *
      */
     createManyAndReturn<T extends FieldGovernanceRuleCreateManyAndReturnArgs>(args?: SelectSubset<T, FieldGovernanceRuleCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FieldGovernanceRulePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
 
@@ -2653,7 +2844,7 @@ export namespace Prisma {
      *     // ... filter to delete one FieldGovernanceRule
      *   }
      * })
-     * 
+     *
      */
     delete<T extends FieldGovernanceRuleDeleteArgs>(args: SelectSubset<T, FieldGovernanceRuleDeleteArgs<ExtArgs>>): Prisma__FieldGovernanceRuleClient<$Result.GetResult<Prisma.$FieldGovernanceRulePayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
@@ -2670,7 +2861,7 @@ export namespace Prisma {
      *     // ... provide data here
      *   }
      * })
-     * 
+     *
      */
     update<T extends FieldGovernanceRuleUpdateArgs>(args: SelectSubset<T, FieldGovernanceRuleUpdateArgs<ExtArgs>>): Prisma__FieldGovernanceRuleClient<$Result.GetResult<Prisma.$FieldGovernanceRulePayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
@@ -2684,7 +2875,7 @@ export namespace Prisma {
      *     // ... provide filter here
      *   }
      * })
-     * 
+     *
      */
     deleteMany<T extends FieldGovernanceRuleDeleteManyArgs>(args?: SelectSubset<T, FieldGovernanceRuleDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
 
@@ -2703,7 +2894,7 @@ export namespace Prisma {
      *     // ... provide data here
      *   }
      * })
-     * 
+     *
      */
     updateMany<T extends FieldGovernanceRuleUpdateManyArgs>(args: SelectSubset<T, FieldGovernanceRuleUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
 
@@ -2720,7 +2911,7 @@ export namespace Prisma {
      *     // ... provide data here
      *   ]
      * })
-     * 
+     *
      * // Update zero or more FieldGovernanceRules and only return the `id`
      * const fieldGovernanceRuleWithIdOnly = await prisma.fieldGovernanceRule.updateManyAndReturn({
      *   select: { id: true },
@@ -2733,7 +2924,7 @@ export namespace Prisma {
      * })
      * Note, that providing `undefined` is treated as the value not being there.
      * Read more here: https://pris.ly/d/null-undefined
-     * 
+     *
      */
     updateManyAndReturn<T extends FieldGovernanceRuleUpdateManyAndReturnArgs>(args: SelectSubset<T, FieldGovernanceRuleUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FieldGovernanceRulePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
@@ -2822,7 +3013,7 @@ export namespace Prisma {
      *     _all: true
      *   },
      * })
-     * 
+     *
     **/
     groupBy<
       T extends FieldGovernanceRuleGroupByArgs,
@@ -2940,7 +3131,7 @@ export namespace Prisma {
     readonly createdAt: FieldRef<"FieldGovernanceRule", 'DateTime'>
     readonly updatedAt: FieldRef<"FieldGovernanceRule", 'DateTime'>
   }
-    
+
 
   // Custom InputTypes
   /**
@@ -2997,31 +3188,31 @@ export namespace Prisma {
     where?: FieldGovernanceRuleWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     * 
+     *
      * Determine the order of FieldGovernanceRules to fetch.
      */
     orderBy?: FieldGovernanceRuleOrderByWithRelationInput | FieldGovernanceRuleOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     * 
+     *
      * Sets the position for searching for FieldGovernanceRules.
      */
     cursor?: FieldGovernanceRuleWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
+     *
      * Take `±n` FieldGovernanceRules from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
+     *
      * Skip the first `n` FieldGovernanceRules.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     * 
+     *
      * Filter by unique combinations of FieldGovernanceRules.
      */
     distinct?: FieldGovernanceRuleScalarFieldEnum | FieldGovernanceRuleScalarFieldEnum[]
@@ -3045,31 +3236,31 @@ export namespace Prisma {
     where?: FieldGovernanceRuleWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     * 
+     *
      * Determine the order of FieldGovernanceRules to fetch.
      */
     orderBy?: FieldGovernanceRuleOrderByWithRelationInput | FieldGovernanceRuleOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     * 
+     *
      * Sets the position for searching for FieldGovernanceRules.
      */
     cursor?: FieldGovernanceRuleWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
+     *
      * Take `±n` FieldGovernanceRules from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
+     *
      * Skip the first `n` FieldGovernanceRules.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     * 
+     *
      * Filter by unique combinations of FieldGovernanceRules.
      */
     distinct?: FieldGovernanceRuleScalarFieldEnum | FieldGovernanceRuleScalarFieldEnum[]
@@ -3093,25 +3284,25 @@ export namespace Prisma {
     where?: FieldGovernanceRuleWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     * 
+     *
      * Determine the order of FieldGovernanceRules to fetch.
      */
     orderBy?: FieldGovernanceRuleOrderByWithRelationInput | FieldGovernanceRuleOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     * 
+     *
      * Sets the position for listing FieldGovernanceRules.
      */
     cursor?: FieldGovernanceRuleWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
+     *
      * Take `±n` FieldGovernanceRules from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
+     *
      * Skip the first `n` FieldGovernanceRules.
      */
     skip?: number
@@ -3306,6 +3497,1257 @@ export namespace Prisma {
 
 
   /**
+   * Model ReferenceRule
+   */
+
+  export type AggregateReferenceRule = {
+    _count: ReferenceRuleCountAggregateOutputType | null
+    _min: ReferenceRuleMinAggregateOutputType | null
+    _max: ReferenceRuleMaxAggregateOutputType | null
+  }
+
+  export type ReferenceRuleMinAggregateOutputType = {
+    id: string | null
+    ruleId: string | null
+    domain: string | null
+    canonicalField: string | null
+    fieldZhName: string | null
+    fieldGroup: string | null
+    ruleCategory: string | null
+    ruleType: string | null
+    originalValue: string | null
+    standardValue: string | null
+    standardMeaning: string | null
+    code: string | null
+    codeSystem: string | null
+    codeVersion: string | null
+    sourceName: string | null
+    sourceDocument: string | null
+    sourceSection: string | null
+    severity: string | null
+    severityBasis: string | null
+    suggestedAction: string | null
+    requiresReview: boolean | null
+    evidence: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type ReferenceRuleMaxAggregateOutputType = {
+    id: string | null
+    ruleId: string | null
+    domain: string | null
+    canonicalField: string | null
+    fieldZhName: string | null
+    fieldGroup: string | null
+    ruleCategory: string | null
+    ruleType: string | null
+    originalValue: string | null
+    standardValue: string | null
+    standardMeaning: string | null
+    code: string | null
+    codeSystem: string | null
+    codeVersion: string | null
+    sourceName: string | null
+    sourceDocument: string | null
+    sourceSection: string | null
+    severity: string | null
+    severityBasis: string | null
+    suggestedAction: string | null
+    requiresReview: boolean | null
+    evidence: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type ReferenceRuleCountAggregateOutputType = {
+    id: number
+    ruleId: number
+    domain: number
+    canonicalField: number
+    fieldZhName: number
+    fieldGroup: number
+    ruleCategory: number
+    ruleType: number
+    originalValue: number
+    standardValue: number
+    standardMeaning: number
+    code: number
+    codeSystem: number
+    codeVersion: number
+    sourceName: number
+    sourceDocument: number
+    sourceSection: number
+    severity: number
+    severityBasis: number
+    suggestedAction: number
+    requiresReview: number
+    aliases: number
+    evidence: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type ReferenceRuleMinAggregateInputType = {
+    id?: true
+    ruleId?: true
+    domain?: true
+    canonicalField?: true
+    fieldZhName?: true
+    fieldGroup?: true
+    ruleCategory?: true
+    ruleType?: true
+    originalValue?: true
+    standardValue?: true
+    standardMeaning?: true
+    code?: true
+    codeSystem?: true
+    codeVersion?: true
+    sourceName?: true
+    sourceDocument?: true
+    sourceSection?: true
+    severity?: true
+    severityBasis?: true
+    suggestedAction?: true
+    requiresReview?: true
+    evidence?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type ReferenceRuleMaxAggregateInputType = {
+    id?: true
+    ruleId?: true
+    domain?: true
+    canonicalField?: true
+    fieldZhName?: true
+    fieldGroup?: true
+    ruleCategory?: true
+    ruleType?: true
+    originalValue?: true
+    standardValue?: true
+    standardMeaning?: true
+    code?: true
+    codeSystem?: true
+    codeVersion?: true
+    sourceName?: true
+    sourceDocument?: true
+    sourceSection?: true
+    severity?: true
+    severityBasis?: true
+    suggestedAction?: true
+    requiresReview?: true
+    evidence?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type ReferenceRuleCountAggregateInputType = {
+    id?: true
+    ruleId?: true
+    domain?: true
+    canonicalField?: true
+    fieldZhName?: true
+    fieldGroup?: true
+    ruleCategory?: true
+    ruleType?: true
+    originalValue?: true
+    standardValue?: true
+    standardMeaning?: true
+    code?: true
+    codeSystem?: true
+    codeVersion?: true
+    sourceName?: true
+    sourceDocument?: true
+    sourceSection?: true
+    severity?: true
+    severityBasis?: true
+    suggestedAction?: true
+    requiresReview?: true
+    aliases?: true
+    evidence?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type ReferenceRuleAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which ReferenceRule to aggregate.
+     */
+    where?: ReferenceRuleWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     *
+     * Determine the order of ReferenceRules to fetch.
+     */
+    orderBy?: ReferenceRuleOrderByWithRelationInput | ReferenceRuleOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     *
+     * Sets the start position
+     */
+    cursor?: ReferenceRuleWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Take `±n` ReferenceRules from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Skip the first `n` ReferenceRules.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Count returned ReferenceRules
+    **/
+    _count?: true | ReferenceRuleCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Select which fields to find the minimum value
+    **/
+    _min?: ReferenceRuleMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Select which fields to find the maximum value
+    **/
+    _max?: ReferenceRuleMaxAggregateInputType
+  }
+
+  export type GetReferenceRuleAggregateType<T extends ReferenceRuleAggregateArgs> = {
+        [P in keyof T & keyof AggregateReferenceRule]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateReferenceRule[P]>
+      : GetScalarType<T[P], AggregateReferenceRule[P]>
+  }
+
+
+
+
+  export type ReferenceRuleGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: ReferenceRuleWhereInput
+    orderBy?: ReferenceRuleOrderByWithAggregationInput | ReferenceRuleOrderByWithAggregationInput[]
+    by: ReferenceRuleScalarFieldEnum[] | ReferenceRuleScalarFieldEnum
+    having?: ReferenceRuleScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: ReferenceRuleCountAggregateInputType | true
+    _min?: ReferenceRuleMinAggregateInputType
+    _max?: ReferenceRuleMaxAggregateInputType
+  }
+
+  export type ReferenceRuleGroupByOutputType = {
+    id: string
+    ruleId: string
+    domain: string
+    canonicalField: string
+    fieldZhName: string | null
+    fieldGroup: string | null
+    ruleCategory: string | null
+    ruleType: string | null
+    originalValue: string | null
+    standardValue: string | null
+    standardMeaning: string | null
+    code: string | null
+    codeSystem: string | null
+    codeVersion: string | null
+    sourceName: string
+    sourceDocument: string | null
+    sourceSection: string | null
+    severity: string | null
+    severityBasis: string | null
+    suggestedAction: string | null
+    requiresReview: boolean
+    aliases: JsonValue | null
+    evidence: string | null
+    createdAt: Date
+    updatedAt: Date
+    _count: ReferenceRuleCountAggregateOutputType | null
+    _min: ReferenceRuleMinAggregateOutputType | null
+    _max: ReferenceRuleMaxAggregateOutputType | null
+  }
+
+  type GetReferenceRuleGroupByPayload<T extends ReferenceRuleGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<ReferenceRuleGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof ReferenceRuleGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], ReferenceRuleGroupByOutputType[P]>
+            : GetScalarType<T[P], ReferenceRuleGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type ReferenceRuleSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    ruleId?: boolean
+    domain?: boolean
+    canonicalField?: boolean
+    fieldZhName?: boolean
+    fieldGroup?: boolean
+    ruleCategory?: boolean
+    ruleType?: boolean
+    originalValue?: boolean
+    standardValue?: boolean
+    standardMeaning?: boolean
+    code?: boolean
+    codeSystem?: boolean
+    codeVersion?: boolean
+    sourceName?: boolean
+    sourceDocument?: boolean
+    sourceSection?: boolean
+    severity?: boolean
+    severityBasis?: boolean
+    suggestedAction?: boolean
+    requiresReview?: boolean
+    aliases?: boolean
+    evidence?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["referenceRule"]>
+
+  export type ReferenceRuleSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    ruleId?: boolean
+    domain?: boolean
+    canonicalField?: boolean
+    fieldZhName?: boolean
+    fieldGroup?: boolean
+    ruleCategory?: boolean
+    ruleType?: boolean
+    originalValue?: boolean
+    standardValue?: boolean
+    standardMeaning?: boolean
+    code?: boolean
+    codeSystem?: boolean
+    codeVersion?: boolean
+    sourceName?: boolean
+    sourceDocument?: boolean
+    sourceSection?: boolean
+    severity?: boolean
+    severityBasis?: boolean
+    suggestedAction?: boolean
+    requiresReview?: boolean
+    aliases?: boolean
+    evidence?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["referenceRule"]>
+
+  export type ReferenceRuleSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    ruleId?: boolean
+    domain?: boolean
+    canonicalField?: boolean
+    fieldZhName?: boolean
+    fieldGroup?: boolean
+    ruleCategory?: boolean
+    ruleType?: boolean
+    originalValue?: boolean
+    standardValue?: boolean
+    standardMeaning?: boolean
+    code?: boolean
+    codeSystem?: boolean
+    codeVersion?: boolean
+    sourceName?: boolean
+    sourceDocument?: boolean
+    sourceSection?: boolean
+    severity?: boolean
+    severityBasis?: boolean
+    suggestedAction?: boolean
+    requiresReview?: boolean
+    aliases?: boolean
+    evidence?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["referenceRule"]>
+
+  export type ReferenceRuleSelectScalar = {
+    id?: boolean
+    ruleId?: boolean
+    domain?: boolean
+    canonicalField?: boolean
+    fieldZhName?: boolean
+    fieldGroup?: boolean
+    ruleCategory?: boolean
+    ruleType?: boolean
+    originalValue?: boolean
+    standardValue?: boolean
+    standardMeaning?: boolean
+    code?: boolean
+    codeSystem?: boolean
+    codeVersion?: boolean
+    sourceName?: boolean
+    sourceDocument?: boolean
+    sourceSection?: boolean
+    severity?: boolean
+    severityBasis?: boolean
+    suggestedAction?: boolean
+    requiresReview?: boolean
+    aliases?: boolean
+    evidence?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type ReferenceRuleOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "ruleId" | "domain" | "canonicalField" | "fieldZhName" | "fieldGroup" | "ruleCategory" | "ruleType" | "originalValue" | "standardValue" | "standardMeaning" | "code" | "codeSystem" | "codeVersion" | "sourceName" | "sourceDocument" | "sourceSection" | "severity" | "severityBasis" | "suggestedAction" | "requiresReview" | "aliases" | "evidence" | "createdAt" | "updatedAt", ExtArgs["result"]["referenceRule"]>
+
+  export type $ReferenceRulePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "ReferenceRule"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      ruleId: string
+      domain: string
+      canonicalField: string
+      fieldZhName: string | null
+      fieldGroup: string | null
+      ruleCategory: string | null
+      ruleType: string | null
+      originalValue: string | null
+      standardValue: string | null
+      standardMeaning: string | null
+      code: string | null
+      codeSystem: string | null
+      codeVersion: string | null
+      sourceName: string
+      sourceDocument: string | null
+      sourceSection: string | null
+      severity: string | null
+      severityBasis: string | null
+      suggestedAction: string | null
+      requiresReview: boolean
+      aliases: Prisma.JsonValue | null
+      evidence: string | null
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["referenceRule"]>
+    composites: {}
+  }
+
+  type ReferenceRuleGetPayload<S extends boolean | null | undefined | ReferenceRuleDefaultArgs> = $Result.GetResult<Prisma.$ReferenceRulePayload, S>
+
+  type ReferenceRuleCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<ReferenceRuleFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: ReferenceRuleCountAggregateInputType | true
+    }
+
+  export interface ReferenceRuleDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['ReferenceRule'], meta: { name: 'ReferenceRule' } }
+    /**
+     * Find zero or one ReferenceRule that matches the filter.
+     * @param {ReferenceRuleFindUniqueArgs} args - Arguments to find a ReferenceRule
+     * @example
+     * // Get one ReferenceRule
+     * const referenceRule = await prisma.referenceRule.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends ReferenceRuleFindUniqueArgs>(args: SelectSubset<T, ReferenceRuleFindUniqueArgs<ExtArgs>>): Prisma__ReferenceRuleClient<$Result.GetResult<Prisma.$ReferenceRulePayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one ReferenceRule that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {ReferenceRuleFindUniqueOrThrowArgs} args - Arguments to find a ReferenceRule
+     * @example
+     * // Get one ReferenceRule
+     * const referenceRule = await prisma.referenceRule.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends ReferenceRuleFindUniqueOrThrowArgs>(args: SelectSubset<T, ReferenceRuleFindUniqueOrThrowArgs<ExtArgs>>): Prisma__ReferenceRuleClient<$Result.GetResult<Prisma.$ReferenceRulePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first ReferenceRule that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ReferenceRuleFindFirstArgs} args - Arguments to find a ReferenceRule
+     * @example
+     * // Get one ReferenceRule
+     * const referenceRule = await prisma.referenceRule.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends ReferenceRuleFindFirstArgs>(args?: SelectSubset<T, ReferenceRuleFindFirstArgs<ExtArgs>>): Prisma__ReferenceRuleClient<$Result.GetResult<Prisma.$ReferenceRulePayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first ReferenceRule that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ReferenceRuleFindFirstOrThrowArgs} args - Arguments to find a ReferenceRule
+     * @example
+     * // Get one ReferenceRule
+     * const referenceRule = await prisma.referenceRule.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends ReferenceRuleFindFirstOrThrowArgs>(args?: SelectSubset<T, ReferenceRuleFindFirstOrThrowArgs<ExtArgs>>): Prisma__ReferenceRuleClient<$Result.GetResult<Prisma.$ReferenceRulePayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more ReferenceRules that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ReferenceRuleFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all ReferenceRules
+     * const referenceRules = await prisma.referenceRule.findMany()
+     *
+     * // Get first 10 ReferenceRules
+     * const referenceRules = await prisma.referenceRule.findMany({ take: 10 })
+     *
+     * // Only select the `id`
+     * const referenceRuleWithIdOnly = await prisma.referenceRule.findMany({ select: { id: true } })
+     *
+     */
+    findMany<T extends ReferenceRuleFindManyArgs>(args?: SelectSubset<T, ReferenceRuleFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ReferenceRulePayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a ReferenceRule.
+     * @param {ReferenceRuleCreateArgs} args - Arguments to create a ReferenceRule.
+     * @example
+     * // Create one ReferenceRule
+     * const ReferenceRule = await prisma.referenceRule.create({
+     *   data: {
+     *     // ... data to create a ReferenceRule
+     *   }
+     * })
+     *
+     */
+    create<T extends ReferenceRuleCreateArgs>(args: SelectSubset<T, ReferenceRuleCreateArgs<ExtArgs>>): Prisma__ReferenceRuleClient<$Result.GetResult<Prisma.$ReferenceRulePayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many ReferenceRules.
+     * @param {ReferenceRuleCreateManyArgs} args - Arguments to create many ReferenceRules.
+     * @example
+     * // Create many ReferenceRules
+     * const referenceRule = await prisma.referenceRule.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *
+     */
+    createMany<T extends ReferenceRuleCreateManyArgs>(args?: SelectSubset<T, ReferenceRuleCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many ReferenceRules and returns the data saved in the database.
+     * @param {ReferenceRuleCreateManyAndReturnArgs} args - Arguments to create many ReferenceRules.
+     * @example
+     * // Create many ReferenceRules
+     * const referenceRule = await prisma.referenceRule.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *
+     * // Create many ReferenceRules and only return the `id`
+     * const referenceRuleWithIdOnly = await prisma.referenceRule.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     *
+     */
+    createManyAndReturn<T extends ReferenceRuleCreateManyAndReturnArgs>(args?: SelectSubset<T, ReferenceRuleCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ReferenceRulePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a ReferenceRule.
+     * @param {ReferenceRuleDeleteArgs} args - Arguments to delete one ReferenceRule.
+     * @example
+     * // Delete one ReferenceRule
+     * const ReferenceRule = await prisma.referenceRule.delete({
+     *   where: {
+     *     // ... filter to delete one ReferenceRule
+     *   }
+     * })
+     *
+     */
+    delete<T extends ReferenceRuleDeleteArgs>(args: SelectSubset<T, ReferenceRuleDeleteArgs<ExtArgs>>): Prisma__ReferenceRuleClient<$Result.GetResult<Prisma.$ReferenceRulePayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one ReferenceRule.
+     * @param {ReferenceRuleUpdateArgs} args - Arguments to update one ReferenceRule.
+     * @example
+     * // Update one ReferenceRule
+     * const referenceRule = await prisma.referenceRule.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     *
+     */
+    update<T extends ReferenceRuleUpdateArgs>(args: SelectSubset<T, ReferenceRuleUpdateArgs<ExtArgs>>): Prisma__ReferenceRuleClient<$Result.GetResult<Prisma.$ReferenceRulePayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more ReferenceRules.
+     * @param {ReferenceRuleDeleteManyArgs} args - Arguments to filter ReferenceRules to delete.
+     * @example
+     * // Delete a few ReferenceRules
+     * const { count } = await prisma.referenceRule.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     *
+     */
+    deleteMany<T extends ReferenceRuleDeleteManyArgs>(args?: SelectSubset<T, ReferenceRuleDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more ReferenceRules.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ReferenceRuleUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many ReferenceRules
+     * const referenceRule = await prisma.referenceRule.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     *
+     */
+    updateMany<T extends ReferenceRuleUpdateManyArgs>(args: SelectSubset<T, ReferenceRuleUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more ReferenceRules and returns the data updated in the database.
+     * @param {ReferenceRuleUpdateManyAndReturnArgs} args - Arguments to update many ReferenceRules.
+     * @example
+     * // Update many ReferenceRules
+     * const referenceRule = await prisma.referenceRule.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *
+     * // Update zero or more ReferenceRules and only return the `id`
+     * const referenceRuleWithIdOnly = await prisma.referenceRule.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     *
+     */
+    updateManyAndReturn<T extends ReferenceRuleUpdateManyAndReturnArgs>(args: SelectSubset<T, ReferenceRuleUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ReferenceRulePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one ReferenceRule.
+     * @param {ReferenceRuleUpsertArgs} args - Arguments to update or create a ReferenceRule.
+     * @example
+     * // Update or create a ReferenceRule
+     * const referenceRule = await prisma.referenceRule.upsert({
+     *   create: {
+     *     // ... data to create a ReferenceRule
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the ReferenceRule we want to update
+     *   }
+     * })
+     */
+    upsert<T extends ReferenceRuleUpsertArgs>(args: SelectSubset<T, ReferenceRuleUpsertArgs<ExtArgs>>): Prisma__ReferenceRuleClient<$Result.GetResult<Prisma.$ReferenceRulePayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of ReferenceRules.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ReferenceRuleCountArgs} args - Arguments to filter ReferenceRules to count.
+     * @example
+     * // Count the number of ReferenceRules
+     * const count = await prisma.referenceRule.count({
+     *   where: {
+     *     // ... the filter for the ReferenceRules we want to count
+     *   }
+     * })
+    **/
+    count<T extends ReferenceRuleCountArgs>(
+      args?: Subset<T, ReferenceRuleCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], ReferenceRuleCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a ReferenceRule.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ReferenceRuleAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends ReferenceRuleAggregateArgs>(args: Subset<T, ReferenceRuleAggregateArgs>): Prisma.PrismaPromise<GetReferenceRuleAggregateType<T>>
+
+    /**
+     * Group by ReferenceRule.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ReferenceRuleGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     *
+    **/
+    groupBy<
+      T extends ReferenceRuleGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: ReferenceRuleGroupByArgs['orderBy'] }
+        : { orderBy?: ReferenceRuleGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, ReferenceRuleGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetReferenceRuleGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the ReferenceRule model
+   */
+  readonly fields: ReferenceRuleFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for ReferenceRule.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__ReferenceRuleClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the ReferenceRule model
+   */
+  interface ReferenceRuleFieldRefs {
+    readonly id: FieldRef<"ReferenceRule", 'String'>
+    readonly ruleId: FieldRef<"ReferenceRule", 'String'>
+    readonly domain: FieldRef<"ReferenceRule", 'String'>
+    readonly canonicalField: FieldRef<"ReferenceRule", 'String'>
+    readonly fieldZhName: FieldRef<"ReferenceRule", 'String'>
+    readonly fieldGroup: FieldRef<"ReferenceRule", 'String'>
+    readonly ruleCategory: FieldRef<"ReferenceRule", 'String'>
+    readonly ruleType: FieldRef<"ReferenceRule", 'String'>
+    readonly originalValue: FieldRef<"ReferenceRule", 'String'>
+    readonly standardValue: FieldRef<"ReferenceRule", 'String'>
+    readonly standardMeaning: FieldRef<"ReferenceRule", 'String'>
+    readonly code: FieldRef<"ReferenceRule", 'String'>
+    readonly codeSystem: FieldRef<"ReferenceRule", 'String'>
+    readonly codeVersion: FieldRef<"ReferenceRule", 'String'>
+    readonly sourceName: FieldRef<"ReferenceRule", 'String'>
+    readonly sourceDocument: FieldRef<"ReferenceRule", 'String'>
+    readonly sourceSection: FieldRef<"ReferenceRule", 'String'>
+    readonly severity: FieldRef<"ReferenceRule", 'String'>
+    readonly severityBasis: FieldRef<"ReferenceRule", 'String'>
+    readonly suggestedAction: FieldRef<"ReferenceRule", 'String'>
+    readonly requiresReview: FieldRef<"ReferenceRule", 'Boolean'>
+    readonly aliases: FieldRef<"ReferenceRule", 'Json'>
+    readonly evidence: FieldRef<"ReferenceRule", 'String'>
+    readonly createdAt: FieldRef<"ReferenceRule", 'DateTime'>
+    readonly updatedAt: FieldRef<"ReferenceRule", 'DateTime'>
+  }
+
+
+  // Custom InputTypes
+  /**
+   * ReferenceRule findUnique
+   */
+  export type ReferenceRuleFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ReferenceRule
+     */
+    select?: ReferenceRuleSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ReferenceRule
+     */
+    omit?: ReferenceRuleOmit<ExtArgs> | null
+    /**
+     * Filter, which ReferenceRule to fetch.
+     */
+    where: ReferenceRuleWhereUniqueInput
+  }
+
+  /**
+   * ReferenceRule findUniqueOrThrow
+   */
+  export type ReferenceRuleFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ReferenceRule
+     */
+    select?: ReferenceRuleSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ReferenceRule
+     */
+    omit?: ReferenceRuleOmit<ExtArgs> | null
+    /**
+     * Filter, which ReferenceRule to fetch.
+     */
+    where: ReferenceRuleWhereUniqueInput
+  }
+
+  /**
+   * ReferenceRule findFirst
+   */
+  export type ReferenceRuleFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ReferenceRule
+     */
+    select?: ReferenceRuleSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ReferenceRule
+     */
+    omit?: ReferenceRuleOmit<ExtArgs> | null
+    /**
+     * Filter, which ReferenceRule to fetch.
+     */
+    where?: ReferenceRuleWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     *
+     * Determine the order of ReferenceRules to fetch.
+     */
+    orderBy?: ReferenceRuleOrderByWithRelationInput | ReferenceRuleOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     *
+     * Sets the position for searching for ReferenceRules.
+     */
+    cursor?: ReferenceRuleWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Take `±n` ReferenceRules from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Skip the first `n` ReferenceRules.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     *
+     * Filter by unique combinations of ReferenceRules.
+     */
+    distinct?: ReferenceRuleScalarFieldEnum | ReferenceRuleScalarFieldEnum[]
+  }
+
+  /**
+   * ReferenceRule findFirstOrThrow
+   */
+  export type ReferenceRuleFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ReferenceRule
+     */
+    select?: ReferenceRuleSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ReferenceRule
+     */
+    omit?: ReferenceRuleOmit<ExtArgs> | null
+    /**
+     * Filter, which ReferenceRule to fetch.
+     */
+    where?: ReferenceRuleWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     *
+     * Determine the order of ReferenceRules to fetch.
+     */
+    orderBy?: ReferenceRuleOrderByWithRelationInput | ReferenceRuleOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     *
+     * Sets the position for searching for ReferenceRules.
+     */
+    cursor?: ReferenceRuleWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Take `±n` ReferenceRules from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Skip the first `n` ReferenceRules.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     *
+     * Filter by unique combinations of ReferenceRules.
+     */
+    distinct?: ReferenceRuleScalarFieldEnum | ReferenceRuleScalarFieldEnum[]
+  }
+
+  /**
+   * ReferenceRule findMany
+   */
+  export type ReferenceRuleFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ReferenceRule
+     */
+    select?: ReferenceRuleSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ReferenceRule
+     */
+    omit?: ReferenceRuleOmit<ExtArgs> | null
+    /**
+     * Filter, which ReferenceRules to fetch.
+     */
+    where?: ReferenceRuleWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     *
+     * Determine the order of ReferenceRules to fetch.
+     */
+    orderBy?: ReferenceRuleOrderByWithRelationInput | ReferenceRuleOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     *
+     * Sets the position for listing ReferenceRules.
+     */
+    cursor?: ReferenceRuleWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Take `±n` ReferenceRules from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Skip the first `n` ReferenceRules.
+     */
+    skip?: number
+    distinct?: ReferenceRuleScalarFieldEnum | ReferenceRuleScalarFieldEnum[]
+  }
+
+  /**
+   * ReferenceRule create
+   */
+  export type ReferenceRuleCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ReferenceRule
+     */
+    select?: ReferenceRuleSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ReferenceRule
+     */
+    omit?: ReferenceRuleOmit<ExtArgs> | null
+    /**
+     * The data needed to create a ReferenceRule.
+     */
+    data: XOR<ReferenceRuleCreateInput, ReferenceRuleUncheckedCreateInput>
+  }
+
+  /**
+   * ReferenceRule createMany
+   */
+  export type ReferenceRuleCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many ReferenceRules.
+     */
+    data: ReferenceRuleCreateManyInput | ReferenceRuleCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * ReferenceRule createManyAndReturn
+   */
+  export type ReferenceRuleCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ReferenceRule
+     */
+    select?: ReferenceRuleSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the ReferenceRule
+     */
+    omit?: ReferenceRuleOmit<ExtArgs> | null
+    /**
+     * The data used to create many ReferenceRules.
+     */
+    data: ReferenceRuleCreateManyInput | ReferenceRuleCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * ReferenceRule update
+   */
+  export type ReferenceRuleUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ReferenceRule
+     */
+    select?: ReferenceRuleSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ReferenceRule
+     */
+    omit?: ReferenceRuleOmit<ExtArgs> | null
+    /**
+     * The data needed to update a ReferenceRule.
+     */
+    data: XOR<ReferenceRuleUpdateInput, ReferenceRuleUncheckedUpdateInput>
+    /**
+     * Choose, which ReferenceRule to update.
+     */
+    where: ReferenceRuleWhereUniqueInput
+  }
+
+  /**
+   * ReferenceRule updateMany
+   */
+  export type ReferenceRuleUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update ReferenceRules.
+     */
+    data: XOR<ReferenceRuleUpdateManyMutationInput, ReferenceRuleUncheckedUpdateManyInput>
+    /**
+     * Filter which ReferenceRules to update
+     */
+    where?: ReferenceRuleWhereInput
+    /**
+     * Limit how many ReferenceRules to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * ReferenceRule updateManyAndReturn
+   */
+  export type ReferenceRuleUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ReferenceRule
+     */
+    select?: ReferenceRuleSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the ReferenceRule
+     */
+    omit?: ReferenceRuleOmit<ExtArgs> | null
+    /**
+     * The data used to update ReferenceRules.
+     */
+    data: XOR<ReferenceRuleUpdateManyMutationInput, ReferenceRuleUncheckedUpdateManyInput>
+    /**
+     * Filter which ReferenceRules to update
+     */
+    where?: ReferenceRuleWhereInput
+    /**
+     * Limit how many ReferenceRules to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * ReferenceRule upsert
+   */
+  export type ReferenceRuleUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ReferenceRule
+     */
+    select?: ReferenceRuleSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ReferenceRule
+     */
+    omit?: ReferenceRuleOmit<ExtArgs> | null
+    /**
+     * The filter to search for the ReferenceRule to update in case it exists.
+     */
+    where: ReferenceRuleWhereUniqueInput
+    /**
+     * In case the ReferenceRule found by the `where` argument doesn't exist, create a new ReferenceRule with this data.
+     */
+    create: XOR<ReferenceRuleCreateInput, ReferenceRuleUncheckedCreateInput>
+    /**
+     * In case the ReferenceRule was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<ReferenceRuleUpdateInput, ReferenceRuleUncheckedUpdateInput>
+  }
+
+  /**
+   * ReferenceRule delete
+   */
+  export type ReferenceRuleDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ReferenceRule
+     */
+    select?: ReferenceRuleSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ReferenceRule
+     */
+    omit?: ReferenceRuleOmit<ExtArgs> | null
+    /**
+     * Filter which ReferenceRule to delete.
+     */
+    where: ReferenceRuleWhereUniqueInput
+  }
+
+  /**
+   * ReferenceRule deleteMany
+   */
+  export type ReferenceRuleDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which ReferenceRules to delete
+     */
+    where?: ReferenceRuleWhereInput
+    /**
+     * Limit how many ReferenceRules to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * ReferenceRule without action
+   */
+  export type ReferenceRuleDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ReferenceRule
+     */
+    select?: ReferenceRuleSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ReferenceRule
+     */
+    omit?: ReferenceRuleOmit<ExtArgs> | null
+  }
+
+
+  /**
    * Model TravelTask
    */
 
@@ -3379,43 +4821,43 @@ export namespace Prisma {
     where?: TravelTaskWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     * 
+     *
      * Determine the order of TravelTasks to fetch.
      */
     orderBy?: TravelTaskOrderByWithRelationInput | TravelTaskOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     * 
+     *
      * Sets the start position
      */
     cursor?: TravelTaskWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
+     *
      * Take `±n` TravelTasks from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
+     *
      * Skip the first `n` TravelTasks.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     * 
+     *
      * Count returned TravelTasks
     **/
     _count?: true | TravelTaskCountAggregateInputType
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     * 
+     *
      * Select which fields to find the minimum value
     **/
     _min?: TravelTaskMinAggregateInputType
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     * 
+     *
      * Select which fields to find the maximum value
     **/
     _max?: TravelTaskMaxAggregateInputType
@@ -3478,6 +4920,7 @@ export namespace Prisma {
     createdAt?: boolean
     updatedAt?: boolean
     logs?: boolean | TravelTask$logsArgs<ExtArgs>
+    qualityAuditEvents?: boolean | TravelTask$qualityAuditEventsArgs<ExtArgs>
     _count?: boolean | TravelTaskCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["travelTask"]>
 
@@ -3511,6 +4954,7 @@ export namespace Prisma {
   export type TravelTaskOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userInput" | "status" | "destination" | "createdAt" | "updatedAt", ExtArgs["result"]["travelTask"]>
   export type TravelTaskInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     logs?: boolean | TravelTask$logsArgs<ExtArgs>
+    qualityAuditEvents?: boolean | TravelTask$qualityAuditEventsArgs<ExtArgs>
     _count?: boolean | TravelTaskCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type TravelTaskIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
@@ -3520,6 +4964,7 @@ export namespace Prisma {
     name: "TravelTask"
     objects: {
       logs: Prisma.$TravelTaskLogPayload<ExtArgs>[]
+      qualityAuditEvents: Prisma.$QualityAuditEventPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -3607,13 +5052,13 @@ export namespace Prisma {
      * @example
      * // Get all TravelTasks
      * const travelTasks = await prisma.travelTask.findMany()
-     * 
+     *
      * // Get first 10 TravelTasks
      * const travelTasks = await prisma.travelTask.findMany({ take: 10 })
-     * 
+     *
      * // Only select the `id`
      * const travelTaskWithIdOnly = await prisma.travelTask.findMany({ select: { id: true } })
-     * 
+     *
      */
     findMany<T extends TravelTaskFindManyArgs>(args?: SelectSubset<T, TravelTaskFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TravelTaskPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
 
@@ -3627,7 +5072,7 @@ export namespace Prisma {
      *     // ... data to create a TravelTask
      *   }
      * })
-     * 
+     *
      */
     create<T extends TravelTaskCreateArgs>(args: SelectSubset<T, TravelTaskCreateArgs<ExtArgs>>): Prisma__TravelTaskClient<$Result.GetResult<Prisma.$TravelTaskPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
@@ -3641,7 +5086,7 @@ export namespace Prisma {
      *     // ... provide data here
      *   ]
      * })
-     *     
+     *
      */
     createMany<T extends TravelTaskCreateManyArgs>(args?: SelectSubset<T, TravelTaskCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
 
@@ -3655,7 +5100,7 @@ export namespace Prisma {
      *     // ... provide data here
      *   ]
      * })
-     * 
+     *
      * // Create many TravelTasks and only return the `id`
      * const travelTaskWithIdOnly = await prisma.travelTask.createManyAndReturn({
      *   select: { id: true },
@@ -3665,7 +5110,7 @@ export namespace Prisma {
      * })
      * Note, that providing `undefined` is treated as the value not being there.
      * Read more here: https://pris.ly/d/null-undefined
-     * 
+     *
      */
     createManyAndReturn<T extends TravelTaskCreateManyAndReturnArgs>(args?: SelectSubset<T, TravelTaskCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TravelTaskPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
 
@@ -3679,7 +5124,7 @@ export namespace Prisma {
      *     // ... filter to delete one TravelTask
      *   }
      * })
-     * 
+     *
      */
     delete<T extends TravelTaskDeleteArgs>(args: SelectSubset<T, TravelTaskDeleteArgs<ExtArgs>>): Prisma__TravelTaskClient<$Result.GetResult<Prisma.$TravelTaskPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
@@ -3696,7 +5141,7 @@ export namespace Prisma {
      *     // ... provide data here
      *   }
      * })
-     * 
+     *
      */
     update<T extends TravelTaskUpdateArgs>(args: SelectSubset<T, TravelTaskUpdateArgs<ExtArgs>>): Prisma__TravelTaskClient<$Result.GetResult<Prisma.$TravelTaskPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
@@ -3710,7 +5155,7 @@ export namespace Prisma {
      *     // ... provide filter here
      *   }
      * })
-     * 
+     *
      */
     deleteMany<T extends TravelTaskDeleteManyArgs>(args?: SelectSubset<T, TravelTaskDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
 
@@ -3729,7 +5174,7 @@ export namespace Prisma {
      *     // ... provide data here
      *   }
      * })
-     * 
+     *
      */
     updateMany<T extends TravelTaskUpdateManyArgs>(args: SelectSubset<T, TravelTaskUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
 
@@ -3746,7 +5191,7 @@ export namespace Prisma {
      *     // ... provide data here
      *   ]
      * })
-     * 
+     *
      * // Update zero or more TravelTasks and only return the `id`
      * const travelTaskWithIdOnly = await prisma.travelTask.updateManyAndReturn({
      *   select: { id: true },
@@ -3759,7 +5204,7 @@ export namespace Prisma {
      * })
      * Note, that providing `undefined` is treated as the value not being there.
      * Read more here: https://pris.ly/d/null-undefined
-     * 
+     *
      */
     updateManyAndReturn<T extends TravelTaskUpdateManyAndReturnArgs>(args: SelectSubset<T, TravelTaskUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TravelTaskPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
@@ -3848,7 +5293,7 @@ export namespace Prisma {
      *     _all: true
      *   },
      * })
-     * 
+     *
     **/
     groupBy<
       T extends TravelTaskGroupByArgs,
@@ -3923,6 +5368,7 @@ export namespace Prisma {
   export interface Prisma__TravelTaskClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     logs<T extends TravelTask$logsArgs<ExtArgs> = {}>(args?: Subset<T, TravelTask$logsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TravelTaskLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    qualityAuditEvents<T extends TravelTask$qualityAuditEventsArgs<ExtArgs> = {}>(args?: Subset<T, TravelTask$qualityAuditEventsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$QualityAuditEventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -3959,7 +5405,7 @@ export namespace Prisma {
     readonly createdAt: FieldRef<"TravelTask", 'DateTime'>
     readonly updatedAt: FieldRef<"TravelTask", 'DateTime'>
   }
-    
+
 
   // Custom InputTypes
   /**
@@ -4028,31 +5474,31 @@ export namespace Prisma {
     where?: TravelTaskWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     * 
+     *
      * Determine the order of TravelTasks to fetch.
      */
     orderBy?: TravelTaskOrderByWithRelationInput | TravelTaskOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     * 
+     *
      * Sets the position for searching for TravelTasks.
      */
     cursor?: TravelTaskWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
+     *
      * Take `±n` TravelTasks from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
+     *
      * Skip the first `n` TravelTasks.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     * 
+     *
      * Filter by unique combinations of TravelTasks.
      */
     distinct?: TravelTaskScalarFieldEnum | TravelTaskScalarFieldEnum[]
@@ -4080,31 +5526,31 @@ export namespace Prisma {
     where?: TravelTaskWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     * 
+     *
      * Determine the order of TravelTasks to fetch.
      */
     orderBy?: TravelTaskOrderByWithRelationInput | TravelTaskOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     * 
+     *
      * Sets the position for searching for TravelTasks.
      */
     cursor?: TravelTaskWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
+     *
      * Take `±n` TravelTasks from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
+     *
      * Skip the first `n` TravelTasks.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     * 
+     *
      * Filter by unique combinations of TravelTasks.
      */
     distinct?: TravelTaskScalarFieldEnum | TravelTaskScalarFieldEnum[]
@@ -4132,25 +5578,25 @@ export namespace Prisma {
     where?: TravelTaskWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     * 
+     *
      * Determine the order of TravelTasks to fetch.
      */
     orderBy?: TravelTaskOrderByWithRelationInput | TravelTaskOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     * 
+     *
      * Sets the position for listing TravelTasks.
      */
     cursor?: TravelTaskWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
+     *
      * Take `±n` TravelTasks from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
+     *
      * Skip the first `n` TravelTasks.
      */
     skip?: number
@@ -4370,6 +5816,30 @@ export namespace Prisma {
   }
 
   /**
+   * TravelTask.qualityAuditEvents
+   */
+  export type TravelTask$qualityAuditEventsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the QualityAuditEvent
+     */
+    select?: QualityAuditEventSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the QualityAuditEvent
+     */
+    omit?: QualityAuditEventOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: QualityAuditEventInclude<ExtArgs> | null
+    where?: QualityAuditEventWhereInput
+    orderBy?: QualityAuditEventOrderByWithRelationInput | QualityAuditEventOrderByWithRelationInput[]
+    cursor?: QualityAuditEventWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: QualityAuditEventScalarFieldEnum | QualityAuditEventScalarFieldEnum[]
+  }
+
+  /**
    * TravelTask without action
    */
   export type TravelTaskDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -4486,55 +5956,55 @@ export namespace Prisma {
     where?: TravelTaskLogWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     * 
+     *
      * Determine the order of TravelTaskLogs to fetch.
      */
     orderBy?: TravelTaskLogOrderByWithRelationInput | TravelTaskLogOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     * 
+     *
      * Sets the start position
      */
     cursor?: TravelTaskLogWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
+     *
      * Take `±n` TravelTaskLogs from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
+     *
      * Skip the first `n` TravelTaskLogs.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     * 
+     *
      * Count returned TravelTaskLogs
     **/
     _count?: true | TravelTaskLogCountAggregateInputType
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     * 
+     *
      * Select which fields to average
     **/
     _avg?: TravelTaskLogAvgAggregateInputType
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     * 
+     *
      * Select which fields to sum
     **/
     _sum?: TravelTaskLogSumAggregateInputType
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     * 
+     *
      * Select which fields to find the minimum value
     **/
     _min?: TravelTaskLogMinAggregateInputType
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     * 
+     *
      * Select which fields to find the maximum value
     **/
     _max?: TravelTaskLogMaxAggregateInputType
@@ -4740,13 +6210,13 @@ export namespace Prisma {
      * @example
      * // Get all TravelTaskLogs
      * const travelTaskLogs = await prisma.travelTaskLog.findMany()
-     * 
+     *
      * // Get first 10 TravelTaskLogs
      * const travelTaskLogs = await prisma.travelTaskLog.findMany({ take: 10 })
-     * 
+     *
      * // Only select the `id`
      * const travelTaskLogWithIdOnly = await prisma.travelTaskLog.findMany({ select: { id: true } })
-     * 
+     *
      */
     findMany<T extends TravelTaskLogFindManyArgs>(args?: SelectSubset<T, TravelTaskLogFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TravelTaskLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
 
@@ -4760,7 +6230,7 @@ export namespace Prisma {
      *     // ... data to create a TravelTaskLog
      *   }
      * })
-     * 
+     *
      */
     create<T extends TravelTaskLogCreateArgs>(args: SelectSubset<T, TravelTaskLogCreateArgs<ExtArgs>>): Prisma__TravelTaskLogClient<$Result.GetResult<Prisma.$TravelTaskLogPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
@@ -4774,7 +6244,7 @@ export namespace Prisma {
      *     // ... provide data here
      *   ]
      * })
-     *     
+     *
      */
     createMany<T extends TravelTaskLogCreateManyArgs>(args?: SelectSubset<T, TravelTaskLogCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
 
@@ -4788,7 +6258,7 @@ export namespace Prisma {
      *     // ... provide data here
      *   ]
      * })
-     * 
+     *
      * // Create many TravelTaskLogs and only return the `id`
      * const travelTaskLogWithIdOnly = await prisma.travelTaskLog.createManyAndReturn({
      *   select: { id: true },
@@ -4798,7 +6268,7 @@ export namespace Prisma {
      * })
      * Note, that providing `undefined` is treated as the value not being there.
      * Read more here: https://pris.ly/d/null-undefined
-     * 
+     *
      */
     createManyAndReturn<T extends TravelTaskLogCreateManyAndReturnArgs>(args?: SelectSubset<T, TravelTaskLogCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TravelTaskLogPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
 
@@ -4812,7 +6282,7 @@ export namespace Prisma {
      *     // ... filter to delete one TravelTaskLog
      *   }
      * })
-     * 
+     *
      */
     delete<T extends TravelTaskLogDeleteArgs>(args: SelectSubset<T, TravelTaskLogDeleteArgs<ExtArgs>>): Prisma__TravelTaskLogClient<$Result.GetResult<Prisma.$TravelTaskLogPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
@@ -4829,7 +6299,7 @@ export namespace Prisma {
      *     // ... provide data here
      *   }
      * })
-     * 
+     *
      */
     update<T extends TravelTaskLogUpdateArgs>(args: SelectSubset<T, TravelTaskLogUpdateArgs<ExtArgs>>): Prisma__TravelTaskLogClient<$Result.GetResult<Prisma.$TravelTaskLogPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
@@ -4843,7 +6313,7 @@ export namespace Prisma {
      *     // ... provide filter here
      *   }
      * })
-     * 
+     *
      */
     deleteMany<T extends TravelTaskLogDeleteManyArgs>(args?: SelectSubset<T, TravelTaskLogDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
 
@@ -4862,7 +6332,7 @@ export namespace Prisma {
      *     // ... provide data here
      *   }
      * })
-     * 
+     *
      */
     updateMany<T extends TravelTaskLogUpdateManyArgs>(args: SelectSubset<T, TravelTaskLogUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
 
@@ -4879,7 +6349,7 @@ export namespace Prisma {
      *     // ... provide data here
      *   ]
      * })
-     * 
+     *
      * // Update zero or more TravelTaskLogs and only return the `id`
      * const travelTaskLogWithIdOnly = await prisma.travelTaskLog.updateManyAndReturn({
      *   select: { id: true },
@@ -4892,7 +6362,7 @@ export namespace Prisma {
      * })
      * Note, that providing `undefined` is treated as the value not being there.
      * Read more here: https://pris.ly/d/null-undefined
-     * 
+     *
      */
     updateManyAndReturn<T extends TravelTaskLogUpdateManyAndReturnArgs>(args: SelectSubset<T, TravelTaskLogUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TravelTaskLogPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
@@ -4981,7 +6451,7 @@ export namespace Prisma {
      *     _all: true
      *   },
      * })
-     * 
+     *
     **/
     groupBy<
       T extends TravelTaskLogGroupByArgs,
@@ -5093,7 +6563,7 @@ export namespace Prisma {
     readonly payload: FieldRef<"TravelTaskLog", 'Json'>
     readonly createdAt: FieldRef<"TravelTaskLog", 'DateTime'>
   }
-    
+
 
   // Custom InputTypes
   /**
@@ -5162,31 +6632,31 @@ export namespace Prisma {
     where?: TravelTaskLogWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     * 
+     *
      * Determine the order of TravelTaskLogs to fetch.
      */
     orderBy?: TravelTaskLogOrderByWithRelationInput | TravelTaskLogOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     * 
+     *
      * Sets the position for searching for TravelTaskLogs.
      */
     cursor?: TravelTaskLogWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
+     *
      * Take `±n` TravelTaskLogs from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
+     *
      * Skip the first `n` TravelTaskLogs.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     * 
+     *
      * Filter by unique combinations of TravelTaskLogs.
      */
     distinct?: TravelTaskLogScalarFieldEnum | TravelTaskLogScalarFieldEnum[]
@@ -5214,31 +6684,31 @@ export namespace Prisma {
     where?: TravelTaskLogWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     * 
+     *
      * Determine the order of TravelTaskLogs to fetch.
      */
     orderBy?: TravelTaskLogOrderByWithRelationInput | TravelTaskLogOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     * 
+     *
      * Sets the position for searching for TravelTaskLogs.
      */
     cursor?: TravelTaskLogWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
+     *
      * Take `±n` TravelTaskLogs from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
+     *
      * Skip the first `n` TravelTaskLogs.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     * 
+     *
      * Filter by unique combinations of TravelTaskLogs.
      */
     distinct?: TravelTaskLogScalarFieldEnum | TravelTaskLogScalarFieldEnum[]
@@ -5266,25 +6736,25 @@ export namespace Prisma {
     where?: TravelTaskLogWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     * 
+     *
      * Determine the order of TravelTaskLogs to fetch.
      */
     orderBy?: TravelTaskLogOrderByWithRelationInput | TravelTaskLogOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     * 
+     *
      * Sets the position for listing TravelTaskLogs.
      */
     cursor?: TravelTaskLogWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
+     *
      * Take `±n` TravelTaskLogs from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
+     *
      * Skip the first `n` TravelTaskLogs.
      */
     skip?: number
@@ -5507,6 +6977,1454 @@ export namespace Prisma {
 
 
   /**
+   * Model QualityAuditEvent
+   */
+
+  export type AggregateQualityAuditEvent = {
+    _count: QualityAuditEventCountAggregateOutputType | null
+    _avg: QualityAuditEventAvgAggregateOutputType | null
+    _sum: QualityAuditEventSumAggregateOutputType | null
+    _min: QualityAuditEventMinAggregateOutputType | null
+    _max: QualityAuditEventMaxAggregateOutputType | null
+  }
+
+  export type QualityAuditEventAvgAggregateOutputType = {
+    sourceRowNumber: number | null
+  }
+
+  export type QualityAuditEventSumAggregateOutputType = {
+    sourceRowNumber: number | null
+  }
+
+  export type QualityAuditEventMinAggregateOutputType = {
+    id: string | null
+    taskId: string | null
+    eventType: string | null
+    uploadBatchId: string | null
+    sourceFileName: string | null
+    sourceSheet: string | null
+    sourceRowNumber: number | null
+    sourceRecordId: string | null
+    originalField: string | null
+    standardField: string | null
+    originalValue: string | null
+    suggestedValue: string | null
+    finalValue: string | null
+    originalCode: string | null
+    standardCode: string | null
+    codeSystem: string | null
+    codeVersion: string | null
+    valueSet: string | null
+    mappingRuleId: string | null
+    mappingRuleVersion: string | null
+    sourceDocument: string | null
+    sourceSection: string | null
+    operationSource: string | null
+    operationType: string | null
+    reviewStatus: string | null
+    reviewDecision: string | null
+    reviewerId: string | null
+    reviewedAt: Date | null
+    reviewComment: string | null
+    parentEventId: string | null
+    createdAt: Date | null
+  }
+
+  export type QualityAuditEventMaxAggregateOutputType = {
+    id: string | null
+    taskId: string | null
+    eventType: string | null
+    uploadBatchId: string | null
+    sourceFileName: string | null
+    sourceSheet: string | null
+    sourceRowNumber: number | null
+    sourceRecordId: string | null
+    originalField: string | null
+    standardField: string | null
+    originalValue: string | null
+    suggestedValue: string | null
+    finalValue: string | null
+    originalCode: string | null
+    standardCode: string | null
+    codeSystem: string | null
+    codeVersion: string | null
+    valueSet: string | null
+    mappingRuleId: string | null
+    mappingRuleVersion: string | null
+    sourceDocument: string | null
+    sourceSection: string | null
+    operationSource: string | null
+    operationType: string | null
+    reviewStatus: string | null
+    reviewDecision: string | null
+    reviewerId: string | null
+    reviewedAt: Date | null
+    reviewComment: string | null
+    parentEventId: string | null
+    createdAt: Date | null
+  }
+
+  export type QualityAuditEventCountAggregateOutputType = {
+    id: number
+    taskId: number
+    eventType: number
+    uploadBatchId: number
+    sourceFileName: number
+    sourceSheet: number
+    sourceRowNumber: number
+    sourceRecordId: number
+    originalField: number
+    standardField: number
+    originalValue: number
+    suggestedValue: number
+    finalValue: number
+    originalCode: number
+    standardCode: number
+    codeSystem: number
+    codeVersion: number
+    valueSet: number
+    mappingRuleId: number
+    mappingRuleVersion: number
+    evidenceReferenceIds: number
+    sourceDocument: number
+    sourceSection: number
+    operationSource: number
+    operationType: number
+    reviewStatus: number
+    reviewDecision: number
+    reviewerId: number
+    reviewedAt: number
+    reviewComment: number
+    parentEventId: number
+    payload: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type QualityAuditEventAvgAggregateInputType = {
+    sourceRowNumber?: true
+  }
+
+  export type QualityAuditEventSumAggregateInputType = {
+    sourceRowNumber?: true
+  }
+
+  export type QualityAuditEventMinAggregateInputType = {
+    id?: true
+    taskId?: true
+    eventType?: true
+    uploadBatchId?: true
+    sourceFileName?: true
+    sourceSheet?: true
+    sourceRowNumber?: true
+    sourceRecordId?: true
+    originalField?: true
+    standardField?: true
+    originalValue?: true
+    suggestedValue?: true
+    finalValue?: true
+    originalCode?: true
+    standardCode?: true
+    codeSystem?: true
+    codeVersion?: true
+    valueSet?: true
+    mappingRuleId?: true
+    mappingRuleVersion?: true
+    sourceDocument?: true
+    sourceSection?: true
+    operationSource?: true
+    operationType?: true
+    reviewStatus?: true
+    reviewDecision?: true
+    reviewerId?: true
+    reviewedAt?: true
+    reviewComment?: true
+    parentEventId?: true
+    createdAt?: true
+  }
+
+  export type QualityAuditEventMaxAggregateInputType = {
+    id?: true
+    taskId?: true
+    eventType?: true
+    uploadBatchId?: true
+    sourceFileName?: true
+    sourceSheet?: true
+    sourceRowNumber?: true
+    sourceRecordId?: true
+    originalField?: true
+    standardField?: true
+    originalValue?: true
+    suggestedValue?: true
+    finalValue?: true
+    originalCode?: true
+    standardCode?: true
+    codeSystem?: true
+    codeVersion?: true
+    valueSet?: true
+    mappingRuleId?: true
+    mappingRuleVersion?: true
+    sourceDocument?: true
+    sourceSection?: true
+    operationSource?: true
+    operationType?: true
+    reviewStatus?: true
+    reviewDecision?: true
+    reviewerId?: true
+    reviewedAt?: true
+    reviewComment?: true
+    parentEventId?: true
+    createdAt?: true
+  }
+
+  export type QualityAuditEventCountAggregateInputType = {
+    id?: true
+    taskId?: true
+    eventType?: true
+    uploadBatchId?: true
+    sourceFileName?: true
+    sourceSheet?: true
+    sourceRowNumber?: true
+    sourceRecordId?: true
+    originalField?: true
+    standardField?: true
+    originalValue?: true
+    suggestedValue?: true
+    finalValue?: true
+    originalCode?: true
+    standardCode?: true
+    codeSystem?: true
+    codeVersion?: true
+    valueSet?: true
+    mappingRuleId?: true
+    mappingRuleVersion?: true
+    evidenceReferenceIds?: true
+    sourceDocument?: true
+    sourceSection?: true
+    operationSource?: true
+    operationType?: true
+    reviewStatus?: true
+    reviewDecision?: true
+    reviewerId?: true
+    reviewedAt?: true
+    reviewComment?: true
+    parentEventId?: true
+    payload?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type QualityAuditEventAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which QualityAuditEvent to aggregate.
+     */
+    where?: QualityAuditEventWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     *
+     * Determine the order of QualityAuditEvents to fetch.
+     */
+    orderBy?: QualityAuditEventOrderByWithRelationInput | QualityAuditEventOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     *
+     * Sets the start position
+     */
+    cursor?: QualityAuditEventWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Take `±n` QualityAuditEvents from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Skip the first `n` QualityAuditEvents.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Count returned QualityAuditEvents
+    **/
+    _count?: true | QualityAuditEventCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Select which fields to average
+    **/
+    _avg?: QualityAuditEventAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Select which fields to sum
+    **/
+    _sum?: QualityAuditEventSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Select which fields to find the minimum value
+    **/
+    _min?: QualityAuditEventMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     *
+     * Select which fields to find the maximum value
+    **/
+    _max?: QualityAuditEventMaxAggregateInputType
+  }
+
+  export type GetQualityAuditEventAggregateType<T extends QualityAuditEventAggregateArgs> = {
+        [P in keyof T & keyof AggregateQualityAuditEvent]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateQualityAuditEvent[P]>
+      : GetScalarType<T[P], AggregateQualityAuditEvent[P]>
+  }
+
+
+
+
+  export type QualityAuditEventGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: QualityAuditEventWhereInput
+    orderBy?: QualityAuditEventOrderByWithAggregationInput | QualityAuditEventOrderByWithAggregationInput[]
+    by: QualityAuditEventScalarFieldEnum[] | QualityAuditEventScalarFieldEnum
+    having?: QualityAuditEventScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: QualityAuditEventCountAggregateInputType | true
+    _avg?: QualityAuditEventAvgAggregateInputType
+    _sum?: QualityAuditEventSumAggregateInputType
+    _min?: QualityAuditEventMinAggregateInputType
+    _max?: QualityAuditEventMaxAggregateInputType
+  }
+
+  export type QualityAuditEventGroupByOutputType = {
+    id: string
+    taskId: string
+    eventType: string
+    uploadBatchId: string | null
+    sourceFileName: string | null
+    sourceSheet: string | null
+    sourceRowNumber: number | null
+    sourceRecordId: string | null
+    originalField: string | null
+    standardField: string | null
+    originalValue: string | null
+    suggestedValue: string | null
+    finalValue: string | null
+    originalCode: string | null
+    standardCode: string | null
+    codeSystem: string | null
+    codeVersion: string | null
+    valueSet: string | null
+    mappingRuleId: string | null
+    mappingRuleVersion: string | null
+    evidenceReferenceIds: JsonValue | null
+    sourceDocument: string | null
+    sourceSection: string | null
+    operationSource: string
+    operationType: string
+    reviewStatus: string
+    reviewDecision: string | null
+    reviewerId: string | null
+    reviewedAt: Date | null
+    reviewComment: string | null
+    parentEventId: string | null
+    payload: JsonValue | null
+    createdAt: Date
+    _count: QualityAuditEventCountAggregateOutputType | null
+    _avg: QualityAuditEventAvgAggregateOutputType | null
+    _sum: QualityAuditEventSumAggregateOutputType | null
+    _min: QualityAuditEventMinAggregateOutputType | null
+    _max: QualityAuditEventMaxAggregateOutputType | null
+  }
+
+  type GetQualityAuditEventGroupByPayload<T extends QualityAuditEventGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<QualityAuditEventGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof QualityAuditEventGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], QualityAuditEventGroupByOutputType[P]>
+            : GetScalarType<T[P], QualityAuditEventGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type QualityAuditEventSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    taskId?: boolean
+    eventType?: boolean
+    uploadBatchId?: boolean
+    sourceFileName?: boolean
+    sourceSheet?: boolean
+    sourceRowNumber?: boolean
+    sourceRecordId?: boolean
+    originalField?: boolean
+    standardField?: boolean
+    originalValue?: boolean
+    suggestedValue?: boolean
+    finalValue?: boolean
+    originalCode?: boolean
+    standardCode?: boolean
+    codeSystem?: boolean
+    codeVersion?: boolean
+    valueSet?: boolean
+    mappingRuleId?: boolean
+    mappingRuleVersion?: boolean
+    evidenceReferenceIds?: boolean
+    sourceDocument?: boolean
+    sourceSection?: boolean
+    operationSource?: boolean
+    operationType?: boolean
+    reviewStatus?: boolean
+    reviewDecision?: boolean
+    reviewerId?: boolean
+    reviewedAt?: boolean
+    reviewComment?: boolean
+    parentEventId?: boolean
+    payload?: boolean
+    createdAt?: boolean
+    task?: boolean | TravelTaskDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["qualityAuditEvent"]>
+
+  export type QualityAuditEventSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    taskId?: boolean
+    eventType?: boolean
+    uploadBatchId?: boolean
+    sourceFileName?: boolean
+    sourceSheet?: boolean
+    sourceRowNumber?: boolean
+    sourceRecordId?: boolean
+    originalField?: boolean
+    standardField?: boolean
+    originalValue?: boolean
+    suggestedValue?: boolean
+    finalValue?: boolean
+    originalCode?: boolean
+    standardCode?: boolean
+    codeSystem?: boolean
+    codeVersion?: boolean
+    valueSet?: boolean
+    mappingRuleId?: boolean
+    mappingRuleVersion?: boolean
+    evidenceReferenceIds?: boolean
+    sourceDocument?: boolean
+    sourceSection?: boolean
+    operationSource?: boolean
+    operationType?: boolean
+    reviewStatus?: boolean
+    reviewDecision?: boolean
+    reviewerId?: boolean
+    reviewedAt?: boolean
+    reviewComment?: boolean
+    parentEventId?: boolean
+    payload?: boolean
+    createdAt?: boolean
+    task?: boolean | TravelTaskDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["qualityAuditEvent"]>
+
+  export type QualityAuditEventSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    taskId?: boolean
+    eventType?: boolean
+    uploadBatchId?: boolean
+    sourceFileName?: boolean
+    sourceSheet?: boolean
+    sourceRowNumber?: boolean
+    sourceRecordId?: boolean
+    originalField?: boolean
+    standardField?: boolean
+    originalValue?: boolean
+    suggestedValue?: boolean
+    finalValue?: boolean
+    originalCode?: boolean
+    standardCode?: boolean
+    codeSystem?: boolean
+    codeVersion?: boolean
+    valueSet?: boolean
+    mappingRuleId?: boolean
+    mappingRuleVersion?: boolean
+    evidenceReferenceIds?: boolean
+    sourceDocument?: boolean
+    sourceSection?: boolean
+    operationSource?: boolean
+    operationType?: boolean
+    reviewStatus?: boolean
+    reviewDecision?: boolean
+    reviewerId?: boolean
+    reviewedAt?: boolean
+    reviewComment?: boolean
+    parentEventId?: boolean
+    payload?: boolean
+    createdAt?: boolean
+    task?: boolean | TravelTaskDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["qualityAuditEvent"]>
+
+  export type QualityAuditEventSelectScalar = {
+    id?: boolean
+    taskId?: boolean
+    eventType?: boolean
+    uploadBatchId?: boolean
+    sourceFileName?: boolean
+    sourceSheet?: boolean
+    sourceRowNumber?: boolean
+    sourceRecordId?: boolean
+    originalField?: boolean
+    standardField?: boolean
+    originalValue?: boolean
+    suggestedValue?: boolean
+    finalValue?: boolean
+    originalCode?: boolean
+    standardCode?: boolean
+    codeSystem?: boolean
+    codeVersion?: boolean
+    valueSet?: boolean
+    mappingRuleId?: boolean
+    mappingRuleVersion?: boolean
+    evidenceReferenceIds?: boolean
+    sourceDocument?: boolean
+    sourceSection?: boolean
+    operationSource?: boolean
+    operationType?: boolean
+    reviewStatus?: boolean
+    reviewDecision?: boolean
+    reviewerId?: boolean
+    reviewedAt?: boolean
+    reviewComment?: boolean
+    parentEventId?: boolean
+    payload?: boolean
+    createdAt?: boolean
+  }
+
+  export type QualityAuditEventOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "taskId" | "eventType" | "uploadBatchId" | "sourceFileName" | "sourceSheet" | "sourceRowNumber" | "sourceRecordId" | "originalField" | "standardField" | "originalValue" | "suggestedValue" | "finalValue" | "originalCode" | "standardCode" | "codeSystem" | "codeVersion" | "valueSet" | "mappingRuleId" | "mappingRuleVersion" | "evidenceReferenceIds" | "sourceDocument" | "sourceSection" | "operationSource" | "operationType" | "reviewStatus" | "reviewDecision" | "reviewerId" | "reviewedAt" | "reviewComment" | "parentEventId" | "payload" | "createdAt", ExtArgs["result"]["qualityAuditEvent"]>
+  export type QualityAuditEventInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    task?: boolean | TravelTaskDefaultArgs<ExtArgs>
+  }
+  export type QualityAuditEventIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    task?: boolean | TravelTaskDefaultArgs<ExtArgs>
+  }
+  export type QualityAuditEventIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    task?: boolean | TravelTaskDefaultArgs<ExtArgs>
+  }
+
+  export type $QualityAuditEventPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "QualityAuditEvent"
+    objects: {
+      task: Prisma.$TravelTaskPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      taskId: string
+      eventType: string
+      uploadBatchId: string | null
+      sourceFileName: string | null
+      sourceSheet: string | null
+      sourceRowNumber: number | null
+      sourceRecordId: string | null
+      originalField: string | null
+      standardField: string | null
+      originalValue: string | null
+      suggestedValue: string | null
+      finalValue: string | null
+      originalCode: string | null
+      standardCode: string | null
+      codeSystem: string | null
+      codeVersion: string | null
+      valueSet: string | null
+      mappingRuleId: string | null
+      mappingRuleVersion: string | null
+      evidenceReferenceIds: Prisma.JsonValue | null
+      sourceDocument: string | null
+      sourceSection: string | null
+      operationSource: string
+      operationType: string
+      reviewStatus: string
+      reviewDecision: string | null
+      reviewerId: string | null
+      reviewedAt: Date | null
+      reviewComment: string | null
+      parentEventId: string | null
+      payload: Prisma.JsonValue | null
+      createdAt: Date
+    }, ExtArgs["result"]["qualityAuditEvent"]>
+    composites: {}
+  }
+
+  type QualityAuditEventGetPayload<S extends boolean | null | undefined | QualityAuditEventDefaultArgs> = $Result.GetResult<Prisma.$QualityAuditEventPayload, S>
+
+  type QualityAuditEventCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<QualityAuditEventFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: QualityAuditEventCountAggregateInputType | true
+    }
+
+  export interface QualityAuditEventDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['QualityAuditEvent'], meta: { name: 'QualityAuditEvent' } }
+    /**
+     * Find zero or one QualityAuditEvent that matches the filter.
+     * @param {QualityAuditEventFindUniqueArgs} args - Arguments to find a QualityAuditEvent
+     * @example
+     * // Get one QualityAuditEvent
+     * const qualityAuditEvent = await prisma.qualityAuditEvent.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends QualityAuditEventFindUniqueArgs>(args: SelectSubset<T, QualityAuditEventFindUniqueArgs<ExtArgs>>): Prisma__QualityAuditEventClient<$Result.GetResult<Prisma.$QualityAuditEventPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one QualityAuditEvent that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {QualityAuditEventFindUniqueOrThrowArgs} args - Arguments to find a QualityAuditEvent
+     * @example
+     * // Get one QualityAuditEvent
+     * const qualityAuditEvent = await prisma.qualityAuditEvent.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends QualityAuditEventFindUniqueOrThrowArgs>(args: SelectSubset<T, QualityAuditEventFindUniqueOrThrowArgs<ExtArgs>>): Prisma__QualityAuditEventClient<$Result.GetResult<Prisma.$QualityAuditEventPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first QualityAuditEvent that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {QualityAuditEventFindFirstArgs} args - Arguments to find a QualityAuditEvent
+     * @example
+     * // Get one QualityAuditEvent
+     * const qualityAuditEvent = await prisma.qualityAuditEvent.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends QualityAuditEventFindFirstArgs>(args?: SelectSubset<T, QualityAuditEventFindFirstArgs<ExtArgs>>): Prisma__QualityAuditEventClient<$Result.GetResult<Prisma.$QualityAuditEventPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first QualityAuditEvent that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {QualityAuditEventFindFirstOrThrowArgs} args - Arguments to find a QualityAuditEvent
+     * @example
+     * // Get one QualityAuditEvent
+     * const qualityAuditEvent = await prisma.qualityAuditEvent.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends QualityAuditEventFindFirstOrThrowArgs>(args?: SelectSubset<T, QualityAuditEventFindFirstOrThrowArgs<ExtArgs>>): Prisma__QualityAuditEventClient<$Result.GetResult<Prisma.$QualityAuditEventPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more QualityAuditEvents that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {QualityAuditEventFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all QualityAuditEvents
+     * const qualityAuditEvents = await prisma.qualityAuditEvent.findMany()
+     *
+     * // Get first 10 QualityAuditEvents
+     * const qualityAuditEvents = await prisma.qualityAuditEvent.findMany({ take: 10 })
+     *
+     * // Only select the `id`
+     * const qualityAuditEventWithIdOnly = await prisma.qualityAuditEvent.findMany({ select: { id: true } })
+     *
+     */
+    findMany<T extends QualityAuditEventFindManyArgs>(args?: SelectSubset<T, QualityAuditEventFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$QualityAuditEventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a QualityAuditEvent.
+     * @param {QualityAuditEventCreateArgs} args - Arguments to create a QualityAuditEvent.
+     * @example
+     * // Create one QualityAuditEvent
+     * const QualityAuditEvent = await prisma.qualityAuditEvent.create({
+     *   data: {
+     *     // ... data to create a QualityAuditEvent
+     *   }
+     * })
+     *
+     */
+    create<T extends QualityAuditEventCreateArgs>(args: SelectSubset<T, QualityAuditEventCreateArgs<ExtArgs>>): Prisma__QualityAuditEventClient<$Result.GetResult<Prisma.$QualityAuditEventPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many QualityAuditEvents.
+     * @param {QualityAuditEventCreateManyArgs} args - Arguments to create many QualityAuditEvents.
+     * @example
+     * // Create many QualityAuditEvents
+     * const qualityAuditEvent = await prisma.qualityAuditEvent.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *
+     */
+    createMany<T extends QualityAuditEventCreateManyArgs>(args?: SelectSubset<T, QualityAuditEventCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many QualityAuditEvents and returns the data saved in the database.
+     * @param {QualityAuditEventCreateManyAndReturnArgs} args - Arguments to create many QualityAuditEvents.
+     * @example
+     * // Create many QualityAuditEvents
+     * const qualityAuditEvent = await prisma.qualityAuditEvent.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *
+     * // Create many QualityAuditEvents and only return the `id`
+     * const qualityAuditEventWithIdOnly = await prisma.qualityAuditEvent.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     *
+     */
+    createManyAndReturn<T extends QualityAuditEventCreateManyAndReturnArgs>(args?: SelectSubset<T, QualityAuditEventCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$QualityAuditEventPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a QualityAuditEvent.
+     * @param {QualityAuditEventDeleteArgs} args - Arguments to delete one QualityAuditEvent.
+     * @example
+     * // Delete one QualityAuditEvent
+     * const QualityAuditEvent = await prisma.qualityAuditEvent.delete({
+     *   where: {
+     *     // ... filter to delete one QualityAuditEvent
+     *   }
+     * })
+     *
+     */
+    delete<T extends QualityAuditEventDeleteArgs>(args: SelectSubset<T, QualityAuditEventDeleteArgs<ExtArgs>>): Prisma__QualityAuditEventClient<$Result.GetResult<Prisma.$QualityAuditEventPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one QualityAuditEvent.
+     * @param {QualityAuditEventUpdateArgs} args - Arguments to update one QualityAuditEvent.
+     * @example
+     * // Update one QualityAuditEvent
+     * const qualityAuditEvent = await prisma.qualityAuditEvent.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     *
+     */
+    update<T extends QualityAuditEventUpdateArgs>(args: SelectSubset<T, QualityAuditEventUpdateArgs<ExtArgs>>): Prisma__QualityAuditEventClient<$Result.GetResult<Prisma.$QualityAuditEventPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more QualityAuditEvents.
+     * @param {QualityAuditEventDeleteManyArgs} args - Arguments to filter QualityAuditEvents to delete.
+     * @example
+     * // Delete a few QualityAuditEvents
+     * const { count } = await prisma.qualityAuditEvent.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     *
+     */
+    deleteMany<T extends QualityAuditEventDeleteManyArgs>(args?: SelectSubset<T, QualityAuditEventDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more QualityAuditEvents.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {QualityAuditEventUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many QualityAuditEvents
+     * const qualityAuditEvent = await prisma.qualityAuditEvent.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     *
+     */
+    updateMany<T extends QualityAuditEventUpdateManyArgs>(args: SelectSubset<T, QualityAuditEventUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more QualityAuditEvents and returns the data updated in the database.
+     * @param {QualityAuditEventUpdateManyAndReturnArgs} args - Arguments to update many QualityAuditEvents.
+     * @example
+     * // Update many QualityAuditEvents
+     * const qualityAuditEvent = await prisma.qualityAuditEvent.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *
+     * // Update zero or more QualityAuditEvents and only return the `id`
+     * const qualityAuditEventWithIdOnly = await prisma.qualityAuditEvent.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     *
+     */
+    updateManyAndReturn<T extends QualityAuditEventUpdateManyAndReturnArgs>(args: SelectSubset<T, QualityAuditEventUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$QualityAuditEventPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one QualityAuditEvent.
+     * @param {QualityAuditEventUpsertArgs} args - Arguments to update or create a QualityAuditEvent.
+     * @example
+     * // Update or create a QualityAuditEvent
+     * const qualityAuditEvent = await prisma.qualityAuditEvent.upsert({
+     *   create: {
+     *     // ... data to create a QualityAuditEvent
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the QualityAuditEvent we want to update
+     *   }
+     * })
+     */
+    upsert<T extends QualityAuditEventUpsertArgs>(args: SelectSubset<T, QualityAuditEventUpsertArgs<ExtArgs>>): Prisma__QualityAuditEventClient<$Result.GetResult<Prisma.$QualityAuditEventPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of QualityAuditEvents.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {QualityAuditEventCountArgs} args - Arguments to filter QualityAuditEvents to count.
+     * @example
+     * // Count the number of QualityAuditEvents
+     * const count = await prisma.qualityAuditEvent.count({
+     *   where: {
+     *     // ... the filter for the QualityAuditEvents we want to count
+     *   }
+     * })
+    **/
+    count<T extends QualityAuditEventCountArgs>(
+      args?: Subset<T, QualityAuditEventCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], QualityAuditEventCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a QualityAuditEvent.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {QualityAuditEventAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends QualityAuditEventAggregateArgs>(args: Subset<T, QualityAuditEventAggregateArgs>): Prisma.PrismaPromise<GetQualityAuditEventAggregateType<T>>
+
+    /**
+     * Group by QualityAuditEvent.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {QualityAuditEventGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     *
+    **/
+    groupBy<
+      T extends QualityAuditEventGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: QualityAuditEventGroupByArgs['orderBy'] }
+        : { orderBy?: QualityAuditEventGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, QualityAuditEventGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetQualityAuditEventGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the QualityAuditEvent model
+   */
+  readonly fields: QualityAuditEventFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for QualityAuditEvent.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__QualityAuditEventClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    task<T extends TravelTaskDefaultArgs<ExtArgs> = {}>(args?: Subset<T, TravelTaskDefaultArgs<ExtArgs>>): Prisma__TravelTaskClient<$Result.GetResult<Prisma.$TravelTaskPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the QualityAuditEvent model
+   */
+  interface QualityAuditEventFieldRefs {
+    readonly id: FieldRef<"QualityAuditEvent", 'String'>
+    readonly taskId: FieldRef<"QualityAuditEvent", 'String'>
+    readonly eventType: FieldRef<"QualityAuditEvent", 'String'>
+    readonly uploadBatchId: FieldRef<"QualityAuditEvent", 'String'>
+    readonly sourceFileName: FieldRef<"QualityAuditEvent", 'String'>
+    readonly sourceSheet: FieldRef<"QualityAuditEvent", 'String'>
+    readonly sourceRowNumber: FieldRef<"QualityAuditEvent", 'Int'>
+    readonly sourceRecordId: FieldRef<"QualityAuditEvent", 'String'>
+    readonly originalField: FieldRef<"QualityAuditEvent", 'String'>
+    readonly standardField: FieldRef<"QualityAuditEvent", 'String'>
+    readonly originalValue: FieldRef<"QualityAuditEvent", 'String'>
+    readonly suggestedValue: FieldRef<"QualityAuditEvent", 'String'>
+    readonly finalValue: FieldRef<"QualityAuditEvent", 'String'>
+    readonly originalCode: FieldRef<"QualityAuditEvent", 'String'>
+    readonly standardCode: FieldRef<"QualityAuditEvent", 'String'>
+    readonly codeSystem: FieldRef<"QualityAuditEvent", 'String'>
+    readonly codeVersion: FieldRef<"QualityAuditEvent", 'String'>
+    readonly valueSet: FieldRef<"QualityAuditEvent", 'String'>
+    readonly mappingRuleId: FieldRef<"QualityAuditEvent", 'String'>
+    readonly mappingRuleVersion: FieldRef<"QualityAuditEvent", 'String'>
+    readonly evidenceReferenceIds: FieldRef<"QualityAuditEvent", 'Json'>
+    readonly sourceDocument: FieldRef<"QualityAuditEvent", 'String'>
+    readonly sourceSection: FieldRef<"QualityAuditEvent", 'String'>
+    readonly operationSource: FieldRef<"QualityAuditEvent", 'String'>
+    readonly operationType: FieldRef<"QualityAuditEvent", 'String'>
+    readonly reviewStatus: FieldRef<"QualityAuditEvent", 'String'>
+    readonly reviewDecision: FieldRef<"QualityAuditEvent", 'String'>
+    readonly reviewerId: FieldRef<"QualityAuditEvent", 'String'>
+    readonly reviewedAt: FieldRef<"QualityAuditEvent", 'DateTime'>
+    readonly reviewComment: FieldRef<"QualityAuditEvent", 'String'>
+    readonly parentEventId: FieldRef<"QualityAuditEvent", 'String'>
+    readonly payload: FieldRef<"QualityAuditEvent", 'Json'>
+    readonly createdAt: FieldRef<"QualityAuditEvent", 'DateTime'>
+  }
+
+
+  // Custom InputTypes
+  /**
+   * QualityAuditEvent findUnique
+   */
+  export type QualityAuditEventFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the QualityAuditEvent
+     */
+    select?: QualityAuditEventSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the QualityAuditEvent
+     */
+    omit?: QualityAuditEventOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: QualityAuditEventInclude<ExtArgs> | null
+    /**
+     * Filter, which QualityAuditEvent to fetch.
+     */
+    where: QualityAuditEventWhereUniqueInput
+  }
+
+  /**
+   * QualityAuditEvent findUniqueOrThrow
+   */
+  export type QualityAuditEventFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the QualityAuditEvent
+     */
+    select?: QualityAuditEventSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the QualityAuditEvent
+     */
+    omit?: QualityAuditEventOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: QualityAuditEventInclude<ExtArgs> | null
+    /**
+     * Filter, which QualityAuditEvent to fetch.
+     */
+    where: QualityAuditEventWhereUniqueInput
+  }
+
+  /**
+   * QualityAuditEvent findFirst
+   */
+  export type QualityAuditEventFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the QualityAuditEvent
+     */
+    select?: QualityAuditEventSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the QualityAuditEvent
+     */
+    omit?: QualityAuditEventOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: QualityAuditEventInclude<ExtArgs> | null
+    /**
+     * Filter, which QualityAuditEvent to fetch.
+     */
+    where?: QualityAuditEventWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     *
+     * Determine the order of QualityAuditEvents to fetch.
+     */
+    orderBy?: QualityAuditEventOrderByWithRelationInput | QualityAuditEventOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     *
+     * Sets the position for searching for QualityAuditEvents.
+     */
+    cursor?: QualityAuditEventWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Take `±n` QualityAuditEvents from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Skip the first `n` QualityAuditEvents.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     *
+     * Filter by unique combinations of QualityAuditEvents.
+     */
+    distinct?: QualityAuditEventScalarFieldEnum | QualityAuditEventScalarFieldEnum[]
+  }
+
+  /**
+   * QualityAuditEvent findFirstOrThrow
+   */
+  export type QualityAuditEventFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the QualityAuditEvent
+     */
+    select?: QualityAuditEventSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the QualityAuditEvent
+     */
+    omit?: QualityAuditEventOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: QualityAuditEventInclude<ExtArgs> | null
+    /**
+     * Filter, which QualityAuditEvent to fetch.
+     */
+    where?: QualityAuditEventWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     *
+     * Determine the order of QualityAuditEvents to fetch.
+     */
+    orderBy?: QualityAuditEventOrderByWithRelationInput | QualityAuditEventOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     *
+     * Sets the position for searching for QualityAuditEvents.
+     */
+    cursor?: QualityAuditEventWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Take `±n` QualityAuditEvents from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Skip the first `n` QualityAuditEvents.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     *
+     * Filter by unique combinations of QualityAuditEvents.
+     */
+    distinct?: QualityAuditEventScalarFieldEnum | QualityAuditEventScalarFieldEnum[]
+  }
+
+  /**
+   * QualityAuditEvent findMany
+   */
+  export type QualityAuditEventFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the QualityAuditEvent
+     */
+    select?: QualityAuditEventSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the QualityAuditEvent
+     */
+    omit?: QualityAuditEventOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: QualityAuditEventInclude<ExtArgs> | null
+    /**
+     * Filter, which QualityAuditEvents to fetch.
+     */
+    where?: QualityAuditEventWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     *
+     * Determine the order of QualityAuditEvents to fetch.
+     */
+    orderBy?: QualityAuditEventOrderByWithRelationInput | QualityAuditEventOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     *
+     * Sets the position for listing QualityAuditEvents.
+     */
+    cursor?: QualityAuditEventWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Take `±n` QualityAuditEvents from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     *
+     * Skip the first `n` QualityAuditEvents.
+     */
+    skip?: number
+    distinct?: QualityAuditEventScalarFieldEnum | QualityAuditEventScalarFieldEnum[]
+  }
+
+  /**
+   * QualityAuditEvent create
+   */
+  export type QualityAuditEventCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the QualityAuditEvent
+     */
+    select?: QualityAuditEventSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the QualityAuditEvent
+     */
+    omit?: QualityAuditEventOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: QualityAuditEventInclude<ExtArgs> | null
+    /**
+     * The data needed to create a QualityAuditEvent.
+     */
+    data: XOR<QualityAuditEventCreateInput, QualityAuditEventUncheckedCreateInput>
+  }
+
+  /**
+   * QualityAuditEvent createMany
+   */
+  export type QualityAuditEventCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many QualityAuditEvents.
+     */
+    data: QualityAuditEventCreateManyInput | QualityAuditEventCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * QualityAuditEvent createManyAndReturn
+   */
+  export type QualityAuditEventCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the QualityAuditEvent
+     */
+    select?: QualityAuditEventSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the QualityAuditEvent
+     */
+    omit?: QualityAuditEventOmit<ExtArgs> | null
+    /**
+     * The data used to create many QualityAuditEvents.
+     */
+    data: QualityAuditEventCreateManyInput | QualityAuditEventCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: QualityAuditEventIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * QualityAuditEvent update
+   */
+  export type QualityAuditEventUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the QualityAuditEvent
+     */
+    select?: QualityAuditEventSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the QualityAuditEvent
+     */
+    omit?: QualityAuditEventOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: QualityAuditEventInclude<ExtArgs> | null
+    /**
+     * The data needed to update a QualityAuditEvent.
+     */
+    data: XOR<QualityAuditEventUpdateInput, QualityAuditEventUncheckedUpdateInput>
+    /**
+     * Choose, which QualityAuditEvent to update.
+     */
+    where: QualityAuditEventWhereUniqueInput
+  }
+
+  /**
+   * QualityAuditEvent updateMany
+   */
+  export type QualityAuditEventUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update QualityAuditEvents.
+     */
+    data: XOR<QualityAuditEventUpdateManyMutationInput, QualityAuditEventUncheckedUpdateManyInput>
+    /**
+     * Filter which QualityAuditEvents to update
+     */
+    where?: QualityAuditEventWhereInput
+    /**
+     * Limit how many QualityAuditEvents to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * QualityAuditEvent updateManyAndReturn
+   */
+  export type QualityAuditEventUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the QualityAuditEvent
+     */
+    select?: QualityAuditEventSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the QualityAuditEvent
+     */
+    omit?: QualityAuditEventOmit<ExtArgs> | null
+    /**
+     * The data used to update QualityAuditEvents.
+     */
+    data: XOR<QualityAuditEventUpdateManyMutationInput, QualityAuditEventUncheckedUpdateManyInput>
+    /**
+     * Filter which QualityAuditEvents to update
+     */
+    where?: QualityAuditEventWhereInput
+    /**
+     * Limit how many QualityAuditEvents to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: QualityAuditEventIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * QualityAuditEvent upsert
+   */
+  export type QualityAuditEventUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the QualityAuditEvent
+     */
+    select?: QualityAuditEventSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the QualityAuditEvent
+     */
+    omit?: QualityAuditEventOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: QualityAuditEventInclude<ExtArgs> | null
+    /**
+     * The filter to search for the QualityAuditEvent to update in case it exists.
+     */
+    where: QualityAuditEventWhereUniqueInput
+    /**
+     * In case the QualityAuditEvent found by the `where` argument doesn't exist, create a new QualityAuditEvent with this data.
+     */
+    create: XOR<QualityAuditEventCreateInput, QualityAuditEventUncheckedCreateInput>
+    /**
+     * In case the QualityAuditEvent was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<QualityAuditEventUpdateInput, QualityAuditEventUncheckedUpdateInput>
+  }
+
+  /**
+   * QualityAuditEvent delete
+   */
+  export type QualityAuditEventDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the QualityAuditEvent
+     */
+    select?: QualityAuditEventSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the QualityAuditEvent
+     */
+    omit?: QualityAuditEventOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: QualityAuditEventInclude<ExtArgs> | null
+    /**
+     * Filter which QualityAuditEvent to delete.
+     */
+    where: QualityAuditEventWhereUniqueInput
+  }
+
+  /**
+   * QualityAuditEvent deleteMany
+   */
+  export type QualityAuditEventDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which QualityAuditEvents to delete
+     */
+    where?: QualityAuditEventWhereInput
+    /**
+     * Limit how many QualityAuditEvents to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * QualityAuditEvent without action
+   */
+  export type QualityAuditEventDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the QualityAuditEvent
+     */
+    select?: QualityAuditEventSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the QualityAuditEvent
+     */
+    omit?: QualityAuditEventOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: QualityAuditEventInclude<ExtArgs> | null
+  }
+
+
+  /**
    * Enums
    */
 
@@ -5551,6 +8469,37 @@ export namespace Prisma {
   export type FieldGovernanceRuleScalarFieldEnum = (typeof FieldGovernanceRuleScalarFieldEnum)[keyof typeof FieldGovernanceRuleScalarFieldEnum]
 
 
+  export const ReferenceRuleScalarFieldEnum: {
+    id: 'id',
+    ruleId: 'ruleId',
+    domain: 'domain',
+    canonicalField: 'canonicalField',
+    fieldZhName: 'fieldZhName',
+    fieldGroup: 'fieldGroup',
+    ruleCategory: 'ruleCategory',
+    ruleType: 'ruleType',
+    originalValue: 'originalValue',
+    standardValue: 'standardValue',
+    standardMeaning: 'standardMeaning',
+    code: 'code',
+    codeSystem: 'codeSystem',
+    codeVersion: 'codeVersion',
+    sourceName: 'sourceName',
+    sourceDocument: 'sourceDocument',
+    sourceSection: 'sourceSection',
+    severity: 'severity',
+    severityBasis: 'severityBasis',
+    suggestedAction: 'suggestedAction',
+    requiresReview: 'requiresReview',
+    aliases: 'aliases',
+    evidence: 'evidence',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type ReferenceRuleScalarFieldEnum = (typeof ReferenceRuleScalarFieldEnum)[keyof typeof ReferenceRuleScalarFieldEnum]
+
+
   export const TravelTaskScalarFieldEnum: {
     id: 'id',
     userInput: 'userInput',
@@ -5574,6 +8523,45 @@ export namespace Prisma {
   };
 
   export type TravelTaskLogScalarFieldEnum = (typeof TravelTaskLogScalarFieldEnum)[keyof typeof TravelTaskLogScalarFieldEnum]
+
+
+  export const QualityAuditEventScalarFieldEnum: {
+    id: 'id',
+    taskId: 'taskId',
+    eventType: 'eventType',
+    uploadBatchId: 'uploadBatchId',
+    sourceFileName: 'sourceFileName',
+    sourceSheet: 'sourceSheet',
+    sourceRowNumber: 'sourceRowNumber',
+    sourceRecordId: 'sourceRecordId',
+    originalField: 'originalField',
+    standardField: 'standardField',
+    originalValue: 'originalValue',
+    suggestedValue: 'suggestedValue',
+    finalValue: 'finalValue',
+    originalCode: 'originalCode',
+    standardCode: 'standardCode',
+    codeSystem: 'codeSystem',
+    codeVersion: 'codeVersion',
+    valueSet: 'valueSet',
+    mappingRuleId: 'mappingRuleId',
+    mappingRuleVersion: 'mappingRuleVersion',
+    evidenceReferenceIds: 'evidenceReferenceIds',
+    sourceDocument: 'sourceDocument',
+    sourceSection: 'sourceSection',
+    operationSource: 'operationSource',
+    operationType: 'operationType',
+    reviewStatus: 'reviewStatus',
+    reviewDecision: 'reviewDecision',
+    reviewerId: 'reviewerId',
+    reviewedAt: 'reviewedAt',
+    reviewComment: 'reviewComment',
+    parentEventId: 'parentEventId',
+    payload: 'payload',
+    createdAt: 'createdAt'
+  };
+
+  export type QualityAuditEventScalarFieldEnum = (typeof QualityAuditEventScalarFieldEnum)[keyof typeof QualityAuditEventScalarFieldEnum]
 
 
   export const SortOrder: {
@@ -5626,84 +8614,91 @@ export namespace Prisma {
    * Reference to a field of type 'String'
    */
   export type StringFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'String'>
-    
+
 
 
   /**
    * Reference to a field of type 'String[]'
    */
   export type ListStringFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'String[]'>
-    
+
 
 
   /**
    * Reference to a field of type 'DateTime'
    */
   export type DateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DateTime'>
-    
+
 
 
   /**
    * Reference to a field of type 'DateTime[]'
    */
   export type ListDateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DateTime[]'>
-    
+
 
 
   /**
    * Reference to a field of type 'Int'
    */
   export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int'>
-    
+
 
 
   /**
    * Reference to a field of type 'Int[]'
    */
   export type ListIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int[]'>
-    
 
-
-  /**
-   * Reference to a field of type 'BigInt'
-   */
-  export type BigIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BigInt'>
-    
 
 
   /**
-   * Reference to a field of type 'BigInt[]'
+   * Reference to a field of type 'Boolean'
    */
-  export type ListBigIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BigInt[]'>
-    
+  export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
+
 
 
   /**
    * Reference to a field of type 'Json'
    */
   export type JsonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Json'>
-    
+
 
 
   /**
    * Reference to a field of type 'QueryMode'
    */
   export type EnumQueryModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'QueryMode'>
-    
+
+
+
+  /**
+   * Reference to a field of type 'BigInt'
+   */
+  export type BigIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BigInt'>
+
+
+
+  /**
+   * Reference to a field of type 'BigInt[]'
+   */
+  export type ListBigIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BigInt[]'>
+
 
 
   /**
    * Reference to a field of type 'Float'
    */
   export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float'>
-    
+
 
 
   /**
    * Reference to a field of type 'Float[]'
    */
   export type ListFloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float[]'>
-    
+
   /**
    * Deep Input Types
    */
@@ -5860,6 +8855,158 @@ export namespace Prisma {
     updatedAt?: DateTimeWithAggregatesFilter<"FieldGovernanceRule"> | Date | string
   }
 
+  export type ReferenceRuleWhereInput = {
+    AND?: ReferenceRuleWhereInput | ReferenceRuleWhereInput[]
+    OR?: ReferenceRuleWhereInput[]
+    NOT?: ReferenceRuleWhereInput | ReferenceRuleWhereInput[]
+    id?: UuidFilter<"ReferenceRule"> | string
+    ruleId?: StringFilter<"ReferenceRule"> | string
+    domain?: StringFilter<"ReferenceRule"> | string
+    canonicalField?: StringFilter<"ReferenceRule"> | string
+    fieldZhName?: StringNullableFilter<"ReferenceRule"> | string | null
+    fieldGroup?: StringNullableFilter<"ReferenceRule"> | string | null
+    ruleCategory?: StringNullableFilter<"ReferenceRule"> | string | null
+    ruleType?: StringNullableFilter<"ReferenceRule"> | string | null
+    originalValue?: StringNullableFilter<"ReferenceRule"> | string | null
+    standardValue?: StringNullableFilter<"ReferenceRule"> | string | null
+    standardMeaning?: StringNullableFilter<"ReferenceRule"> | string | null
+    code?: StringNullableFilter<"ReferenceRule"> | string | null
+    codeSystem?: StringNullableFilter<"ReferenceRule"> | string | null
+    codeVersion?: StringNullableFilter<"ReferenceRule"> | string | null
+    sourceName?: StringFilter<"ReferenceRule"> | string
+    sourceDocument?: StringNullableFilter<"ReferenceRule"> | string | null
+    sourceSection?: StringNullableFilter<"ReferenceRule"> | string | null
+    severity?: StringNullableFilter<"ReferenceRule"> | string | null
+    severityBasis?: StringNullableFilter<"ReferenceRule"> | string | null
+    suggestedAction?: StringNullableFilter<"ReferenceRule"> | string | null
+    requiresReview?: BoolFilter<"ReferenceRule"> | boolean
+    aliases?: JsonNullableFilter<"ReferenceRule">
+    evidence?: StringNullableFilter<"ReferenceRule"> | string | null
+    createdAt?: DateTimeFilter<"ReferenceRule"> | Date | string
+    updatedAt?: DateTimeFilter<"ReferenceRule"> | Date | string
+  }
+
+  export type ReferenceRuleOrderByWithRelationInput = {
+    id?: SortOrder
+    ruleId?: SortOrder
+    domain?: SortOrder
+    canonicalField?: SortOrder
+    fieldZhName?: SortOrderInput | SortOrder
+    fieldGroup?: SortOrderInput | SortOrder
+    ruleCategory?: SortOrderInput | SortOrder
+    ruleType?: SortOrderInput | SortOrder
+    originalValue?: SortOrderInput | SortOrder
+    standardValue?: SortOrderInput | SortOrder
+    standardMeaning?: SortOrderInput | SortOrder
+    code?: SortOrderInput | SortOrder
+    codeSystem?: SortOrderInput | SortOrder
+    codeVersion?: SortOrderInput | SortOrder
+    sourceName?: SortOrder
+    sourceDocument?: SortOrderInput | SortOrder
+    sourceSection?: SortOrderInput | SortOrder
+    severity?: SortOrderInput | SortOrder
+    severityBasis?: SortOrderInput | SortOrder
+    suggestedAction?: SortOrderInput | SortOrder
+    requiresReview?: SortOrder
+    aliases?: SortOrderInput | SortOrder
+    evidence?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type ReferenceRuleWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    ruleId?: string
+    AND?: ReferenceRuleWhereInput | ReferenceRuleWhereInput[]
+    OR?: ReferenceRuleWhereInput[]
+    NOT?: ReferenceRuleWhereInput | ReferenceRuleWhereInput[]
+    domain?: StringFilter<"ReferenceRule"> | string
+    canonicalField?: StringFilter<"ReferenceRule"> | string
+    fieldZhName?: StringNullableFilter<"ReferenceRule"> | string | null
+    fieldGroup?: StringNullableFilter<"ReferenceRule"> | string | null
+    ruleCategory?: StringNullableFilter<"ReferenceRule"> | string | null
+    ruleType?: StringNullableFilter<"ReferenceRule"> | string | null
+    originalValue?: StringNullableFilter<"ReferenceRule"> | string | null
+    standardValue?: StringNullableFilter<"ReferenceRule"> | string | null
+    standardMeaning?: StringNullableFilter<"ReferenceRule"> | string | null
+    code?: StringNullableFilter<"ReferenceRule"> | string | null
+    codeSystem?: StringNullableFilter<"ReferenceRule"> | string | null
+    codeVersion?: StringNullableFilter<"ReferenceRule"> | string | null
+    sourceName?: StringFilter<"ReferenceRule"> | string
+    sourceDocument?: StringNullableFilter<"ReferenceRule"> | string | null
+    sourceSection?: StringNullableFilter<"ReferenceRule"> | string | null
+    severity?: StringNullableFilter<"ReferenceRule"> | string | null
+    severityBasis?: StringNullableFilter<"ReferenceRule"> | string | null
+    suggestedAction?: StringNullableFilter<"ReferenceRule"> | string | null
+    requiresReview?: BoolFilter<"ReferenceRule"> | boolean
+    aliases?: JsonNullableFilter<"ReferenceRule">
+    evidence?: StringNullableFilter<"ReferenceRule"> | string | null
+    createdAt?: DateTimeFilter<"ReferenceRule"> | Date | string
+    updatedAt?: DateTimeFilter<"ReferenceRule"> | Date | string
+  }, "id" | "ruleId">
+
+  export type ReferenceRuleOrderByWithAggregationInput = {
+    id?: SortOrder
+    ruleId?: SortOrder
+    domain?: SortOrder
+    canonicalField?: SortOrder
+    fieldZhName?: SortOrderInput | SortOrder
+    fieldGroup?: SortOrderInput | SortOrder
+    ruleCategory?: SortOrderInput | SortOrder
+    ruleType?: SortOrderInput | SortOrder
+    originalValue?: SortOrderInput | SortOrder
+    standardValue?: SortOrderInput | SortOrder
+    standardMeaning?: SortOrderInput | SortOrder
+    code?: SortOrderInput | SortOrder
+    codeSystem?: SortOrderInput | SortOrder
+    codeVersion?: SortOrderInput | SortOrder
+    sourceName?: SortOrder
+    sourceDocument?: SortOrderInput | SortOrder
+    sourceSection?: SortOrderInput | SortOrder
+    severity?: SortOrderInput | SortOrder
+    severityBasis?: SortOrderInput | SortOrder
+    suggestedAction?: SortOrderInput | SortOrder
+    requiresReview?: SortOrder
+    aliases?: SortOrderInput | SortOrder
+    evidence?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: ReferenceRuleCountOrderByAggregateInput
+    _max?: ReferenceRuleMaxOrderByAggregateInput
+    _min?: ReferenceRuleMinOrderByAggregateInput
+  }
+
+  export type ReferenceRuleScalarWhereWithAggregatesInput = {
+    AND?: ReferenceRuleScalarWhereWithAggregatesInput | ReferenceRuleScalarWhereWithAggregatesInput[]
+    OR?: ReferenceRuleScalarWhereWithAggregatesInput[]
+    NOT?: ReferenceRuleScalarWhereWithAggregatesInput | ReferenceRuleScalarWhereWithAggregatesInput[]
+    id?: UuidWithAggregatesFilter<"ReferenceRule"> | string
+    ruleId?: StringWithAggregatesFilter<"ReferenceRule"> | string
+    domain?: StringWithAggregatesFilter<"ReferenceRule"> | string
+    canonicalField?: StringWithAggregatesFilter<"ReferenceRule"> | string
+    fieldZhName?: StringNullableWithAggregatesFilter<"ReferenceRule"> | string | null
+    fieldGroup?: StringNullableWithAggregatesFilter<"ReferenceRule"> | string | null
+    ruleCategory?: StringNullableWithAggregatesFilter<"ReferenceRule"> | string | null
+    ruleType?: StringNullableWithAggregatesFilter<"ReferenceRule"> | string | null
+    originalValue?: StringNullableWithAggregatesFilter<"ReferenceRule"> | string | null
+    standardValue?: StringNullableWithAggregatesFilter<"ReferenceRule"> | string | null
+    standardMeaning?: StringNullableWithAggregatesFilter<"ReferenceRule"> | string | null
+    code?: StringNullableWithAggregatesFilter<"ReferenceRule"> | string | null
+    codeSystem?: StringNullableWithAggregatesFilter<"ReferenceRule"> | string | null
+    codeVersion?: StringNullableWithAggregatesFilter<"ReferenceRule"> | string | null
+    sourceName?: StringWithAggregatesFilter<"ReferenceRule"> | string
+    sourceDocument?: StringNullableWithAggregatesFilter<"ReferenceRule"> | string | null
+    sourceSection?: StringNullableWithAggregatesFilter<"ReferenceRule"> | string | null
+    severity?: StringNullableWithAggregatesFilter<"ReferenceRule"> | string | null
+    severityBasis?: StringNullableWithAggregatesFilter<"ReferenceRule"> | string | null
+    suggestedAction?: StringNullableWithAggregatesFilter<"ReferenceRule"> | string | null
+    requiresReview?: BoolWithAggregatesFilter<"ReferenceRule"> | boolean
+    aliases?: JsonNullableWithAggregatesFilter<"ReferenceRule">
+    evidence?: StringNullableWithAggregatesFilter<"ReferenceRule"> | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"ReferenceRule"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"ReferenceRule"> | Date | string
+  }
+
   export type TravelTaskWhereInput = {
     AND?: TravelTaskWhereInput | TravelTaskWhereInput[]
     OR?: TravelTaskWhereInput[]
@@ -5871,6 +9018,7 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"TravelTask"> | Date | string
     updatedAt?: DateTimeFilter<"TravelTask"> | Date | string
     logs?: TravelTaskLogListRelationFilter
+    qualityAuditEvents?: QualityAuditEventListRelationFilter
   }
 
   export type TravelTaskOrderByWithRelationInput = {
@@ -5881,6 +9029,7 @@ export namespace Prisma {
     createdAt?: SortOrder
     updatedAt?: SortOrder
     logs?: TravelTaskLogOrderByRelationAggregateInput
+    qualityAuditEvents?: QualityAuditEventOrderByRelationAggregateInput
   }
 
   export type TravelTaskWhereUniqueInput = Prisma.AtLeast<{
@@ -5894,6 +9043,7 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"TravelTask"> | Date | string
     updatedAt?: DateTimeFilter<"TravelTask"> | Date | string
     logs?: TravelTaskLogListRelationFilter
+    qualityAuditEvents?: QualityAuditEventListRelationFilter
   }, "id">
 
   export type TravelTaskOrderByWithAggregationInput = {
@@ -5985,6 +9135,203 @@ export namespace Prisma {
     message?: StringNullableWithAggregatesFilter<"TravelTaskLog"> | string | null
     payload?: JsonNullableWithAggregatesFilter<"TravelTaskLog">
     createdAt?: DateTimeWithAggregatesFilter<"TravelTaskLog"> | Date | string
+  }
+
+  export type QualityAuditEventWhereInput = {
+    AND?: QualityAuditEventWhereInput | QualityAuditEventWhereInput[]
+    OR?: QualityAuditEventWhereInput[]
+    NOT?: QualityAuditEventWhereInput | QualityAuditEventWhereInput[]
+    id?: UuidFilter<"QualityAuditEvent"> | string
+    taskId?: UuidFilter<"QualityAuditEvent"> | string
+    eventType?: StringFilter<"QualityAuditEvent"> | string
+    uploadBatchId?: StringNullableFilter<"QualityAuditEvent"> | string | null
+    sourceFileName?: StringNullableFilter<"QualityAuditEvent"> | string | null
+    sourceSheet?: StringNullableFilter<"QualityAuditEvent"> | string | null
+    sourceRowNumber?: IntNullableFilter<"QualityAuditEvent"> | number | null
+    sourceRecordId?: StringNullableFilter<"QualityAuditEvent"> | string | null
+    originalField?: StringNullableFilter<"QualityAuditEvent"> | string | null
+    standardField?: StringNullableFilter<"QualityAuditEvent"> | string | null
+    originalValue?: StringNullableFilter<"QualityAuditEvent"> | string | null
+    suggestedValue?: StringNullableFilter<"QualityAuditEvent"> | string | null
+    finalValue?: StringNullableFilter<"QualityAuditEvent"> | string | null
+    originalCode?: StringNullableFilter<"QualityAuditEvent"> | string | null
+    standardCode?: StringNullableFilter<"QualityAuditEvent"> | string | null
+    codeSystem?: StringNullableFilter<"QualityAuditEvent"> | string | null
+    codeVersion?: StringNullableFilter<"QualityAuditEvent"> | string | null
+    valueSet?: StringNullableFilter<"QualityAuditEvent"> | string | null
+    mappingRuleId?: StringNullableFilter<"QualityAuditEvent"> | string | null
+    mappingRuleVersion?: StringNullableFilter<"QualityAuditEvent"> | string | null
+    evidenceReferenceIds?: JsonNullableFilter<"QualityAuditEvent">
+    sourceDocument?: StringNullableFilter<"QualityAuditEvent"> | string | null
+    sourceSection?: StringNullableFilter<"QualityAuditEvent"> | string | null
+    operationSource?: StringFilter<"QualityAuditEvent"> | string
+    operationType?: StringFilter<"QualityAuditEvent"> | string
+    reviewStatus?: StringFilter<"QualityAuditEvent"> | string
+    reviewDecision?: StringNullableFilter<"QualityAuditEvent"> | string | null
+    reviewerId?: StringNullableFilter<"QualityAuditEvent"> | string | null
+    reviewedAt?: DateTimeNullableFilter<"QualityAuditEvent"> | Date | string | null
+    reviewComment?: StringNullableFilter<"QualityAuditEvent"> | string | null
+    parentEventId?: UuidNullableFilter<"QualityAuditEvent"> | string | null
+    payload?: JsonNullableFilter<"QualityAuditEvent">
+    createdAt?: DateTimeFilter<"QualityAuditEvent"> | Date | string
+    task?: XOR<TravelTaskScalarRelationFilter, TravelTaskWhereInput>
+  }
+
+  export type QualityAuditEventOrderByWithRelationInput = {
+    id?: SortOrder
+    taskId?: SortOrder
+    eventType?: SortOrder
+    uploadBatchId?: SortOrderInput | SortOrder
+    sourceFileName?: SortOrderInput | SortOrder
+    sourceSheet?: SortOrderInput | SortOrder
+    sourceRowNumber?: SortOrderInput | SortOrder
+    sourceRecordId?: SortOrderInput | SortOrder
+    originalField?: SortOrderInput | SortOrder
+    standardField?: SortOrderInput | SortOrder
+    originalValue?: SortOrderInput | SortOrder
+    suggestedValue?: SortOrderInput | SortOrder
+    finalValue?: SortOrderInput | SortOrder
+    originalCode?: SortOrderInput | SortOrder
+    standardCode?: SortOrderInput | SortOrder
+    codeSystem?: SortOrderInput | SortOrder
+    codeVersion?: SortOrderInput | SortOrder
+    valueSet?: SortOrderInput | SortOrder
+    mappingRuleId?: SortOrderInput | SortOrder
+    mappingRuleVersion?: SortOrderInput | SortOrder
+    evidenceReferenceIds?: SortOrderInput | SortOrder
+    sourceDocument?: SortOrderInput | SortOrder
+    sourceSection?: SortOrderInput | SortOrder
+    operationSource?: SortOrder
+    operationType?: SortOrder
+    reviewStatus?: SortOrder
+    reviewDecision?: SortOrderInput | SortOrder
+    reviewerId?: SortOrderInput | SortOrder
+    reviewedAt?: SortOrderInput | SortOrder
+    reviewComment?: SortOrderInput | SortOrder
+    parentEventId?: SortOrderInput | SortOrder
+    payload?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    task?: TravelTaskOrderByWithRelationInput
+  }
+
+  export type QualityAuditEventWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: QualityAuditEventWhereInput | QualityAuditEventWhereInput[]
+    OR?: QualityAuditEventWhereInput[]
+    NOT?: QualityAuditEventWhereInput | QualityAuditEventWhereInput[]
+    taskId?: UuidFilter<"QualityAuditEvent"> | string
+    eventType?: StringFilter<"QualityAuditEvent"> | string
+    uploadBatchId?: StringNullableFilter<"QualityAuditEvent"> | string | null
+    sourceFileName?: StringNullableFilter<"QualityAuditEvent"> | string | null
+    sourceSheet?: StringNullableFilter<"QualityAuditEvent"> | string | null
+    sourceRowNumber?: IntNullableFilter<"QualityAuditEvent"> | number | null
+    sourceRecordId?: StringNullableFilter<"QualityAuditEvent"> | string | null
+    originalField?: StringNullableFilter<"QualityAuditEvent"> | string | null
+    standardField?: StringNullableFilter<"QualityAuditEvent"> | string | null
+    originalValue?: StringNullableFilter<"QualityAuditEvent"> | string | null
+    suggestedValue?: StringNullableFilter<"QualityAuditEvent"> | string | null
+    finalValue?: StringNullableFilter<"QualityAuditEvent"> | string | null
+    originalCode?: StringNullableFilter<"QualityAuditEvent"> | string | null
+    standardCode?: StringNullableFilter<"QualityAuditEvent"> | string | null
+    codeSystem?: StringNullableFilter<"QualityAuditEvent"> | string | null
+    codeVersion?: StringNullableFilter<"QualityAuditEvent"> | string | null
+    valueSet?: StringNullableFilter<"QualityAuditEvent"> | string | null
+    mappingRuleId?: StringNullableFilter<"QualityAuditEvent"> | string | null
+    mappingRuleVersion?: StringNullableFilter<"QualityAuditEvent"> | string | null
+    evidenceReferenceIds?: JsonNullableFilter<"QualityAuditEvent">
+    sourceDocument?: StringNullableFilter<"QualityAuditEvent"> | string | null
+    sourceSection?: StringNullableFilter<"QualityAuditEvent"> | string | null
+    operationSource?: StringFilter<"QualityAuditEvent"> | string
+    operationType?: StringFilter<"QualityAuditEvent"> | string
+    reviewStatus?: StringFilter<"QualityAuditEvent"> | string
+    reviewDecision?: StringNullableFilter<"QualityAuditEvent"> | string | null
+    reviewerId?: StringNullableFilter<"QualityAuditEvent"> | string | null
+    reviewedAt?: DateTimeNullableFilter<"QualityAuditEvent"> | Date | string | null
+    reviewComment?: StringNullableFilter<"QualityAuditEvent"> | string | null
+    parentEventId?: UuidNullableFilter<"QualityAuditEvent"> | string | null
+    payload?: JsonNullableFilter<"QualityAuditEvent">
+    createdAt?: DateTimeFilter<"QualityAuditEvent"> | Date | string
+    task?: XOR<TravelTaskScalarRelationFilter, TravelTaskWhereInput>
+  }, "id">
+
+  export type QualityAuditEventOrderByWithAggregationInput = {
+    id?: SortOrder
+    taskId?: SortOrder
+    eventType?: SortOrder
+    uploadBatchId?: SortOrderInput | SortOrder
+    sourceFileName?: SortOrderInput | SortOrder
+    sourceSheet?: SortOrderInput | SortOrder
+    sourceRowNumber?: SortOrderInput | SortOrder
+    sourceRecordId?: SortOrderInput | SortOrder
+    originalField?: SortOrderInput | SortOrder
+    standardField?: SortOrderInput | SortOrder
+    originalValue?: SortOrderInput | SortOrder
+    suggestedValue?: SortOrderInput | SortOrder
+    finalValue?: SortOrderInput | SortOrder
+    originalCode?: SortOrderInput | SortOrder
+    standardCode?: SortOrderInput | SortOrder
+    codeSystem?: SortOrderInput | SortOrder
+    codeVersion?: SortOrderInput | SortOrder
+    valueSet?: SortOrderInput | SortOrder
+    mappingRuleId?: SortOrderInput | SortOrder
+    mappingRuleVersion?: SortOrderInput | SortOrder
+    evidenceReferenceIds?: SortOrderInput | SortOrder
+    sourceDocument?: SortOrderInput | SortOrder
+    sourceSection?: SortOrderInput | SortOrder
+    operationSource?: SortOrder
+    operationType?: SortOrder
+    reviewStatus?: SortOrder
+    reviewDecision?: SortOrderInput | SortOrder
+    reviewerId?: SortOrderInput | SortOrder
+    reviewedAt?: SortOrderInput | SortOrder
+    reviewComment?: SortOrderInput | SortOrder
+    parentEventId?: SortOrderInput | SortOrder
+    payload?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    _count?: QualityAuditEventCountOrderByAggregateInput
+    _avg?: QualityAuditEventAvgOrderByAggregateInput
+    _max?: QualityAuditEventMaxOrderByAggregateInput
+    _min?: QualityAuditEventMinOrderByAggregateInput
+    _sum?: QualityAuditEventSumOrderByAggregateInput
+  }
+
+  export type QualityAuditEventScalarWhereWithAggregatesInput = {
+    AND?: QualityAuditEventScalarWhereWithAggregatesInput | QualityAuditEventScalarWhereWithAggregatesInput[]
+    OR?: QualityAuditEventScalarWhereWithAggregatesInput[]
+    NOT?: QualityAuditEventScalarWhereWithAggregatesInput | QualityAuditEventScalarWhereWithAggregatesInput[]
+    id?: UuidWithAggregatesFilter<"QualityAuditEvent"> | string
+    taskId?: UuidWithAggregatesFilter<"QualityAuditEvent"> | string
+    eventType?: StringWithAggregatesFilter<"QualityAuditEvent"> | string
+    uploadBatchId?: StringNullableWithAggregatesFilter<"QualityAuditEvent"> | string | null
+    sourceFileName?: StringNullableWithAggregatesFilter<"QualityAuditEvent"> | string | null
+    sourceSheet?: StringNullableWithAggregatesFilter<"QualityAuditEvent"> | string | null
+    sourceRowNumber?: IntNullableWithAggregatesFilter<"QualityAuditEvent"> | number | null
+    sourceRecordId?: StringNullableWithAggregatesFilter<"QualityAuditEvent"> | string | null
+    originalField?: StringNullableWithAggregatesFilter<"QualityAuditEvent"> | string | null
+    standardField?: StringNullableWithAggregatesFilter<"QualityAuditEvent"> | string | null
+    originalValue?: StringNullableWithAggregatesFilter<"QualityAuditEvent"> | string | null
+    suggestedValue?: StringNullableWithAggregatesFilter<"QualityAuditEvent"> | string | null
+    finalValue?: StringNullableWithAggregatesFilter<"QualityAuditEvent"> | string | null
+    originalCode?: StringNullableWithAggregatesFilter<"QualityAuditEvent"> | string | null
+    standardCode?: StringNullableWithAggregatesFilter<"QualityAuditEvent"> | string | null
+    codeSystem?: StringNullableWithAggregatesFilter<"QualityAuditEvent"> | string | null
+    codeVersion?: StringNullableWithAggregatesFilter<"QualityAuditEvent"> | string | null
+    valueSet?: StringNullableWithAggregatesFilter<"QualityAuditEvent"> | string | null
+    mappingRuleId?: StringNullableWithAggregatesFilter<"QualityAuditEvent"> | string | null
+    mappingRuleVersion?: StringNullableWithAggregatesFilter<"QualityAuditEvent"> | string | null
+    evidenceReferenceIds?: JsonNullableWithAggregatesFilter<"QualityAuditEvent">
+    sourceDocument?: StringNullableWithAggregatesFilter<"QualityAuditEvent"> | string | null
+    sourceSection?: StringNullableWithAggregatesFilter<"QualityAuditEvent"> | string | null
+    operationSource?: StringWithAggregatesFilter<"QualityAuditEvent"> | string
+    operationType?: StringWithAggregatesFilter<"QualityAuditEvent"> | string
+    reviewStatus?: StringWithAggregatesFilter<"QualityAuditEvent"> | string
+    reviewDecision?: StringNullableWithAggregatesFilter<"QualityAuditEvent"> | string | null
+    reviewerId?: StringNullableWithAggregatesFilter<"QualityAuditEvent"> | string | null
+    reviewedAt?: DateTimeNullableWithAggregatesFilter<"QualityAuditEvent"> | Date | string | null
+    reviewComment?: StringNullableWithAggregatesFilter<"QualityAuditEvent"> | string | null
+    parentEventId?: UuidNullableWithAggregatesFilter<"QualityAuditEvent"> | string | null
+    payload?: JsonNullableWithAggregatesFilter<"QualityAuditEvent">
+    createdAt?: DateTimeWithAggregatesFilter<"QualityAuditEvent"> | Date | string
   }
 
   export type RuleLibraryCreateInput = {
@@ -6159,6 +9506,202 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type ReferenceRuleCreateInput = {
+    id?: string
+    ruleId: string
+    domain?: string
+    canonicalField: string
+    fieldZhName?: string | null
+    fieldGroup?: string | null
+    ruleCategory?: string | null
+    ruleType?: string | null
+    originalValue?: string | null
+    standardValue?: string | null
+    standardMeaning?: string | null
+    code?: string | null
+    codeSystem?: string | null
+    codeVersion?: string | null
+    sourceName: string
+    sourceDocument?: string | null
+    sourceSection?: string | null
+    severity?: string | null
+    severityBasis?: string | null
+    suggestedAction?: string | null
+    requiresReview?: boolean
+    aliases?: NullableJsonNullValueInput | InputJsonValue
+    evidence?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type ReferenceRuleUncheckedCreateInput = {
+    id?: string
+    ruleId: string
+    domain?: string
+    canonicalField: string
+    fieldZhName?: string | null
+    fieldGroup?: string | null
+    ruleCategory?: string | null
+    ruleType?: string | null
+    originalValue?: string | null
+    standardValue?: string | null
+    standardMeaning?: string | null
+    code?: string | null
+    codeSystem?: string | null
+    codeVersion?: string | null
+    sourceName: string
+    sourceDocument?: string | null
+    sourceSection?: string | null
+    severity?: string | null
+    severityBasis?: string | null
+    suggestedAction?: string | null
+    requiresReview?: boolean
+    aliases?: NullableJsonNullValueInput | InputJsonValue
+    evidence?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type ReferenceRuleUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    ruleId?: StringFieldUpdateOperationsInput | string
+    domain?: StringFieldUpdateOperationsInput | string
+    canonicalField?: StringFieldUpdateOperationsInput | string
+    fieldZhName?: NullableStringFieldUpdateOperationsInput | string | null
+    fieldGroup?: NullableStringFieldUpdateOperationsInput | string | null
+    ruleCategory?: NullableStringFieldUpdateOperationsInput | string | null
+    ruleType?: NullableStringFieldUpdateOperationsInput | string | null
+    originalValue?: NullableStringFieldUpdateOperationsInput | string | null
+    standardValue?: NullableStringFieldUpdateOperationsInput | string | null
+    standardMeaning?: NullableStringFieldUpdateOperationsInput | string | null
+    code?: NullableStringFieldUpdateOperationsInput | string | null
+    codeSystem?: NullableStringFieldUpdateOperationsInput | string | null
+    codeVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceName?: StringFieldUpdateOperationsInput | string
+    sourceDocument?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceSection?: NullableStringFieldUpdateOperationsInput | string | null
+    severity?: NullableStringFieldUpdateOperationsInput | string | null
+    severityBasis?: NullableStringFieldUpdateOperationsInput | string | null
+    suggestedAction?: NullableStringFieldUpdateOperationsInput | string | null
+    requiresReview?: BoolFieldUpdateOperationsInput | boolean
+    aliases?: NullableJsonNullValueInput | InputJsonValue
+    evidence?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ReferenceRuleUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    ruleId?: StringFieldUpdateOperationsInput | string
+    domain?: StringFieldUpdateOperationsInput | string
+    canonicalField?: StringFieldUpdateOperationsInput | string
+    fieldZhName?: NullableStringFieldUpdateOperationsInput | string | null
+    fieldGroup?: NullableStringFieldUpdateOperationsInput | string | null
+    ruleCategory?: NullableStringFieldUpdateOperationsInput | string | null
+    ruleType?: NullableStringFieldUpdateOperationsInput | string | null
+    originalValue?: NullableStringFieldUpdateOperationsInput | string | null
+    standardValue?: NullableStringFieldUpdateOperationsInput | string | null
+    standardMeaning?: NullableStringFieldUpdateOperationsInput | string | null
+    code?: NullableStringFieldUpdateOperationsInput | string | null
+    codeSystem?: NullableStringFieldUpdateOperationsInput | string | null
+    codeVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceName?: StringFieldUpdateOperationsInput | string
+    sourceDocument?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceSection?: NullableStringFieldUpdateOperationsInput | string | null
+    severity?: NullableStringFieldUpdateOperationsInput | string | null
+    severityBasis?: NullableStringFieldUpdateOperationsInput | string | null
+    suggestedAction?: NullableStringFieldUpdateOperationsInput | string | null
+    requiresReview?: BoolFieldUpdateOperationsInput | boolean
+    aliases?: NullableJsonNullValueInput | InputJsonValue
+    evidence?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ReferenceRuleCreateManyInput = {
+    id?: string
+    ruleId: string
+    domain?: string
+    canonicalField: string
+    fieldZhName?: string | null
+    fieldGroup?: string | null
+    ruleCategory?: string | null
+    ruleType?: string | null
+    originalValue?: string | null
+    standardValue?: string | null
+    standardMeaning?: string | null
+    code?: string | null
+    codeSystem?: string | null
+    codeVersion?: string | null
+    sourceName: string
+    sourceDocument?: string | null
+    sourceSection?: string | null
+    severity?: string | null
+    severityBasis?: string | null
+    suggestedAction?: string | null
+    requiresReview?: boolean
+    aliases?: NullableJsonNullValueInput | InputJsonValue
+    evidence?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type ReferenceRuleUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    ruleId?: StringFieldUpdateOperationsInput | string
+    domain?: StringFieldUpdateOperationsInput | string
+    canonicalField?: StringFieldUpdateOperationsInput | string
+    fieldZhName?: NullableStringFieldUpdateOperationsInput | string | null
+    fieldGroup?: NullableStringFieldUpdateOperationsInput | string | null
+    ruleCategory?: NullableStringFieldUpdateOperationsInput | string | null
+    ruleType?: NullableStringFieldUpdateOperationsInput | string | null
+    originalValue?: NullableStringFieldUpdateOperationsInput | string | null
+    standardValue?: NullableStringFieldUpdateOperationsInput | string | null
+    standardMeaning?: NullableStringFieldUpdateOperationsInput | string | null
+    code?: NullableStringFieldUpdateOperationsInput | string | null
+    codeSystem?: NullableStringFieldUpdateOperationsInput | string | null
+    codeVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceName?: StringFieldUpdateOperationsInput | string
+    sourceDocument?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceSection?: NullableStringFieldUpdateOperationsInput | string | null
+    severity?: NullableStringFieldUpdateOperationsInput | string | null
+    severityBasis?: NullableStringFieldUpdateOperationsInput | string | null
+    suggestedAction?: NullableStringFieldUpdateOperationsInput | string | null
+    requiresReview?: BoolFieldUpdateOperationsInput | boolean
+    aliases?: NullableJsonNullValueInput | InputJsonValue
+    evidence?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ReferenceRuleUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    ruleId?: StringFieldUpdateOperationsInput | string
+    domain?: StringFieldUpdateOperationsInput | string
+    canonicalField?: StringFieldUpdateOperationsInput | string
+    fieldZhName?: NullableStringFieldUpdateOperationsInput | string | null
+    fieldGroup?: NullableStringFieldUpdateOperationsInput | string | null
+    ruleCategory?: NullableStringFieldUpdateOperationsInput | string | null
+    ruleType?: NullableStringFieldUpdateOperationsInput | string | null
+    originalValue?: NullableStringFieldUpdateOperationsInput | string | null
+    standardValue?: NullableStringFieldUpdateOperationsInput | string | null
+    standardMeaning?: NullableStringFieldUpdateOperationsInput | string | null
+    code?: NullableStringFieldUpdateOperationsInput | string | null
+    codeSystem?: NullableStringFieldUpdateOperationsInput | string | null
+    codeVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceName?: StringFieldUpdateOperationsInput | string
+    sourceDocument?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceSection?: NullableStringFieldUpdateOperationsInput | string | null
+    severity?: NullableStringFieldUpdateOperationsInput | string | null
+    severityBasis?: NullableStringFieldUpdateOperationsInput | string | null
+    suggestedAction?: NullableStringFieldUpdateOperationsInput | string | null
+    requiresReview?: BoolFieldUpdateOperationsInput | boolean
+    aliases?: NullableJsonNullValueInput | InputJsonValue
+    evidence?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type TravelTaskCreateInput = {
     id?: string
     userInput: string
@@ -6167,6 +9710,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     logs?: TravelTaskLogCreateNestedManyWithoutTaskInput
+    qualityAuditEvents?: QualityAuditEventCreateNestedManyWithoutTaskInput
   }
 
   export type TravelTaskUncheckedCreateInput = {
@@ -6177,6 +9721,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     logs?: TravelTaskLogUncheckedCreateNestedManyWithoutTaskInput
+    qualityAuditEvents?: QualityAuditEventUncheckedCreateNestedManyWithoutTaskInput
   }
 
   export type TravelTaskUpdateInput = {
@@ -6187,6 +9732,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     logs?: TravelTaskLogUpdateManyWithoutTaskNestedInput
+    qualityAuditEvents?: QualityAuditEventUpdateManyWithoutTaskNestedInput
   }
 
   export type TravelTaskUncheckedUpdateInput = {
@@ -6197,6 +9743,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     logs?: TravelTaskLogUncheckedUpdateManyWithoutTaskNestedInput
+    qualityAuditEvents?: QualityAuditEventUncheckedUpdateManyWithoutTaskNestedInput
   }
 
   export type TravelTaskCreateManyInput = {
@@ -6291,6 +9838,257 @@ export namespace Prisma {
     step?: IntFieldUpdateOperationsInput | number
     logType?: StringFieldUpdateOperationsInput | string
     message?: NullableStringFieldUpdateOperationsInput | string | null
+    payload?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type QualityAuditEventCreateInput = {
+    id?: string
+    eventType: string
+    uploadBatchId?: string | null
+    sourceFileName?: string | null
+    sourceSheet?: string | null
+    sourceRowNumber?: number | null
+    sourceRecordId?: string | null
+    originalField?: string | null
+    standardField?: string | null
+    originalValue?: string | null
+    suggestedValue?: string | null
+    finalValue?: string | null
+    originalCode?: string | null
+    standardCode?: string | null
+    codeSystem?: string | null
+    codeVersion?: string | null
+    valueSet?: string | null
+    mappingRuleId?: string | null
+    mappingRuleVersion?: string | null
+    evidenceReferenceIds?: NullableJsonNullValueInput | InputJsonValue
+    sourceDocument?: string | null
+    sourceSection?: string | null
+    operationSource?: string
+    operationType: string
+    reviewStatus?: string
+    reviewDecision?: string | null
+    reviewerId?: string | null
+    reviewedAt?: Date | string | null
+    reviewComment?: string | null
+    parentEventId?: string | null
+    payload?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+    task: TravelTaskCreateNestedOneWithoutQualityAuditEventsInput
+  }
+
+  export type QualityAuditEventUncheckedCreateInput = {
+    id?: string
+    taskId: string
+    eventType: string
+    uploadBatchId?: string | null
+    sourceFileName?: string | null
+    sourceSheet?: string | null
+    sourceRowNumber?: number | null
+    sourceRecordId?: string | null
+    originalField?: string | null
+    standardField?: string | null
+    originalValue?: string | null
+    suggestedValue?: string | null
+    finalValue?: string | null
+    originalCode?: string | null
+    standardCode?: string | null
+    codeSystem?: string | null
+    codeVersion?: string | null
+    valueSet?: string | null
+    mappingRuleId?: string | null
+    mappingRuleVersion?: string | null
+    evidenceReferenceIds?: NullableJsonNullValueInput | InputJsonValue
+    sourceDocument?: string | null
+    sourceSection?: string | null
+    operationSource?: string
+    operationType: string
+    reviewStatus?: string
+    reviewDecision?: string | null
+    reviewerId?: string | null
+    reviewedAt?: Date | string | null
+    reviewComment?: string | null
+    parentEventId?: string | null
+    payload?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+  }
+
+  export type QualityAuditEventUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    eventType?: StringFieldUpdateOperationsInput | string
+    uploadBatchId?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceFileName?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceSheet?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceRowNumber?: NullableIntFieldUpdateOperationsInput | number | null
+    sourceRecordId?: NullableStringFieldUpdateOperationsInput | string | null
+    originalField?: NullableStringFieldUpdateOperationsInput | string | null
+    standardField?: NullableStringFieldUpdateOperationsInput | string | null
+    originalValue?: NullableStringFieldUpdateOperationsInput | string | null
+    suggestedValue?: NullableStringFieldUpdateOperationsInput | string | null
+    finalValue?: NullableStringFieldUpdateOperationsInput | string | null
+    originalCode?: NullableStringFieldUpdateOperationsInput | string | null
+    standardCode?: NullableStringFieldUpdateOperationsInput | string | null
+    codeSystem?: NullableStringFieldUpdateOperationsInput | string | null
+    codeVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    valueSet?: NullableStringFieldUpdateOperationsInput | string | null
+    mappingRuleId?: NullableStringFieldUpdateOperationsInput | string | null
+    mappingRuleVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    evidenceReferenceIds?: NullableJsonNullValueInput | InputJsonValue
+    sourceDocument?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceSection?: NullableStringFieldUpdateOperationsInput | string | null
+    operationSource?: StringFieldUpdateOperationsInput | string
+    operationType?: StringFieldUpdateOperationsInput | string
+    reviewStatus?: StringFieldUpdateOperationsInput | string
+    reviewDecision?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewerId?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    reviewComment?: NullableStringFieldUpdateOperationsInput | string | null
+    parentEventId?: NullableStringFieldUpdateOperationsInput | string | null
+    payload?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    task?: TravelTaskUpdateOneRequiredWithoutQualityAuditEventsNestedInput
+  }
+
+  export type QualityAuditEventUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    taskId?: StringFieldUpdateOperationsInput | string
+    eventType?: StringFieldUpdateOperationsInput | string
+    uploadBatchId?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceFileName?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceSheet?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceRowNumber?: NullableIntFieldUpdateOperationsInput | number | null
+    sourceRecordId?: NullableStringFieldUpdateOperationsInput | string | null
+    originalField?: NullableStringFieldUpdateOperationsInput | string | null
+    standardField?: NullableStringFieldUpdateOperationsInput | string | null
+    originalValue?: NullableStringFieldUpdateOperationsInput | string | null
+    suggestedValue?: NullableStringFieldUpdateOperationsInput | string | null
+    finalValue?: NullableStringFieldUpdateOperationsInput | string | null
+    originalCode?: NullableStringFieldUpdateOperationsInput | string | null
+    standardCode?: NullableStringFieldUpdateOperationsInput | string | null
+    codeSystem?: NullableStringFieldUpdateOperationsInput | string | null
+    codeVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    valueSet?: NullableStringFieldUpdateOperationsInput | string | null
+    mappingRuleId?: NullableStringFieldUpdateOperationsInput | string | null
+    mappingRuleVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    evidenceReferenceIds?: NullableJsonNullValueInput | InputJsonValue
+    sourceDocument?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceSection?: NullableStringFieldUpdateOperationsInput | string | null
+    operationSource?: StringFieldUpdateOperationsInput | string
+    operationType?: StringFieldUpdateOperationsInput | string
+    reviewStatus?: StringFieldUpdateOperationsInput | string
+    reviewDecision?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewerId?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    reviewComment?: NullableStringFieldUpdateOperationsInput | string | null
+    parentEventId?: NullableStringFieldUpdateOperationsInput | string | null
+    payload?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type QualityAuditEventCreateManyInput = {
+    id?: string
+    taskId: string
+    eventType: string
+    uploadBatchId?: string | null
+    sourceFileName?: string | null
+    sourceSheet?: string | null
+    sourceRowNumber?: number | null
+    sourceRecordId?: string | null
+    originalField?: string | null
+    standardField?: string | null
+    originalValue?: string | null
+    suggestedValue?: string | null
+    finalValue?: string | null
+    originalCode?: string | null
+    standardCode?: string | null
+    codeSystem?: string | null
+    codeVersion?: string | null
+    valueSet?: string | null
+    mappingRuleId?: string | null
+    mappingRuleVersion?: string | null
+    evidenceReferenceIds?: NullableJsonNullValueInput | InputJsonValue
+    sourceDocument?: string | null
+    sourceSection?: string | null
+    operationSource?: string
+    operationType: string
+    reviewStatus?: string
+    reviewDecision?: string | null
+    reviewerId?: string | null
+    reviewedAt?: Date | string | null
+    reviewComment?: string | null
+    parentEventId?: string | null
+    payload?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+  }
+
+  export type QualityAuditEventUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    eventType?: StringFieldUpdateOperationsInput | string
+    uploadBatchId?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceFileName?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceSheet?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceRowNumber?: NullableIntFieldUpdateOperationsInput | number | null
+    sourceRecordId?: NullableStringFieldUpdateOperationsInput | string | null
+    originalField?: NullableStringFieldUpdateOperationsInput | string | null
+    standardField?: NullableStringFieldUpdateOperationsInput | string | null
+    originalValue?: NullableStringFieldUpdateOperationsInput | string | null
+    suggestedValue?: NullableStringFieldUpdateOperationsInput | string | null
+    finalValue?: NullableStringFieldUpdateOperationsInput | string | null
+    originalCode?: NullableStringFieldUpdateOperationsInput | string | null
+    standardCode?: NullableStringFieldUpdateOperationsInput | string | null
+    codeSystem?: NullableStringFieldUpdateOperationsInput | string | null
+    codeVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    valueSet?: NullableStringFieldUpdateOperationsInput | string | null
+    mappingRuleId?: NullableStringFieldUpdateOperationsInput | string | null
+    mappingRuleVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    evidenceReferenceIds?: NullableJsonNullValueInput | InputJsonValue
+    sourceDocument?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceSection?: NullableStringFieldUpdateOperationsInput | string | null
+    operationSource?: StringFieldUpdateOperationsInput | string
+    operationType?: StringFieldUpdateOperationsInput | string
+    reviewStatus?: StringFieldUpdateOperationsInput | string
+    reviewDecision?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewerId?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    reviewComment?: NullableStringFieldUpdateOperationsInput | string | null
+    parentEventId?: NullableStringFieldUpdateOperationsInput | string | null
+    payload?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type QualityAuditEventUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    taskId?: StringFieldUpdateOperationsInput | string
+    eventType?: StringFieldUpdateOperationsInput | string
+    uploadBatchId?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceFileName?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceSheet?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceRowNumber?: NullableIntFieldUpdateOperationsInput | number | null
+    sourceRecordId?: NullableStringFieldUpdateOperationsInput | string | null
+    originalField?: NullableStringFieldUpdateOperationsInput | string | null
+    standardField?: NullableStringFieldUpdateOperationsInput | string | null
+    originalValue?: NullableStringFieldUpdateOperationsInput | string | null
+    suggestedValue?: NullableStringFieldUpdateOperationsInput | string | null
+    finalValue?: NullableStringFieldUpdateOperationsInput | string | null
+    originalCode?: NullableStringFieldUpdateOperationsInput | string | null
+    standardCode?: NullableStringFieldUpdateOperationsInput | string | null
+    codeSystem?: NullableStringFieldUpdateOperationsInput | string | null
+    codeVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    valueSet?: NullableStringFieldUpdateOperationsInput | string | null
+    mappingRuleId?: NullableStringFieldUpdateOperationsInput | string | null
+    mappingRuleVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    evidenceReferenceIds?: NullableJsonNullValueInput | InputJsonValue
+    sourceDocument?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceSection?: NullableStringFieldUpdateOperationsInput | string | null
+    operationSource?: StringFieldUpdateOperationsInput | string
+    operationType?: StringFieldUpdateOperationsInput | string
+    reviewStatus?: StringFieldUpdateOperationsInput | string
+    reviewDecision?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewerId?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    reviewComment?: NullableStringFieldUpdateOperationsInput | string | null
+    parentEventId?: NullableStringFieldUpdateOperationsInput | string | null
     payload?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -6528,13 +10326,167 @@ export namespace Prisma {
     _max?: NestedStringNullableFilter<$PrismaModel>
   }
 
+  export type BoolFilter<$PrismaModel = never> = {
+    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
+    not?: NestedBoolFilter<$PrismaModel> | boolean
+  }
+  export type JsonNullableFilter<$PrismaModel = never> =
+    | PatchUndefined<
+        Either<Required<JsonNullableFilterBase<$PrismaModel>>, Exclude<keyof Required<JsonNullableFilterBase<$PrismaModel>>, 'path'>>,
+        Required<JsonNullableFilterBase<$PrismaModel>>
+      >
+    | OptionalFlat<Omit<Required<JsonNullableFilterBase<$PrismaModel>>, 'path'>>
+
+  export type JsonNullableFilterBase<$PrismaModel = never> = {
+    equals?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+    path?: string[]
+    mode?: QueryMode | EnumQueryModeFieldRefInput<$PrismaModel>
+    string_contains?: string | StringFieldRefInput<$PrismaModel>
+    string_starts_with?: string | StringFieldRefInput<$PrismaModel>
+    string_ends_with?: string | StringFieldRefInput<$PrismaModel>
+    array_starts_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_ends_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_contains?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    lt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    lte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    gt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    gte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+  }
+
+  export type ReferenceRuleCountOrderByAggregateInput = {
+    id?: SortOrder
+    ruleId?: SortOrder
+    domain?: SortOrder
+    canonicalField?: SortOrder
+    fieldZhName?: SortOrder
+    fieldGroup?: SortOrder
+    ruleCategory?: SortOrder
+    ruleType?: SortOrder
+    originalValue?: SortOrder
+    standardValue?: SortOrder
+    standardMeaning?: SortOrder
+    code?: SortOrder
+    codeSystem?: SortOrder
+    codeVersion?: SortOrder
+    sourceName?: SortOrder
+    sourceDocument?: SortOrder
+    sourceSection?: SortOrder
+    severity?: SortOrder
+    severityBasis?: SortOrder
+    suggestedAction?: SortOrder
+    requiresReview?: SortOrder
+    aliases?: SortOrder
+    evidence?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type ReferenceRuleMaxOrderByAggregateInput = {
+    id?: SortOrder
+    ruleId?: SortOrder
+    domain?: SortOrder
+    canonicalField?: SortOrder
+    fieldZhName?: SortOrder
+    fieldGroup?: SortOrder
+    ruleCategory?: SortOrder
+    ruleType?: SortOrder
+    originalValue?: SortOrder
+    standardValue?: SortOrder
+    standardMeaning?: SortOrder
+    code?: SortOrder
+    codeSystem?: SortOrder
+    codeVersion?: SortOrder
+    sourceName?: SortOrder
+    sourceDocument?: SortOrder
+    sourceSection?: SortOrder
+    severity?: SortOrder
+    severityBasis?: SortOrder
+    suggestedAction?: SortOrder
+    requiresReview?: SortOrder
+    evidence?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type ReferenceRuleMinOrderByAggregateInput = {
+    id?: SortOrder
+    ruleId?: SortOrder
+    domain?: SortOrder
+    canonicalField?: SortOrder
+    fieldZhName?: SortOrder
+    fieldGroup?: SortOrder
+    ruleCategory?: SortOrder
+    ruleType?: SortOrder
+    originalValue?: SortOrder
+    standardValue?: SortOrder
+    standardMeaning?: SortOrder
+    code?: SortOrder
+    codeSystem?: SortOrder
+    codeVersion?: SortOrder
+    sourceName?: SortOrder
+    sourceDocument?: SortOrder
+    sourceSection?: SortOrder
+    severity?: SortOrder
+    severityBasis?: SortOrder
+    suggestedAction?: SortOrder
+    requiresReview?: SortOrder
+    evidence?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type BoolWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
+    not?: NestedBoolWithAggregatesFilter<$PrismaModel> | boolean
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedBoolFilter<$PrismaModel>
+    _max?: NestedBoolFilter<$PrismaModel>
+  }
+  export type JsonNullableWithAggregatesFilter<$PrismaModel = never> =
+    | PatchUndefined<
+        Either<Required<JsonNullableWithAggregatesFilterBase<$PrismaModel>>, Exclude<keyof Required<JsonNullableWithAggregatesFilterBase<$PrismaModel>>, 'path'>>,
+        Required<JsonNullableWithAggregatesFilterBase<$PrismaModel>>
+      >
+    | OptionalFlat<Omit<Required<JsonNullableWithAggregatesFilterBase<$PrismaModel>>, 'path'>>
+
+  export type JsonNullableWithAggregatesFilterBase<$PrismaModel = never> = {
+    equals?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+    path?: string[]
+    mode?: QueryMode | EnumQueryModeFieldRefInput<$PrismaModel>
+    string_contains?: string | StringFieldRefInput<$PrismaModel>
+    string_starts_with?: string | StringFieldRefInput<$PrismaModel>
+    string_ends_with?: string | StringFieldRefInput<$PrismaModel>
+    array_starts_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_ends_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_contains?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    lt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    lte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    gt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    gte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedJsonNullableFilter<$PrismaModel>
+    _max?: NestedJsonNullableFilter<$PrismaModel>
+  }
+
   export type TravelTaskLogListRelationFilter = {
     every?: TravelTaskLogWhereInput
     some?: TravelTaskLogWhereInput
     none?: TravelTaskLogWhereInput
   }
 
+  export type QualityAuditEventListRelationFilter = {
+    every?: QualityAuditEventWhereInput
+    some?: QualityAuditEventWhereInput
+    none?: QualityAuditEventWhereInput
+  }
+
   export type TravelTaskLogOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type QualityAuditEventOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -6574,29 +10526,6 @@ export namespace Prisma {
     gt?: bigint | number | BigIntFieldRefInput<$PrismaModel>
     gte?: bigint | number | BigIntFieldRefInput<$PrismaModel>
     not?: NestedBigIntFilter<$PrismaModel> | bigint | number
-  }
-  export type JsonNullableFilter<$PrismaModel = never> =
-    | PatchUndefined<
-        Either<Required<JsonNullableFilterBase<$PrismaModel>>, Exclude<keyof Required<JsonNullableFilterBase<$PrismaModel>>, 'path'>>,
-        Required<JsonNullableFilterBase<$PrismaModel>>
-      >
-    | OptionalFlat<Omit<Required<JsonNullableFilterBase<$PrismaModel>>, 'path'>>
-
-  export type JsonNullableFilterBase<$PrismaModel = never> = {
-    equals?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
-    path?: string[]
-    mode?: QueryMode | EnumQueryModeFieldRefInput<$PrismaModel>
-    string_contains?: string | StringFieldRefInput<$PrismaModel>
-    string_starts_with?: string | StringFieldRefInput<$PrismaModel>
-    string_ends_with?: string | StringFieldRefInput<$PrismaModel>
-    array_starts_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
-    array_ends_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
-    array_contains?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
-    lt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
-    lte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
-    gt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
-    gte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
-    not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
   }
 
   export type TravelTaskScalarRelationFilter = {
@@ -6657,31 +10586,196 @@ export namespace Prisma {
     _min?: NestedBigIntFilter<$PrismaModel>
     _max?: NestedBigIntFilter<$PrismaModel>
   }
-  export type JsonNullableWithAggregatesFilter<$PrismaModel = never> =
-    | PatchUndefined<
-        Either<Required<JsonNullableWithAggregatesFilterBase<$PrismaModel>>, Exclude<keyof Required<JsonNullableWithAggregatesFilterBase<$PrismaModel>>, 'path'>>,
-        Required<JsonNullableWithAggregatesFilterBase<$PrismaModel>>
-      >
-    | OptionalFlat<Omit<Required<JsonNullableWithAggregatesFilterBase<$PrismaModel>>, 'path'>>
 
-  export type JsonNullableWithAggregatesFilterBase<$PrismaModel = never> = {
-    equals?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
-    path?: string[]
-    mode?: QueryMode | EnumQueryModeFieldRefInput<$PrismaModel>
-    string_contains?: string | StringFieldRefInput<$PrismaModel>
-    string_starts_with?: string | StringFieldRefInput<$PrismaModel>
-    string_ends_with?: string | StringFieldRefInput<$PrismaModel>
-    array_starts_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
-    array_ends_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
-    array_contains?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
-    lt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
-    lte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
-    gt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
-    gte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
-    not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+  export type IntNullableFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel> | null
+    in?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntNullableFilter<$PrismaModel> | number | null
+  }
+
+  export type DateTimeNullableFilter<$PrismaModel = never> = {
+    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
+    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    not?: NestedDateTimeNullableFilter<$PrismaModel> | Date | string | null
+  }
+
+  export type UuidNullableFilter<$PrismaModel = never> = {
+    equals?: string | StringFieldRefInput<$PrismaModel> | null
+    in?: string[] | ListStringFieldRefInput<$PrismaModel> | null
+    notIn?: string[] | ListStringFieldRefInput<$PrismaModel> | null
+    lt?: string | StringFieldRefInput<$PrismaModel>
+    lte?: string | StringFieldRefInput<$PrismaModel>
+    gt?: string | StringFieldRefInput<$PrismaModel>
+    gte?: string | StringFieldRefInput<$PrismaModel>
+    mode?: QueryMode
+    not?: NestedUuidNullableFilter<$PrismaModel> | string | null
+  }
+
+  export type QualityAuditEventCountOrderByAggregateInput = {
+    id?: SortOrder
+    taskId?: SortOrder
+    eventType?: SortOrder
+    uploadBatchId?: SortOrder
+    sourceFileName?: SortOrder
+    sourceSheet?: SortOrder
+    sourceRowNumber?: SortOrder
+    sourceRecordId?: SortOrder
+    originalField?: SortOrder
+    standardField?: SortOrder
+    originalValue?: SortOrder
+    suggestedValue?: SortOrder
+    finalValue?: SortOrder
+    originalCode?: SortOrder
+    standardCode?: SortOrder
+    codeSystem?: SortOrder
+    codeVersion?: SortOrder
+    valueSet?: SortOrder
+    mappingRuleId?: SortOrder
+    mappingRuleVersion?: SortOrder
+    evidenceReferenceIds?: SortOrder
+    sourceDocument?: SortOrder
+    sourceSection?: SortOrder
+    operationSource?: SortOrder
+    operationType?: SortOrder
+    reviewStatus?: SortOrder
+    reviewDecision?: SortOrder
+    reviewerId?: SortOrder
+    reviewedAt?: SortOrder
+    reviewComment?: SortOrder
+    parentEventId?: SortOrder
+    payload?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type QualityAuditEventAvgOrderByAggregateInput = {
+    sourceRowNumber?: SortOrder
+  }
+
+  export type QualityAuditEventMaxOrderByAggregateInput = {
+    id?: SortOrder
+    taskId?: SortOrder
+    eventType?: SortOrder
+    uploadBatchId?: SortOrder
+    sourceFileName?: SortOrder
+    sourceSheet?: SortOrder
+    sourceRowNumber?: SortOrder
+    sourceRecordId?: SortOrder
+    originalField?: SortOrder
+    standardField?: SortOrder
+    originalValue?: SortOrder
+    suggestedValue?: SortOrder
+    finalValue?: SortOrder
+    originalCode?: SortOrder
+    standardCode?: SortOrder
+    codeSystem?: SortOrder
+    codeVersion?: SortOrder
+    valueSet?: SortOrder
+    mappingRuleId?: SortOrder
+    mappingRuleVersion?: SortOrder
+    sourceDocument?: SortOrder
+    sourceSection?: SortOrder
+    operationSource?: SortOrder
+    operationType?: SortOrder
+    reviewStatus?: SortOrder
+    reviewDecision?: SortOrder
+    reviewerId?: SortOrder
+    reviewedAt?: SortOrder
+    reviewComment?: SortOrder
+    parentEventId?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type QualityAuditEventMinOrderByAggregateInput = {
+    id?: SortOrder
+    taskId?: SortOrder
+    eventType?: SortOrder
+    uploadBatchId?: SortOrder
+    sourceFileName?: SortOrder
+    sourceSheet?: SortOrder
+    sourceRowNumber?: SortOrder
+    sourceRecordId?: SortOrder
+    originalField?: SortOrder
+    standardField?: SortOrder
+    originalValue?: SortOrder
+    suggestedValue?: SortOrder
+    finalValue?: SortOrder
+    originalCode?: SortOrder
+    standardCode?: SortOrder
+    codeSystem?: SortOrder
+    codeVersion?: SortOrder
+    valueSet?: SortOrder
+    mappingRuleId?: SortOrder
+    mappingRuleVersion?: SortOrder
+    sourceDocument?: SortOrder
+    sourceSection?: SortOrder
+    operationSource?: SortOrder
+    operationType?: SortOrder
+    reviewStatus?: SortOrder
+    reviewDecision?: SortOrder
+    reviewerId?: SortOrder
+    reviewedAt?: SortOrder
+    reviewComment?: SortOrder
+    parentEventId?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type QualityAuditEventSumOrderByAggregateInput = {
+    sourceRowNumber?: SortOrder
+  }
+
+  export type IntNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel> | null
+    in?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntNullableWithAggregatesFilter<$PrismaModel> | number | null
     _count?: NestedIntNullableFilter<$PrismaModel>
-    _min?: NestedJsonNullableFilter<$PrismaModel>
-    _max?: NestedJsonNullableFilter<$PrismaModel>
+    _avg?: NestedFloatNullableFilter<$PrismaModel>
+    _sum?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedIntNullableFilter<$PrismaModel>
+    _max?: NestedIntNullableFilter<$PrismaModel>
+  }
+
+  export type DateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
+    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    not?: NestedDateTimeNullableWithAggregatesFilter<$PrismaModel> | Date | string | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedDateTimeNullableFilter<$PrismaModel>
+    _max?: NestedDateTimeNullableFilter<$PrismaModel>
+  }
+
+  export type UuidNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: string | StringFieldRefInput<$PrismaModel> | null
+    in?: string[] | ListStringFieldRefInput<$PrismaModel> | null
+    notIn?: string[] | ListStringFieldRefInput<$PrismaModel> | null
+    lt?: string | StringFieldRefInput<$PrismaModel>
+    lte?: string | StringFieldRefInput<$PrismaModel>
+    gt?: string | StringFieldRefInput<$PrismaModel>
+    gte?: string | StringFieldRefInput<$PrismaModel>
+    mode?: QueryMode
+    not?: NestedUuidNullableWithAggregatesFilter<$PrismaModel> | string | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedStringNullableFilter<$PrismaModel>
+    _max?: NestedStringNullableFilter<$PrismaModel>
   }
 
   export type StringFieldUpdateOperationsInput = {
@@ -6704,6 +10798,10 @@ export namespace Prisma {
     divide?: number
   }
 
+  export type BoolFieldUpdateOperationsInput = {
+    set?: boolean
+  }
+
   export type TravelTaskLogCreateNestedManyWithoutTaskInput = {
     create?: XOR<TravelTaskLogCreateWithoutTaskInput, TravelTaskLogUncheckedCreateWithoutTaskInput> | TravelTaskLogCreateWithoutTaskInput[] | TravelTaskLogUncheckedCreateWithoutTaskInput[]
     connectOrCreate?: TravelTaskLogCreateOrConnectWithoutTaskInput | TravelTaskLogCreateOrConnectWithoutTaskInput[]
@@ -6711,11 +10809,25 @@ export namespace Prisma {
     connect?: TravelTaskLogWhereUniqueInput | TravelTaskLogWhereUniqueInput[]
   }
 
+  export type QualityAuditEventCreateNestedManyWithoutTaskInput = {
+    create?: XOR<QualityAuditEventCreateWithoutTaskInput, QualityAuditEventUncheckedCreateWithoutTaskInput> | QualityAuditEventCreateWithoutTaskInput[] | QualityAuditEventUncheckedCreateWithoutTaskInput[]
+    connectOrCreate?: QualityAuditEventCreateOrConnectWithoutTaskInput | QualityAuditEventCreateOrConnectWithoutTaskInput[]
+    createMany?: QualityAuditEventCreateManyTaskInputEnvelope
+    connect?: QualityAuditEventWhereUniqueInput | QualityAuditEventWhereUniqueInput[]
+  }
+
   export type TravelTaskLogUncheckedCreateNestedManyWithoutTaskInput = {
     create?: XOR<TravelTaskLogCreateWithoutTaskInput, TravelTaskLogUncheckedCreateWithoutTaskInput> | TravelTaskLogCreateWithoutTaskInput[] | TravelTaskLogUncheckedCreateWithoutTaskInput[]
     connectOrCreate?: TravelTaskLogCreateOrConnectWithoutTaskInput | TravelTaskLogCreateOrConnectWithoutTaskInput[]
     createMany?: TravelTaskLogCreateManyTaskInputEnvelope
     connect?: TravelTaskLogWhereUniqueInput | TravelTaskLogWhereUniqueInput[]
+  }
+
+  export type QualityAuditEventUncheckedCreateNestedManyWithoutTaskInput = {
+    create?: XOR<QualityAuditEventCreateWithoutTaskInput, QualityAuditEventUncheckedCreateWithoutTaskInput> | QualityAuditEventCreateWithoutTaskInput[] | QualityAuditEventUncheckedCreateWithoutTaskInput[]
+    connectOrCreate?: QualityAuditEventCreateOrConnectWithoutTaskInput | QualityAuditEventCreateOrConnectWithoutTaskInput[]
+    createMany?: QualityAuditEventCreateManyTaskInputEnvelope
+    connect?: QualityAuditEventWhereUniqueInput | QualityAuditEventWhereUniqueInput[]
   }
 
   export type TravelTaskLogUpdateManyWithoutTaskNestedInput = {
@@ -6732,6 +10844,20 @@ export namespace Prisma {
     deleteMany?: TravelTaskLogScalarWhereInput | TravelTaskLogScalarWhereInput[]
   }
 
+  export type QualityAuditEventUpdateManyWithoutTaskNestedInput = {
+    create?: XOR<QualityAuditEventCreateWithoutTaskInput, QualityAuditEventUncheckedCreateWithoutTaskInput> | QualityAuditEventCreateWithoutTaskInput[] | QualityAuditEventUncheckedCreateWithoutTaskInput[]
+    connectOrCreate?: QualityAuditEventCreateOrConnectWithoutTaskInput | QualityAuditEventCreateOrConnectWithoutTaskInput[]
+    upsert?: QualityAuditEventUpsertWithWhereUniqueWithoutTaskInput | QualityAuditEventUpsertWithWhereUniqueWithoutTaskInput[]
+    createMany?: QualityAuditEventCreateManyTaskInputEnvelope
+    set?: QualityAuditEventWhereUniqueInput | QualityAuditEventWhereUniqueInput[]
+    disconnect?: QualityAuditEventWhereUniqueInput | QualityAuditEventWhereUniqueInput[]
+    delete?: QualityAuditEventWhereUniqueInput | QualityAuditEventWhereUniqueInput[]
+    connect?: QualityAuditEventWhereUniqueInput | QualityAuditEventWhereUniqueInput[]
+    update?: QualityAuditEventUpdateWithWhereUniqueWithoutTaskInput | QualityAuditEventUpdateWithWhereUniqueWithoutTaskInput[]
+    updateMany?: QualityAuditEventUpdateManyWithWhereWithoutTaskInput | QualityAuditEventUpdateManyWithWhereWithoutTaskInput[]
+    deleteMany?: QualityAuditEventScalarWhereInput | QualityAuditEventScalarWhereInput[]
+  }
+
   export type TravelTaskLogUncheckedUpdateManyWithoutTaskNestedInput = {
     create?: XOR<TravelTaskLogCreateWithoutTaskInput, TravelTaskLogUncheckedCreateWithoutTaskInput> | TravelTaskLogCreateWithoutTaskInput[] | TravelTaskLogUncheckedCreateWithoutTaskInput[]
     connectOrCreate?: TravelTaskLogCreateOrConnectWithoutTaskInput | TravelTaskLogCreateOrConnectWithoutTaskInput[]
@@ -6744,6 +10870,20 @@ export namespace Prisma {
     update?: TravelTaskLogUpdateWithWhereUniqueWithoutTaskInput | TravelTaskLogUpdateWithWhereUniqueWithoutTaskInput[]
     updateMany?: TravelTaskLogUpdateManyWithWhereWithoutTaskInput | TravelTaskLogUpdateManyWithWhereWithoutTaskInput[]
     deleteMany?: TravelTaskLogScalarWhereInput | TravelTaskLogScalarWhereInput[]
+  }
+
+  export type QualityAuditEventUncheckedUpdateManyWithoutTaskNestedInput = {
+    create?: XOR<QualityAuditEventCreateWithoutTaskInput, QualityAuditEventUncheckedCreateWithoutTaskInput> | QualityAuditEventCreateWithoutTaskInput[] | QualityAuditEventUncheckedCreateWithoutTaskInput[]
+    connectOrCreate?: QualityAuditEventCreateOrConnectWithoutTaskInput | QualityAuditEventCreateOrConnectWithoutTaskInput[]
+    upsert?: QualityAuditEventUpsertWithWhereUniqueWithoutTaskInput | QualityAuditEventUpsertWithWhereUniqueWithoutTaskInput[]
+    createMany?: QualityAuditEventCreateManyTaskInputEnvelope
+    set?: QualityAuditEventWhereUniqueInput | QualityAuditEventWhereUniqueInput[]
+    disconnect?: QualityAuditEventWhereUniqueInput | QualityAuditEventWhereUniqueInput[]
+    delete?: QualityAuditEventWhereUniqueInput | QualityAuditEventWhereUniqueInput[]
+    connect?: QualityAuditEventWhereUniqueInput | QualityAuditEventWhereUniqueInput[]
+    update?: QualityAuditEventUpdateWithWhereUniqueWithoutTaskInput | QualityAuditEventUpdateWithWhereUniqueWithoutTaskInput[]
+    updateMany?: QualityAuditEventUpdateManyWithWhereWithoutTaskInput | QualityAuditEventUpdateManyWithWhereWithoutTaskInput[]
+    deleteMany?: QualityAuditEventScalarWhereInput | QualityAuditEventScalarWhereInput[]
   }
 
   export type TravelTaskCreateNestedOneWithoutLogsInput = {
@@ -6766,6 +10906,32 @@ export namespace Prisma {
     upsert?: TravelTaskUpsertWithoutLogsInput
     connect?: TravelTaskWhereUniqueInput
     update?: XOR<XOR<TravelTaskUpdateToOneWithWhereWithoutLogsInput, TravelTaskUpdateWithoutLogsInput>, TravelTaskUncheckedUpdateWithoutLogsInput>
+  }
+
+  export type TravelTaskCreateNestedOneWithoutQualityAuditEventsInput = {
+    create?: XOR<TravelTaskCreateWithoutQualityAuditEventsInput, TravelTaskUncheckedCreateWithoutQualityAuditEventsInput>
+    connectOrCreate?: TravelTaskCreateOrConnectWithoutQualityAuditEventsInput
+    connect?: TravelTaskWhereUniqueInput
+  }
+
+  export type NullableIntFieldUpdateOperationsInput = {
+    set?: number | null
+    increment?: number
+    decrement?: number
+    multiply?: number
+    divide?: number
+  }
+
+  export type NullableDateTimeFieldUpdateOperationsInput = {
+    set?: Date | string | null
+  }
+
+  export type TravelTaskUpdateOneRequiredWithoutQualityAuditEventsNestedInput = {
+    create?: XOR<TravelTaskCreateWithoutQualityAuditEventsInput, TravelTaskUncheckedCreateWithoutQualityAuditEventsInput>
+    connectOrCreate?: TravelTaskCreateOrConnectWithoutQualityAuditEventsInput
+    upsert?: TravelTaskUpsertWithoutQualityAuditEventsInput
+    connect?: TravelTaskWhereUniqueInput
+    update?: XOR<XOR<TravelTaskUpdateToOneWithWhereWithoutQualityAuditEventsInput, TravelTaskUpdateWithoutQualityAuditEventsInput>, TravelTaskUncheckedUpdateWithoutQualityAuditEventsInput>
   }
 
   export type NestedUuidFilter<$PrismaModel = never> = {
@@ -6929,6 +11095,42 @@ export namespace Prisma {
     not?: NestedIntNullableFilter<$PrismaModel> | number | null
   }
 
+  export type NestedBoolFilter<$PrismaModel = never> = {
+    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
+    not?: NestedBoolFilter<$PrismaModel> | boolean
+  }
+
+  export type NestedBoolWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
+    not?: NestedBoolWithAggregatesFilter<$PrismaModel> | boolean
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedBoolFilter<$PrismaModel>
+    _max?: NestedBoolFilter<$PrismaModel>
+  }
+  export type NestedJsonNullableFilter<$PrismaModel = never> =
+    | PatchUndefined<
+        Either<Required<NestedJsonNullableFilterBase<$PrismaModel>>, Exclude<keyof Required<NestedJsonNullableFilterBase<$PrismaModel>>, 'path'>>,
+        Required<NestedJsonNullableFilterBase<$PrismaModel>>
+      >
+    | OptionalFlat<Omit<Required<NestedJsonNullableFilterBase<$PrismaModel>>, 'path'>>
+
+  export type NestedJsonNullableFilterBase<$PrismaModel = never> = {
+    equals?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+    path?: string[]
+    mode?: QueryMode | EnumQueryModeFieldRefInput<$PrismaModel>
+    string_contains?: string | StringFieldRefInput<$PrismaModel>
+    string_starts_with?: string | StringFieldRefInput<$PrismaModel>
+    string_ends_with?: string | StringFieldRefInput<$PrismaModel>
+    array_starts_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_ends_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_contains?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    lt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    lte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    gt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    gte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+  }
+
   export type NestedBigIntFilter<$PrismaModel = never> = {
     equals?: bigint | number | BigIntFieldRefInput<$PrismaModel>
     in?: bigint[] | number[] | ListBigIntFieldRefInput<$PrismaModel>
@@ -6955,28 +11157,82 @@ export namespace Prisma {
     _min?: NestedBigIntFilter<$PrismaModel>
     _max?: NestedBigIntFilter<$PrismaModel>
   }
-  export type NestedJsonNullableFilter<$PrismaModel = never> =
-    | PatchUndefined<
-        Either<Required<NestedJsonNullableFilterBase<$PrismaModel>>, Exclude<keyof Required<NestedJsonNullableFilterBase<$PrismaModel>>, 'path'>>,
-        Required<NestedJsonNullableFilterBase<$PrismaModel>>
-      >
-    | OptionalFlat<Omit<Required<NestedJsonNullableFilterBase<$PrismaModel>>, 'path'>>
 
-  export type NestedJsonNullableFilterBase<$PrismaModel = never> = {
-    equals?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
-    path?: string[]
-    mode?: QueryMode | EnumQueryModeFieldRefInput<$PrismaModel>
-    string_contains?: string | StringFieldRefInput<$PrismaModel>
-    string_starts_with?: string | StringFieldRefInput<$PrismaModel>
-    string_ends_with?: string | StringFieldRefInput<$PrismaModel>
-    array_starts_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
-    array_ends_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
-    array_contains?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
-    lt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
-    lte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
-    gt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
-    gte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
-    not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+  export type NestedDateTimeNullableFilter<$PrismaModel = never> = {
+    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
+    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    not?: NestedDateTimeNullableFilter<$PrismaModel> | Date | string | null
+  }
+
+  export type NestedUuidNullableFilter<$PrismaModel = never> = {
+    equals?: string | StringFieldRefInput<$PrismaModel> | null
+    in?: string[] | ListStringFieldRefInput<$PrismaModel> | null
+    notIn?: string[] | ListStringFieldRefInput<$PrismaModel> | null
+    lt?: string | StringFieldRefInput<$PrismaModel>
+    lte?: string | StringFieldRefInput<$PrismaModel>
+    gt?: string | StringFieldRefInput<$PrismaModel>
+    gte?: string | StringFieldRefInput<$PrismaModel>
+    not?: NestedUuidNullableFilter<$PrismaModel> | string | null
+  }
+
+  export type NestedIntNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel> | null
+    in?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntNullableWithAggregatesFilter<$PrismaModel> | number | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _avg?: NestedFloatNullableFilter<$PrismaModel>
+    _sum?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedIntNullableFilter<$PrismaModel>
+    _max?: NestedIntNullableFilter<$PrismaModel>
+  }
+
+  export type NestedFloatNullableFilter<$PrismaModel = never> = {
+    equals?: number | FloatFieldRefInput<$PrismaModel> | null
+    in?: number[] | ListFloatFieldRefInput<$PrismaModel> | null
+    notIn?: number[] | ListFloatFieldRefInput<$PrismaModel> | null
+    lt?: number | FloatFieldRefInput<$PrismaModel>
+    lte?: number | FloatFieldRefInput<$PrismaModel>
+    gt?: number | FloatFieldRefInput<$PrismaModel>
+    gte?: number | FloatFieldRefInput<$PrismaModel>
+    not?: NestedFloatNullableFilter<$PrismaModel> | number | null
+  }
+
+  export type NestedDateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
+    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    not?: NestedDateTimeNullableWithAggregatesFilter<$PrismaModel> | Date | string | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedDateTimeNullableFilter<$PrismaModel>
+    _max?: NestedDateTimeNullableFilter<$PrismaModel>
+  }
+
+  export type NestedUuidNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: string | StringFieldRefInput<$PrismaModel> | null
+    in?: string[] | ListStringFieldRefInput<$PrismaModel> | null
+    notIn?: string[] | ListStringFieldRefInput<$PrismaModel> | null
+    lt?: string | StringFieldRefInput<$PrismaModel>
+    lte?: string | StringFieldRefInput<$PrismaModel>
+    gt?: string | StringFieldRefInput<$PrismaModel>
+    gte?: string | StringFieldRefInput<$PrismaModel>
+    not?: NestedUuidNullableWithAggregatesFilter<$PrismaModel> | string | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedStringNullableFilter<$PrismaModel>
+    _max?: NestedStringNullableFilter<$PrismaModel>
   }
 
   export type TravelTaskLogCreateWithoutTaskInput = {
@@ -7004,6 +11260,86 @@ export namespace Prisma {
 
   export type TravelTaskLogCreateManyTaskInputEnvelope = {
     data: TravelTaskLogCreateManyTaskInput | TravelTaskLogCreateManyTaskInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type QualityAuditEventCreateWithoutTaskInput = {
+    id?: string
+    eventType: string
+    uploadBatchId?: string | null
+    sourceFileName?: string | null
+    sourceSheet?: string | null
+    sourceRowNumber?: number | null
+    sourceRecordId?: string | null
+    originalField?: string | null
+    standardField?: string | null
+    originalValue?: string | null
+    suggestedValue?: string | null
+    finalValue?: string | null
+    originalCode?: string | null
+    standardCode?: string | null
+    codeSystem?: string | null
+    codeVersion?: string | null
+    valueSet?: string | null
+    mappingRuleId?: string | null
+    mappingRuleVersion?: string | null
+    evidenceReferenceIds?: NullableJsonNullValueInput | InputJsonValue
+    sourceDocument?: string | null
+    sourceSection?: string | null
+    operationSource?: string
+    operationType: string
+    reviewStatus?: string
+    reviewDecision?: string | null
+    reviewerId?: string | null
+    reviewedAt?: Date | string | null
+    reviewComment?: string | null
+    parentEventId?: string | null
+    payload?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+  }
+
+  export type QualityAuditEventUncheckedCreateWithoutTaskInput = {
+    id?: string
+    eventType: string
+    uploadBatchId?: string | null
+    sourceFileName?: string | null
+    sourceSheet?: string | null
+    sourceRowNumber?: number | null
+    sourceRecordId?: string | null
+    originalField?: string | null
+    standardField?: string | null
+    originalValue?: string | null
+    suggestedValue?: string | null
+    finalValue?: string | null
+    originalCode?: string | null
+    standardCode?: string | null
+    codeSystem?: string | null
+    codeVersion?: string | null
+    valueSet?: string | null
+    mappingRuleId?: string | null
+    mappingRuleVersion?: string | null
+    evidenceReferenceIds?: NullableJsonNullValueInput | InputJsonValue
+    sourceDocument?: string | null
+    sourceSection?: string | null
+    operationSource?: string
+    operationType: string
+    reviewStatus?: string
+    reviewDecision?: string | null
+    reviewerId?: string | null
+    reviewedAt?: Date | string | null
+    reviewComment?: string | null
+    parentEventId?: string | null
+    payload?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+  }
+
+  export type QualityAuditEventCreateOrConnectWithoutTaskInput = {
+    where: QualityAuditEventWhereUniqueInput
+    create: XOR<QualityAuditEventCreateWithoutTaskInput, QualityAuditEventUncheckedCreateWithoutTaskInput>
+  }
+
+  export type QualityAuditEventCreateManyTaskInputEnvelope = {
+    data: QualityAuditEventCreateManyTaskInput | QualityAuditEventCreateManyTaskInput[]
     skipDuplicates?: boolean
   }
 
@@ -7036,6 +11372,61 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"TravelTaskLog"> | Date | string
   }
 
+  export type QualityAuditEventUpsertWithWhereUniqueWithoutTaskInput = {
+    where: QualityAuditEventWhereUniqueInput
+    update: XOR<QualityAuditEventUpdateWithoutTaskInput, QualityAuditEventUncheckedUpdateWithoutTaskInput>
+    create: XOR<QualityAuditEventCreateWithoutTaskInput, QualityAuditEventUncheckedCreateWithoutTaskInput>
+  }
+
+  export type QualityAuditEventUpdateWithWhereUniqueWithoutTaskInput = {
+    where: QualityAuditEventWhereUniqueInput
+    data: XOR<QualityAuditEventUpdateWithoutTaskInput, QualityAuditEventUncheckedUpdateWithoutTaskInput>
+  }
+
+  export type QualityAuditEventUpdateManyWithWhereWithoutTaskInput = {
+    where: QualityAuditEventScalarWhereInput
+    data: XOR<QualityAuditEventUpdateManyMutationInput, QualityAuditEventUncheckedUpdateManyWithoutTaskInput>
+  }
+
+  export type QualityAuditEventScalarWhereInput = {
+    AND?: QualityAuditEventScalarWhereInput | QualityAuditEventScalarWhereInput[]
+    OR?: QualityAuditEventScalarWhereInput[]
+    NOT?: QualityAuditEventScalarWhereInput | QualityAuditEventScalarWhereInput[]
+    id?: UuidFilter<"QualityAuditEvent"> | string
+    taskId?: UuidFilter<"QualityAuditEvent"> | string
+    eventType?: StringFilter<"QualityAuditEvent"> | string
+    uploadBatchId?: StringNullableFilter<"QualityAuditEvent"> | string | null
+    sourceFileName?: StringNullableFilter<"QualityAuditEvent"> | string | null
+    sourceSheet?: StringNullableFilter<"QualityAuditEvent"> | string | null
+    sourceRowNumber?: IntNullableFilter<"QualityAuditEvent"> | number | null
+    sourceRecordId?: StringNullableFilter<"QualityAuditEvent"> | string | null
+    originalField?: StringNullableFilter<"QualityAuditEvent"> | string | null
+    standardField?: StringNullableFilter<"QualityAuditEvent"> | string | null
+    originalValue?: StringNullableFilter<"QualityAuditEvent"> | string | null
+    suggestedValue?: StringNullableFilter<"QualityAuditEvent"> | string | null
+    finalValue?: StringNullableFilter<"QualityAuditEvent"> | string | null
+    originalCode?: StringNullableFilter<"QualityAuditEvent"> | string | null
+    standardCode?: StringNullableFilter<"QualityAuditEvent"> | string | null
+    codeSystem?: StringNullableFilter<"QualityAuditEvent"> | string | null
+    codeVersion?: StringNullableFilter<"QualityAuditEvent"> | string | null
+    valueSet?: StringNullableFilter<"QualityAuditEvent"> | string | null
+    mappingRuleId?: StringNullableFilter<"QualityAuditEvent"> | string | null
+    mappingRuleVersion?: StringNullableFilter<"QualityAuditEvent"> | string | null
+    evidenceReferenceIds?: JsonNullableFilter<"QualityAuditEvent">
+    sourceDocument?: StringNullableFilter<"QualityAuditEvent"> | string | null
+    sourceSection?: StringNullableFilter<"QualityAuditEvent"> | string | null
+    operationSource?: StringFilter<"QualityAuditEvent"> | string
+    operationType?: StringFilter<"QualityAuditEvent"> | string
+    reviewStatus?: StringFilter<"QualityAuditEvent"> | string
+    reviewDecision?: StringNullableFilter<"QualityAuditEvent"> | string | null
+    reviewerId?: StringNullableFilter<"QualityAuditEvent"> | string | null
+    reviewedAt?: DateTimeNullableFilter<"QualityAuditEvent"> | Date | string | null
+    reviewComment?: StringNullableFilter<"QualityAuditEvent"> | string | null
+    parentEventId?: UuidNullableFilter<"QualityAuditEvent"> | string | null
+    payload?: JsonNullableFilter<"QualityAuditEvent">
+    createdAt?: DateTimeFilter<"QualityAuditEvent"> | Date | string
+  }
+
   export type TravelTaskCreateWithoutLogsInput = {
     id?: string
     userInput: string
@@ -7043,6 +11434,7 @@ export namespace Prisma {
     destination?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    qualityAuditEvents?: QualityAuditEventCreateNestedManyWithoutTaskInput
   }
 
   export type TravelTaskUncheckedCreateWithoutLogsInput = {
@@ -7052,6 +11444,7 @@ export namespace Prisma {
     destination?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    qualityAuditEvents?: QualityAuditEventUncheckedCreateNestedManyWithoutTaskInput
   }
 
   export type TravelTaskCreateOrConnectWithoutLogsInput = {
@@ -7077,6 +11470,7 @@ export namespace Prisma {
     destination?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    qualityAuditEvents?: QualityAuditEventUpdateManyWithoutTaskNestedInput
   }
 
   export type TravelTaskUncheckedUpdateWithoutLogsInput = {
@@ -7086,6 +11480,63 @@ export namespace Prisma {
     destination?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    qualityAuditEvents?: QualityAuditEventUncheckedUpdateManyWithoutTaskNestedInput
+  }
+
+  export type TravelTaskCreateWithoutQualityAuditEventsInput = {
+    id?: string
+    userInput: string
+    status?: string
+    destination?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    logs?: TravelTaskLogCreateNestedManyWithoutTaskInput
+  }
+
+  export type TravelTaskUncheckedCreateWithoutQualityAuditEventsInput = {
+    id?: string
+    userInput: string
+    status?: string
+    destination?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    logs?: TravelTaskLogUncheckedCreateNestedManyWithoutTaskInput
+  }
+
+  export type TravelTaskCreateOrConnectWithoutQualityAuditEventsInput = {
+    where: TravelTaskWhereUniqueInput
+    create: XOR<TravelTaskCreateWithoutQualityAuditEventsInput, TravelTaskUncheckedCreateWithoutQualityAuditEventsInput>
+  }
+
+  export type TravelTaskUpsertWithoutQualityAuditEventsInput = {
+    update: XOR<TravelTaskUpdateWithoutQualityAuditEventsInput, TravelTaskUncheckedUpdateWithoutQualityAuditEventsInput>
+    create: XOR<TravelTaskCreateWithoutQualityAuditEventsInput, TravelTaskUncheckedCreateWithoutQualityAuditEventsInput>
+    where?: TravelTaskWhereInput
+  }
+
+  export type TravelTaskUpdateToOneWithWhereWithoutQualityAuditEventsInput = {
+    where?: TravelTaskWhereInput
+    data: XOR<TravelTaskUpdateWithoutQualityAuditEventsInput, TravelTaskUncheckedUpdateWithoutQualityAuditEventsInput>
+  }
+
+  export type TravelTaskUpdateWithoutQualityAuditEventsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userInput?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    destination?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    logs?: TravelTaskLogUpdateManyWithoutTaskNestedInput
+  }
+
+  export type TravelTaskUncheckedUpdateWithoutQualityAuditEventsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userInput?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    destination?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    logs?: TravelTaskLogUncheckedUpdateManyWithoutTaskNestedInput
   }
 
   export type TravelTaskLogCreateManyTaskInput = {
@@ -7093,6 +11544,41 @@ export namespace Prisma {
     step?: number
     logType?: string
     message?: string | null
+    payload?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+  }
+
+  export type QualityAuditEventCreateManyTaskInput = {
+    id?: string
+    eventType: string
+    uploadBatchId?: string | null
+    sourceFileName?: string | null
+    sourceSheet?: string | null
+    sourceRowNumber?: number | null
+    sourceRecordId?: string | null
+    originalField?: string | null
+    standardField?: string | null
+    originalValue?: string | null
+    suggestedValue?: string | null
+    finalValue?: string | null
+    originalCode?: string | null
+    standardCode?: string | null
+    codeSystem?: string | null
+    codeVersion?: string | null
+    valueSet?: string | null
+    mappingRuleId?: string | null
+    mappingRuleVersion?: string | null
+    evidenceReferenceIds?: NullableJsonNullValueInput | InputJsonValue
+    sourceDocument?: string | null
+    sourceSection?: string | null
+    operationSource?: string
+    operationType: string
+    reviewStatus?: string
+    reviewDecision?: string | null
+    reviewerId?: string | null
+    reviewedAt?: Date | string | null
+    reviewComment?: string | null
+    parentEventId?: string | null
     payload?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string
   }
@@ -7120,6 +11606,111 @@ export namespace Prisma {
     step?: IntFieldUpdateOperationsInput | number
     logType?: StringFieldUpdateOperationsInput | string
     message?: NullableStringFieldUpdateOperationsInput | string | null
+    payload?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type QualityAuditEventUpdateWithoutTaskInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    eventType?: StringFieldUpdateOperationsInput | string
+    uploadBatchId?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceFileName?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceSheet?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceRowNumber?: NullableIntFieldUpdateOperationsInput | number | null
+    sourceRecordId?: NullableStringFieldUpdateOperationsInput | string | null
+    originalField?: NullableStringFieldUpdateOperationsInput | string | null
+    standardField?: NullableStringFieldUpdateOperationsInput | string | null
+    originalValue?: NullableStringFieldUpdateOperationsInput | string | null
+    suggestedValue?: NullableStringFieldUpdateOperationsInput | string | null
+    finalValue?: NullableStringFieldUpdateOperationsInput | string | null
+    originalCode?: NullableStringFieldUpdateOperationsInput | string | null
+    standardCode?: NullableStringFieldUpdateOperationsInput | string | null
+    codeSystem?: NullableStringFieldUpdateOperationsInput | string | null
+    codeVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    valueSet?: NullableStringFieldUpdateOperationsInput | string | null
+    mappingRuleId?: NullableStringFieldUpdateOperationsInput | string | null
+    mappingRuleVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    evidenceReferenceIds?: NullableJsonNullValueInput | InputJsonValue
+    sourceDocument?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceSection?: NullableStringFieldUpdateOperationsInput | string | null
+    operationSource?: StringFieldUpdateOperationsInput | string
+    operationType?: StringFieldUpdateOperationsInput | string
+    reviewStatus?: StringFieldUpdateOperationsInput | string
+    reviewDecision?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewerId?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    reviewComment?: NullableStringFieldUpdateOperationsInput | string | null
+    parentEventId?: NullableStringFieldUpdateOperationsInput | string | null
+    payload?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type QualityAuditEventUncheckedUpdateWithoutTaskInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    eventType?: StringFieldUpdateOperationsInput | string
+    uploadBatchId?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceFileName?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceSheet?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceRowNumber?: NullableIntFieldUpdateOperationsInput | number | null
+    sourceRecordId?: NullableStringFieldUpdateOperationsInput | string | null
+    originalField?: NullableStringFieldUpdateOperationsInput | string | null
+    standardField?: NullableStringFieldUpdateOperationsInput | string | null
+    originalValue?: NullableStringFieldUpdateOperationsInput | string | null
+    suggestedValue?: NullableStringFieldUpdateOperationsInput | string | null
+    finalValue?: NullableStringFieldUpdateOperationsInput | string | null
+    originalCode?: NullableStringFieldUpdateOperationsInput | string | null
+    standardCode?: NullableStringFieldUpdateOperationsInput | string | null
+    codeSystem?: NullableStringFieldUpdateOperationsInput | string | null
+    codeVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    valueSet?: NullableStringFieldUpdateOperationsInput | string | null
+    mappingRuleId?: NullableStringFieldUpdateOperationsInput | string | null
+    mappingRuleVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    evidenceReferenceIds?: NullableJsonNullValueInput | InputJsonValue
+    sourceDocument?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceSection?: NullableStringFieldUpdateOperationsInput | string | null
+    operationSource?: StringFieldUpdateOperationsInput | string
+    operationType?: StringFieldUpdateOperationsInput | string
+    reviewStatus?: StringFieldUpdateOperationsInput | string
+    reviewDecision?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewerId?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    reviewComment?: NullableStringFieldUpdateOperationsInput | string | null
+    parentEventId?: NullableStringFieldUpdateOperationsInput | string | null
+    payload?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type QualityAuditEventUncheckedUpdateManyWithoutTaskInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    eventType?: StringFieldUpdateOperationsInput | string
+    uploadBatchId?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceFileName?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceSheet?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceRowNumber?: NullableIntFieldUpdateOperationsInput | number | null
+    sourceRecordId?: NullableStringFieldUpdateOperationsInput | string | null
+    originalField?: NullableStringFieldUpdateOperationsInput | string | null
+    standardField?: NullableStringFieldUpdateOperationsInput | string | null
+    originalValue?: NullableStringFieldUpdateOperationsInput | string | null
+    suggestedValue?: NullableStringFieldUpdateOperationsInput | string | null
+    finalValue?: NullableStringFieldUpdateOperationsInput | string | null
+    originalCode?: NullableStringFieldUpdateOperationsInput | string | null
+    standardCode?: NullableStringFieldUpdateOperationsInput | string | null
+    codeSystem?: NullableStringFieldUpdateOperationsInput | string | null
+    codeVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    valueSet?: NullableStringFieldUpdateOperationsInput | string | null
+    mappingRuleId?: NullableStringFieldUpdateOperationsInput | string | null
+    mappingRuleVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    evidenceReferenceIds?: NullableJsonNullValueInput | InputJsonValue
+    sourceDocument?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceSection?: NullableStringFieldUpdateOperationsInput | string | null
+    operationSource?: StringFieldUpdateOperationsInput | string
+    operationType?: StringFieldUpdateOperationsInput | string
+    reviewStatus?: StringFieldUpdateOperationsInput | string
+    reviewDecision?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewerId?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    reviewComment?: NullableStringFieldUpdateOperationsInput | string | null
+    parentEventId?: NullableStringFieldUpdateOperationsInput | string | null
     payload?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
